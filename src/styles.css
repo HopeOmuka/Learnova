@@ -756,3 +756,91 @@ input[type="range"] { accent-color: var(--accent); }
 
 /* Login mode tabs: keep the icon and label on one line */
 .mode-switch button { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; }
+
+/* ------------------------------------------------------------------------- */
+/* Assignments: summary strip, draft-and-save progress editor                 */
+/* ------------------------------------------------------------------------- */
+.summary-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem; }
+.summary-strip > div {
+  display: flex; align-items: center; gap: .65rem; padding: .85rem 1rem;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+  box-shadow: var(--shadow); transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.summary-strip > div:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(16,24,40,.08); border-color: #dbeafe; }
+.summary-strip > div > .bi { width: 2rem; height: 2rem; display: grid; place-items: center; border-radius: 10px; background: #eff6ff; color: var(--accent); font-size: .95rem; }
+.summary-strip > div.warn > .bi { background: #fee2e2; color: #b91c1c; }
+.summary-strip strong { font-size: 1.35rem; letter-spacing: -.03em; color: #0f172a; line-height: 1; }
+.summary-strip span { color: var(--muted); font-size: .8rem; font-weight: 600; }
+@media (max-width: 900px) { .summary-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.progress-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+@media (max-width: 1000px) { .progress-grid { grid-template-columns: 1fr; } }
+
+.progress-card {
+  border: 1px solid var(--line); border-radius: 14px; padding: .95rem 1rem; background: #fff;
+  display: flex; flex-direction: column; gap: .7rem;
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.progress-card:hover { border-color: #dbeafe; box-shadow: 0 8px 22px rgba(16,24,40,.06); }
+.progress-card.editing { border-color: #bfdbfe; box-shadow: 0 10px 26px rgba(37,99,235,.10); }
+.progress-card.dirty { border-color: #fbbf24; box-shadow: 0 0 0 3px rgba(245,158,11,.10); }
+.progress-head { display: flex; justify-content: space-between; gap: .6rem; align-items: flex-start; }
+.progress-title { display: flex; flex-direction: column; gap: .3rem; min-width: 0; }
+.progress-title strong { font-size: .95rem; color: #0f172a; }
+.progress-pill {
+  flex: 0 0 auto; padding: .2rem .55rem; border-radius: 999px; background: #eff6ff; color: var(--accent);
+  font-size: .72rem; font-weight: 800; font-variant-numeric: tabular-nums;
+}
+.progress-view { display: flex; flex-direction: column; gap: .45rem; }
+.progress-meta { display: flex; align-items: center; gap: .9rem; font-size: .78rem; color: var(--muted); flex-wrap: wrap; }
+.progress-meta span { display: inline-flex; align-items: center; gap: .3rem; }
+.progress-meta .ghost-btn { margin-left: auto; }
+.progress-editor { display: flex; flex-direction: column; gap: .7rem; animation: fade-up .25s ease both; }
+.progress-editor label { gap: .35rem; }
+.progress-editor input[type="range"] { padding: 0; }
+.stepper { display: flex; align-items: center; gap: .35rem; }
+.stepper button {
+  width: 2.1rem; height: 2.1rem; flex: 0 0 auto; border-radius: 9px; border: 1px solid var(--line-strong);
+  background: #fff; color: #334155; display: grid; place-items: center; transition: background .15s, border-color .15s;
+}
+.stepper button:hover { background: #f8fafc; border-color: #cbd5e1; }
+.stepper input { width: 4.8rem; text-align: center; padding: .45rem .3rem; }
+.dirty-note { color: #b45309; font-size: .76rem; font-weight: 700; display: inline-flex; gap: .35rem; align-items: center; }
+.dirty-note .bi { font-size: .5rem; animation: pulse-soft 1.4s ease-in-out infinite; }
+
+/* Assignment meta: countdown badge and sorting */
+.countdown { display: inline-flex; align-items: center; gap: .3rem; font-size: .72rem; font-weight: 750; padding: .16rem .55rem; border-radius: 999px; white-space: nowrap; }
+.countdown.late { background: #fee2e2; color: #b91c1c; }
+.countdown.soon { background: #fef3c7; color: #b45309; }
+.countdown.ok { background: #f1f5f9; color: #475569; }
+.sort-field { display: inline-flex; align-items: center; gap: .4rem; color: var(--muted); }
+.sort-field select { width: auto; padding: .5rem 2rem .5rem .7rem; font-size: .82rem; font-weight: 600; }
+
+/* ------------------------------------------------------------------------- */
+/* Interactive calendar                                                       */
+/* ------------------------------------------------------------------------- */
+.calendar-grid { animation: fade-up .3s ease both; }
+.calendar-cell {
+  cursor: pointer; transition: background .15s ease, box-shadow .15s ease;
+}
+.calendar-cell:hover { background: #f8fbff; }
+.calendar-cell.selected { background: #eff6ff; box-shadow: inset 0 0 0 2px var(--accent); }
+.calendar-cell:focus-visible { outline: 3px solid rgba(37,99,235,.35); outline-offset: -3px; }
+.calendar-chip { transition: transform .12s ease; }
+.calendar-cell:hover .calendar-chip { transform: translateX(1px); }
+.today-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-left: .3rem; vertical-align: middle; }
+.calendar-day-detail {
+  border: 1px solid var(--line); border-radius: 14px; padding: 1rem 1.1rem; background: #fff;
+  animation: fade-up .25s ease both;
+}
+.day-detail-head { display: flex; justify-content: space-between; gap: .75rem; align-items: center; }
+.day-detail-head h3 { margin: 0; font-size: 1rem; letter-spacing: -.01em; color: #0f172a; }
+.day-section { display: flex; flex-direction: column; gap: .45rem; margin-top: .7rem; }
+.day-label { font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; font-weight: 750; color: var(--muted); display: flex; gap: .35rem; align-items: center; }
+.day-item {
+  display: flex; justify-content: space-between; gap: .6rem; align-items: center;
+  padding: .55rem .7rem; border-radius: 10px; background: #f8fafc; border: 1px solid var(--line); font-size: .86rem;
+  animation: fade-up .25s ease both;
+}
+.day-item.deadline { background: #fff7ed; border-color: #fed7aa; }
+.day-item strong { display: block; font-size: .88rem; }

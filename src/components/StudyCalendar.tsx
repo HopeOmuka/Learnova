@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type KeyboardEvent } from 'react';
 
 export interface CalendarSession {
   title: string;
@@ -27,11 +27,23 @@ function dayKey(d: Date) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
+function timeOf(iso: string) {
+  return new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+}
+
+function durationLabel(minutes: number) {
+  if (minutes < 60) return `${minutes} min`;
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return m ? `${h}h ${m}m` : `${h}h`;
+}
+
 export function StudyCalendar({ sessions, deadlines = [] }: Props) {
   const [cursor, setCursor] = useState(() => {
     const d = new Date();
     return new Date(d.getFullYear(), d.getMonth(), 1);
   });
+  const [selectedDay, setSelectedDay] = useState<string | null>(null);
 
   const cells = useMemo(() => {
     const first = new Date(cursor.getFullYear(), cursor.getMonth(), 1);
@@ -69,32 +81,55 @@ export function StudyCalendar({ sessions, deadlines = [] }: Props) {
   const monthLabel = cursor.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
   const todayKey = dayKey(new Date());
 
+  const selectedDate = selectedDay ? cells.find((d) => dayKey(d) === selectedDay) ?? null : null;
+  const selectedSessions = selectedDay ? sessionsByDay.get(selectedDay) ?? [] : [];
+  const selectedDeadlines = selectedDay ? deadlinesByDay.get(selectedDay) ?? [] : [];
+
+  const toggleDay = (key: string) => setSelectedDay((current) => (current === key ? null : key));
+  const onCellKey = (event: KeyboardEvent<HTMLDivElement>, key: string) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      toggleDay(key);
+    }
+  };
+
   return (
     <div className="calendar-wrap">
       <div className="calendar-toolbar">
         <div>
           <strong>{monthLabel}</strong>
-          <span className="muted small" style={{ marginLeft: '.6rem' }}>Study sessions & deadlines</span>
+          <span className="muted small" style={{ marginLeft: '.6rem' }}>Study sessions & deadlines · click a day for details</span>
         </div>
         <div className="btn-row">
-          <button className="ghost-btn small" onClick={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() - 1, 1))}>← Prev</button>
-          <button className="ghost-btn small" onClick={() => setCursor(new Date(new Date().getFullYear(), new Date().getMonth(), 1))}>Today</button>
-          <button className="ghost-btn small" onClick={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1))}>Next →</button>
+          <button className="ghost-btn small" onClick={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() - 1, 1))}><i className="bi bi-chevron-left" /> Prev</button>
+          <button className="ghost-btn small" onClick={() => setCursor(new Date(new Date().getFullYear(), new Date().getMonth(), 1))}><i className="bi bi-calendar-event" /> Today</button>
+          <button className="ghost-btn small" onClick={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1))}>Next <i className="bi bi-chevron-right" /></button>
         </div>
       </div>
-      <div className="calendar-grid">
+
+      <div className="calendar-grid" key={monthLabel}>
         {DAY_LABELS.map((label) => <div key={label} className="calendar-day-label">{label}</div>)}
         {cells.map((day) => {
           const key = dayKey(day);
           const inMonth = day.getMonth() === cursor.getMonth();
           const daySessions = sessionsByDay.get(key) ?? [];
           const dayDeadlines = deadlinesByDay.get(key) ?? [];
+          const selected = selectedDay === key;
           return (
-            <div key={key} className={`calendar-cell ${inMonth ? '' : 'outside'} ${key === todayKey ? 'today' : ''}`}>
-              <div className="calendar-date">{day.getDate()}</div>
+            <div
+              key={key}
+              role="button"
+              tabIndex={0}
+              aria-pressed={selected}
+              aria-label={`${day.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}, ${daySessions.length} sessions, ${dayDeadlines.length} deadlines`}
+              className={`calendar-cell ${inMonth ? '' : 'outside'} ${key === todayKey ? 'today' : ''} ${selected ? 'selected' : ''}`}
+              onClick={() => toggleDay(key)}
+              onKeyDown={(event) => onCellKey(event, key)}
+            >
+              <div className="calendar-date">{day.getDate()}{key === todayKey && <span className="today-dot" title="Today" />}</div>
               <div className="calendar-items">
                 {dayDeadlines.slice(0, 2).map((d) => (
-                  <div key={`d-${d.id}`} className={`calendar-chip deadline ${d.riskLevel ? `risk-${d.riskLevel}` : ''}`} title={`${d.title} due`}>
+                  <div key={`d-${d.id}`} className={`calendar-chip deadline ${d.riskLevel ? `risk-${d.riskLevel}` : ''}`} title={`${d.title} due ${timeOf(d.dueAt)}`}>
                     <span className="dot" /> {d.title}
                   </div>
                 ))}
@@ -109,10 +144,55 @@ export function StudyCalendar({ sessions, deadlines = [] }: Props) {
           );
         })}
       </div>
+
       <div className="calendar-legend">
         <span><i className="swatch deadline" /> Deadline</span>
         <span><i className="swatch session" /> Study session</span>
+        <span><i className="bi bi-hand-index" /> Click or press Enter on a day</span>
       </div>
+
+      {selectedDay && (
+        <div className="calendar-day-detail" key={selectedDay}>
+          <div className="day-detail-head">
+            <h3><i className="bi bi-calendar-day" /> {selectedDate?.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</h3>
+            <button className="ghost-btn small" onClick={() => setSelectedDay(null)}><i className="bi bi-x-lg" /> Close</button>
+          </div>
+
+          {selectedDeadlines.length === 0 && selectedSessions.length === 0 && (
+            <div className="empty"><i className="bi bi-calendar-x" /> Nothing planned on this day.</div>
+          )}
+
+          {selectedDeadlines.length > 0 && (
+            <div className="day-section">
+              <div className="day-label"><i className="bi bi-flag" /> Deadlines</div>
+              {selectedDeadlines.map((d) => (
+                <div key={d.id} className="day-item deadline">
+                  <div>
+                    <strong>{d.title}</strong>
+                    <div className="muted small">{d.courseName} · due {timeOf(d.dueAt)}</div>
+                  </div>
+                  {d.riskLevel && <span className={`risk risk-${d.riskLevel}`}>{d.riskLevel}</span>}
+                </div>
+              ))}
+            </div>
+          )}
+
+          {selectedSessions.length > 0 && (
+            <div className="day-section">
+              <div className="day-label"><i className="bi bi-book" /> Study sessions</div>
+              {selectedSessions.map((s, i) => (
+                <div key={i} className="day-item session">
+                  <div>
+                    <strong>{s.title}</strong>
+                    <div className="muted small">{s.courseName} · {timeOf(s.startAt)}–{timeOf(s.endAt)} · {durationLabel(s.minutes)}</div>
+                  </div>
+                  <i className="bi bi-clock-history muted" />
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
