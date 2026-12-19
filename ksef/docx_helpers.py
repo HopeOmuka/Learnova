@@ -9,6 +9,8 @@ from docx.shared import Cm, Pt, RGBColor
 
 FONT = "Times New Roman"
 BLACK = RGBColor(0, 0, 0)
+# Set by configure_styles; the KSEF writeup guide asks for 1.5, other documents keep double.
+_LINE_SPACING = WD_LINE_SPACING.DOUBLE
 
 
 def _set_run_font(run, size=None, bold=None, italic=None):
@@ -29,13 +31,15 @@ def _set_run_font(run, size=None, bold=None, italic=None):
         run.italic = italic
 
 
-def configure_styles(doc: Document):
+def configure_styles(doc: Document, line_spacing=WD_LINE_SPACING.DOUBLE):
+    global _LINE_SPACING
+    _LINE_SPACING = line_spacing
     normal = doc.styles["Normal"]
     normal.font.name = FONT
     normal.font.size = Pt(12)
     normal.font.color.rgb = BLACK
     pf = normal.paragraph_format
-    pf.line_spacing_rule = WD_LINE_SPACING.DOUBLE
+    pf.line_spacing_rule = line_spacing
     pf.space_before = Pt(0)
     pf.space_after = Pt(0)
 
@@ -48,7 +52,7 @@ def configure_styles(doc: Document):
         style.font.color.rgb = BLACK
         style.paragraph_format.space_before = Pt(12)
         style.paragraph_format.space_after = Pt(6)
-        style.paragraph_format.line_spacing_rule = WD_LINE_SPACING.DOUBLE
+        style.paragraph_format.line_spacing_rule = line_spacing
         style.paragraph_format.keep_with_next = True
 
     for section in doc.sections:
@@ -58,10 +62,33 @@ def configure_styles(doc: Document):
         section.right_margin = Cm(2.54)
 
 
+def page_borders(doc, size=6, color="000000"):
+    """Draw a simple border around every page (KSEF writeup guide)."""
+    for section in doc.sections:
+        sect_pr = section._sectPr
+        pg_borders = sect_pr.find(qn("w:pgBorders"))
+        if pg_borders is None:
+            pg_borders = OxmlElement("w:pgBorders")
+            pg_borders.set(qn("w:offsetFrom"), "page")
+            sect_pr.insert_element_before(
+                pg_borders,
+                "w:lnNumType", "w:pgNumType", "w:cols", "w:formProt", "w:vAlign",
+                "w:noEndnote", "w:titlePg", "w:textDirection", "w:bidi",
+                "w:rtlGutter", "w:docGrid", "w:printerSettings", "w:sectPrChange",
+            )
+        for edge in ("top", "left", "bottom", "right"):
+            element = OxmlElement(f"w:{edge}")
+            element.set(qn("w:val"), "single")
+            element.set(qn("w:sz"), str(size))
+            element.set(qn("w:space"), "24")
+            element.set(qn("w:color"), color)
+            pg_borders.append(element)
+
+
 def body(doc, text, align=WD_ALIGN_PARAGRAPH.JUSTIFY, first_line=True, bold=False, italic=False, size=12):
     p = doc.add_paragraph()
     p.alignment = align
-    p.paragraph_format.line_spacing_rule = WD_LINE_SPACING.DOUBLE
+    p.paragraph_format.line_spacing_rule = _LINE_SPACING
     p.paragraph_format.space_after = Pt(0)
     if first_line:
         p.paragraph_format.first_line_indent = Cm(1.27)
@@ -97,7 +124,7 @@ def bullets(doc, items, numbered=False):
         p = doc.add_paragraph()
         p.paragraph_format.left_indent = Cm(1.27)
         p.paragraph_format.first_line_indent = Cm(-0.63)
-        p.paragraph_format.line_spacing_rule = WD_LINE_SPACING.DOUBLE
+        p.paragraph_format.line_spacing_rule = _LINE_SPACING
         p.paragraph_format.space_after = Pt(0)
         marker = f"{index}. " if numbered else "\u2022 "
         run = p.add_run(marker + text)
@@ -255,7 +282,7 @@ def reference(doc, text):
     p.alignment = WD_ALIGN_PARAGRAPH.LEFT
     p.paragraph_format.left_indent = Cm(1.27)
     p.paragraph_format.first_line_indent = Cm(-1.27)
-    p.paragraph_format.line_spacing_rule = WD_LINE_SPACING.DOUBLE
+    p.paragraph_format.line_spacing_rule = _LINE_SPACING
     p.paragraph_format.space_after = Pt(0)
     run = p.add_run(text)
     _set_run_font(run, size=12)

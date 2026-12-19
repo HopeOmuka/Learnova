@@ -1,15 +1,24 @@
-"""Build the three-panel KSEF display board (40 cm + 80 cm + 40 cm, 100 cm high)."""
+"""Build the three-panel KSEF display board (40 + 80 + 40 cm, 100 cm high).
+
+The layout follows the classic science-fair trifold:
+
+    left panel      centre panel                    right panel
+    abstract        project title                   conclusion
+    question        materials / procedure           future directions
+    hypothesis      results
+    background
+
+Each panel is one page of 06_display_board.pdf, ready to print and mount.
+"""
 import json
 from pathlib import Path
 
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
-from matplotlib.patches import Rectangle
 
 from board_helpers import (
-    AMBER, AMBER_LIGHT, BLUE, INK, LINE, MUTED, PAPER, RED, RED_LIGHT, TEAL,
-    TEAL_DARK, TEAL_LIGHT, WASH, arrow, badge, box, bullets, footer, new_panel,
-    rect, save, screenshot_frame, text, wrap_text,
+    AMBER, BLUE, INK, MUTED, PAPER, RED, TEAL, TEAL_DARK, TEAL_LIGHT, WASH,
+    badge, box, bullets, footer, new_panel, rect, screenshot_frame, text, wrap_text,
 )
 
 BASE = Path(__file__).resolve().parent
@@ -23,71 +32,105 @@ CLOSED = {run["blockedCostMinutes"]: run for run in DATA.get("deep", {}).get("cl
 def pct1(value: float) -> str:
     return f"{value * 100:.1f}%"
 
+
 W1, W2, W3, H = 40, 80, 40, 100
+
+
+# --------------------------------------------------------------------------- shared
+def panel_header(ax, width, kicker, title, band=13, title_size=28):
+    rect(ax, 0, H - band, width, band, TEAL)
+    text(ax, 2.2, H - 4.3, kicker, size=17, color=TEAL_LIGHT, weight="bold")
+    text(ax, 2.2, H - 9.4, title, size=title_size, color="white", weight="bold")
+
+
+def section(ax, x, y, label, size=18):
+    text(ax, x, y, label, size=size, color=TEAL, weight="bold")
+
+
+def stat_mini(ax, x, y, w, h, number, label, note, colour, number_size=38):
+    box(ax, x, y, w, h, face=WASH, edge="none", radius=0.8)
+    rect(ax, x, y + h - 0.5, w, 0.5, colour, z=2)
+    text(ax, x + 1.2, y + h - 2.2, number, size=number_size, color=colour, weight="bold", va="top")
+    text(ax, x + 1.2, y + h - 8.8, label, size=14.5, color=INK, weight="bold", va="top")
+    text(ax, x + 1.2, y + 1.1, note, size=11.6, color=MUTED, va="bottom")
+
+
+def comparison_rows(ax, x, y_top, width, rows, step=5.6):
+    """Draw labelled paired bars with large type."""
+    y = y_top
+    bar_x = x + 12.6
+    bar_w = width - 12.6 - 3.4
+    for label, lv, edf in rows:
+        text(ax, x, y + 0.15, label, size=13.2, color=INK, weight="bold")
+        rect(ax, bar_x, y + 0.35, bar_w, 0.9, "#e2e8f0", z=1)
+        rect(ax, bar_x, y + 0.35, bar_w * lv / 100, 0.9, TEAL, z=2)
+        rect(ax, bar_x, y - 0.8, bar_w, 0.7, "#e2e8f0", z=1)
+        rect(ax, bar_x, y - 0.8, bar_w * edf / 100, 0.7, "#94a3b8", z=2)
+        text(ax, bar_x + bar_w + 0.5, y + 0.45, f"{lv:.0f}%", size=13.0, color=TEAL,
+             weight="bold", va="bottom")
+        text(ax, bar_x + bar_w + 0.5, y - 0.8, f"{edf:.0f}%", size=11.8, color=MUTED, va="bottom")
+        y -= step
+    return y
 
 
 # --------------------------------------------------------------------------- panel 1
 def panel_one():
     fig, ax = new_panel(W1, H)
-    rect(ax, 0, H - 13, W1, 13, TEAL)
-    text(ax, 2.2, H - 4.3, "01  ·  THE PROBLEM", size=17, color=TEAL_LIGHT, weight="bold")
-    text(ax, 2.2, H - 9.4, "Deadlines are not a plan", size=33, color="white", weight="bold")
+    panel_header(ax, W1, "01  ·  INTRODUCTION", "The problem & the question")
+    x, w = 2.2, 35.6
 
-    text(ax, 2.2, 83.2, "Three assignments. Two free hours.", size=25, color=INK, weight="bold")
-    text(ax, 2.2, 78.8, "What should you do first?", size=42, color=TEAL, weight="bold")
+    section(ax, x, 82.0, "ABSTRACT")
     wrap_text(
-        ax, 2.2, 71.6, 35.4,
-        "A due-date list says: start with the nearest deadline. But the nearest deadline may belong "
-        "to work that cannot begin yet.",
-        size=20.0, color=MUTED,
+        ax, x, 77.8, w,
+        "Grade 10 students in Kenya's CBC juggle several assignments at once, and some tasks "
+        "depend on others. Usual tools list deadlines but never say what to do first, or show "
+        "that the nearest deadline belongs to work that cannot start yet. Learnova turns "
+        "deadlines, effort, progress, prerequisites and available study time into a ranked, "
+        "explained plan that a student can actually follow.",
+        size=16.2, color=INK,
     )
 
-    text(ax, 2.2, 62.0, "THE BLIND SPOT", size=18, color=RED, weight="bold")
-    chain = [
-        (2.2, "Research", "due Sunday", TEAL_LIGHT, TEAL_DARK),
-        (14.5, "Draft", "due Saturday", TEAL_LIGHT, TEAL_DARK),
-        (26.8, "Final report", "due Friday", RED_LIGHT, RED),
-    ]
-    for x, title, due, face, colour in chain:
-        box(ax, x, 50.4, 10.8, 8.6, face=face, edge="none", radius=0.7)
-        text(ax, x + 5.4, 56.6, title, size=17.5, color=colour, weight="bold", ha="center")
-        text(ax, x + 5.4, 52.8, due, size=13.5, color=MUTED, ha="center")
-    arrow(ax, 13.1, 54.7, 14.4, 54.7, color=MUTED, lw=1.8, ms=13)
-    arrow(ax, 25.4, 54.7, 26.7, 54.7, color=MUTED, lw=1.8, ms=13)
-    badge(ax, 27.0, 59.6, "EDF starts here", face=RED_LIGHT, color=RED, size=11.5)
+    section(ax, x, 67.6, "RESEARCH QUESTION")
+    box(ax, x, 55.0, w, 10.6, face=WASH, edge="none", radius=0.7)
     wrap_text(
-        ax, 2.2, 47.0, 35.4,
-        "The final report is ranked first, but it is blocked by the draft, which is blocked by the "
-        "research. The list recommends the impossible and never mentions the prerequisite.",
-        size=17.0, color=INK,
+        ax, x + 1.3, 63.2, w - 2.6,
+        "Can an explainable priority rule that understands prerequisites and limited study "
+        "time give a student a plan they can start, without losing punctuality against a "
+        "deadline-only list?",
+        size=15.6, color=INK,
     )
 
-    rect(ax, 2.2, 42.0, 35.4, 0.06, "#dbe3ea", z=1)
-    text(ax, 2.2, 38.6, "OUR AIM", size=18, color=TEAL, weight="bold")
+    section(ax, x, 50.6, "HYPOTHESIS")
+    box(ax, x, 38.6, w, 10.4, face=TEAL_LIGHT, edge="none", radius=0.7)
     wrap_text(
-        ax, 2.2, 34.8, 35.4,
-        "Build a local-first system that turns deadlines, effort, progress and dependencies into a "
-        "plan a student can follow, then test it against a deadline-only baseline.",
-        size=18.0, color=INK,
+        ax, x + 1.3, 46.6, w - 2.6,
+        "A dependency-aware, deadline-inheriting rule will keep at least as much work on time "
+        "as earliest-deadline-first, and will never rank blocked work first.",
+        size=15.6, color=TEAL_DARK,
     )
 
-    rect(ax, 2.2, 29.2, 35.4, 0.06, "#dbe3ea", z=1)
-    text(ax, 2.2, 25.4, "WHY IT MATTERS", size=18, color=TEAL, weight="bold")
+    section(ax, x, 34.2, "BACKGROUND RESEARCH")
     bullets(
-        ax, 2.2, 21.4, 35.4,
+        ax, x, 29.6, w,
+        [
+            "CBC asks students to plan independently, but a list of due dates is not a plan.",
+            "Earliest-deadline-first is optimal for lateness without prerequisites, and blind to them.",
+            "Cloud tools assume connectivity; a school computer needs local-first software.",
+            "Explaining a recommendation matters as much as making it.",
+        ],
+        size=14.6, gap=0.55,
+    )
+
+    section(ax, x, 14.8, "WHY IT MATTERS")
+    bullets(
+        ax, x, 10.6, w,
         [
             "Work is missed even when the student is trying.",
             "Teachers see the result, not the collision that caused it.",
-            "A label is easier to give than a better-timed assignment.",
         ],
-        size=17.0, gap=0.55,
+        size=14.6, gap=0.55,
     )
 
-    box(ax, 0, 4.4, W1, 8.2, face=TEAL_LIGHT, edge="none", radius=0)
-    text(ax, W1 / 2, 8.8, "A list tells you what is due.", size=16.5, color=TEAL_DARK,
-         weight="bold", ha="center")
-    text(ax, W1 / 2, 6.1, "A plan tells you what to do next.", size=16.5, color=TEAL_DARK,
-         weight="bold", ha="center")
     footer(ax, W1, "Learnova  ·  Hope Omuka & Emmanuel Kiptoo", "PANEL 1 OF 3")
     return fig
 
@@ -95,50 +138,35 @@ def panel_one():
 # --------------------------------------------------------------------------- panel 2
 def panel_two():
     fig, ax = new_panel(W2, H)
-    rect(ax, 0, H - 18.5, W2, 18.5, WASH)
-    rect(ax, 0, H - 18.85, W2, 0.35, TEAL)
-    text(ax, 3.0, H - 2.7, "KENYA SCIENCE AND ENGINEERING FAIR 2026   ·   COMPUTER SCIENCE / SOFTWARE DEVELOPMENT",
-         size=12.5, color=TEAL, weight="bold")
-    text(ax, 3.0, H - 7.2, "LEARNOVA", size=46, color=INK, weight="bold")
-    text(ax, 3.2, H - 12.1, "An intelligent academic workload and assignment prioritisation system",
-         size=18.5, color=TEAL_DARK, weight="bold")
-    text(ax, 3.2, H - 16.1, "Hope Omuka and Emmanuel Kiptoo   ·   [School Name], [District], [Region]",
-         size=13.5, color=MUTED)
-    badge(ax, 60.5, H - 4.4, "LOCAL-FIRST  ·  NO CLOUD", face=TEAL_LIGHT, color=TEAL_DARK, size=11.5)
+    rect(ax, 0, H - 18, W2, 18, WASH)
+    rect(ax, 0, H - 18.35, W2, 0.35, TEAL)
+    text(ax, 3.0, H - 2.6,
+         "KENYA SCIENCE AND ENGINEERING FAIR 2026   ·   COMPUTER SCIENCE / SOFTWARE ENGINEERING",
+         size=11.5, color=TEAL, weight="bold")
+    text(ax, 3.0, H - 6.8, "LEARNOVA", size=42, color=INK, weight="bold")
+    text(ax, 3.2, H - 11.6, "An intelligent academic workload and assignment prioritisation system",
+         size=16.5, color=TEAL_DARK, weight="bold")
+    text(ax, 3.2, H - 15.6, "Hope Omuka and Emmanuel Kiptoo   ·   [School Name], [Sub-County], [Region]",
+         size=12.0, color=MUTED)
+    badge(ax, 59.5, H - 4.2, "LOCAL-FIRST  ·  NO CLOUD", face=TEAL_LIGHT, color=TEAL_DARK, size=10.5)
 
-    # Divider
-    rect(ax, 39.9, 5.0, 0.06, 75.0, "#e2e8f0", z=1)
+    rect(ax, 39.9, 5.0, 0.06, 74.5, "#e2e8f0", z=1)
 
-    # Left column ---------------------------------------------------------
+    # Left column: materials and procedure -----------------------------------
     lx, lw = 3.0, 35.0
-    text(ax, lx, 78.0, "THE IDEA", size=15.5, color=TEAL, weight="bold")
-    wrap_text(
-        ax, lx, 74.6, lw,
-        "Students are given deadlines, not plans. Learnova reads the assignments in a student's "
-        "classes and turns them into a ranked, explainable study plan that respects limited time "
-        "and prerequisite work. It also shows how sure it is, and what would change the advice.",
-        size=17.0, color=INK,
+    section(ax, lx, 75.0, "MATERIALS (TECHNOLOGIES)")
+    bullets(
+        ax, lx, 70.6, lw,
+        [
+            "Node.js 22 + Express 5 for the API",
+            "React 19 + Vite for the interface",
+            "TypeScript for the shared engine",
+            "SQLite (node:sqlite) in one local file",
+        ],
+        size=13.6, gap=0.25,
     )
-    badge(ax, lx, 67.6, "ONE SCHOOL COMPUTER  ·  NO CLOUD  ·  SQLITE FILE",
-          face=TEAL_LIGHT, color=TEAL_DARK, size=9.5)
 
-    text(ax, lx, 63.4, "FOUR PRESSURES, ONE SCORE", size=15.5, color=TEAL, weight="bold")
-    factors = [
-        ("Deadline urgency", "35%", "slack before the effective deadline", 0.35, TEAL),
-        ("Remaining workload", "30%", "hours of work left, not just task size", 0.30, BLUE),
-        ("Dependency impact", "20%", "how much later work is unlocked", 0.20, AMBER),
-        ("Bottleneck pressure", "15%", "competition for the same study time", 0.15, "#7c3aed"),
-    ]
-    y = 58.8
-    for label, weight, note, value, colour in factors:
-        text(ax, lx, y, label, size=15, color=INK, weight="bold")
-        text(ax, lx + lw, y, weight, size=15, color=colour, weight="bold", ha="right")
-        rect(ax, lx, y - 1.65, lw, 0.7, "#e2e8f0", z=2)
-        rect(ax, lx, y - 1.65, lw * (value / 0.35), 0.7, colour, z=3)
-        text(ax, lx, y - 2.65, note, size=12.0, color=MUTED)
-        y -= 4.6
-
-    text(ax, lx, 38.4, "HOW THE PLAN IS BUILT", size=15.5, color=TEAL, weight="bold")
+    section(ax, lx, 61.4, "PROCEDURE")
     steps = [
         ("1", "Ingest", "tasks, progress,\navailability"),
         ("2", "Inherit", "deadlines pulled\nbackwards"),
@@ -148,54 +176,43 @@ def panel_two():
         ("6", "Explain", "reasons, confidence,\nwhat would flip it"),
     ]
     for i, (num, name, desc) in enumerate(steps):
-        col = i % 3
-        row = i // 3
-        x = lx + col * 11.75
-        yb = 31.0 - row * 6.8
-        box(ax, x, yb, 10.9, 5.8, face=WASH, edge="none", radius=0.7)
-        text(ax, x + 0.9, yb + 4.9, num, size=12, color=TEAL, weight="bold")
-        text(ax, x + 2.2, yb + 4.7, name, size=14.5, color=INK, weight="bold")
-        text(ax, x + 1.0, yb + 2.9, desc, size=10.6, color=MUTED, linespacing=1.25)
+        col = i % 2
+        row = i // 2
+        x = lx + col * 17.6
+        yb = 52.2 - row * 8.8
+        box(ax, x, yb, 16.4, 7.2, face=WASH, edge="none", radius=0.6)
+        text(ax, x + 0.8, yb + 6.1, num, size=12.0, color=TEAL, weight="bold")
+        text(ax, x + 2.2, yb + 6.0, name, size=15.0, color=INK, weight="bold")
+        text(ax, x + 0.9, yb + 3.9, desc, size=10.8, color=MUTED, linespacing=1.2)
 
-    text(ax, lx, 17.0, "WHY IT IS DIFFERENT", size=15.5, color=TEAL, weight="bold")
-    bullets(
-        ax, lx, 13.4, lw,
-        [
-            "Prerequisites move earlier when later work would otherwise be late.",
-            "Impossible work is reported, not hidden inside a pretty plan.",
-            "Every recommendation shows its factors, its confidence and what would change it.",
-        ],
-        size=14.2, gap=0.35,
-    )
+    section(ax, lx, 28.6, "THE PRIORITY SCORE")
+    box(ax, lx, 18.2, lw, 9.2, face=TEAL_LIGHT, edge="none", radius=0.8)
+    text(ax, lx + lw / 2, 24.2, "P = 100 x [0.35U + 0.30W + 0.20D + 0.15B]",
+         size=14.6, color=TEAL_DARK, weight="bold", ha="center")
+    text(ax, lx + lw / 2, 20.7, "urgency · workload · dependency · bottleneck",
+         size=11.2, color=TEAL_DARK, ha="center")
+    text(ax, lx, 14.6, "Every factor is shown, in points and in words.", size=11.6, color=MUTED)
 
-    # Right column --------------------------------------------------------
+    # Right column: results --------------------------------------------------
     rx, rw = 42.4, 34.8
-    screenshot_frame(ax, rx, 55.6, 34.8, 23.2, SHOTS / "student_priority.jpeg",
-                     "The student plan: rank, score and the reason behind it.")
-    text(ax, rx, 51.4, "THE PRIORITY SCORE", size=15.5, color=TEAL, weight="bold")
-    box(ax, rx, 40.6, rw, 9.2, face=TEAL_LIGHT, edge="none", radius=0.8)
-    text(ax, rx + rw / 2, 46.5, "P = 100 × [0.35U + 0.30W + 0.20D + 0.15B]",
-         size=16.0, color=TEAL_DARK, weight="bold", ha="center")
-    text(ax, rx + rw / 2, 42.8, "0–100  ·  every factor shown  ·  every reason written out",
-         size=10.6, color=TEAL_DARK, ha="center")
+    section(ax, rx, 75.0, "RESULTS")
+    stat_mini(ax, rx, 62.6, 16.8, 11.0, "93.5%", "on-time completion", "EDF 92.7%  ·  p = 0.337", TEAL)
+    stat_mini(ax, rx + 18.0, 62.6, 16.8, 11.0, "0%", "blocked first picks", "EDF 47.7%  ·  p < 0.001", RED)
+    stat_mini(ax, rx, 50.6, 16.8, 11.0, "75%", "dependency case", "EDF 50.0%  ·  fixed scenario", BLUE)
+    stat_mini(ax, rx + 18.0, 50.6, 16.8, 11.0, "3.3 ms", "analysis time", "45 ms with 160 tasks", AMBER, number_size=30)
 
-    text(ax, rx, 37.2, "WHAT THE STUDENT SEES", size=15.5, color=TEAL, weight="bold")
-    bullets(
-        ax, rx, 33.6, rw,
-        [
-            "The next task, its score and its deadline.",
-            "The factor that pushed it up, in points and in words.",
-            "A warning when the plan is infeasible, instead of a false promise.",
-        ],
-        size=14.4, gap=0.35,
-    )
+    section(ax, rx, 46.8, "THE COMPARISON")
+    rect(ax, rx + 21.6, 46.4, 1.1, 1.1, TEAL, z=2)
+    text(ax, rx + 23.1, 46.4, "Learnova", size=10.4, color=INK)
+    rect(ax, rx + 28.8, 46.4, 1.1, 1.1, "#94a3b8", z=2)
+    text(ax, rx + 30.3, 46.4, "EDF", size=10.4, color=INK)
+    comparison_rows(ax, rx, 42.0, rw, [
+        ("On-time completion", 93.5, 92.7),
+        ("Startable first pick", 100.0, 52.3),
+        ("Dependency scenario", 75.0, 50.0),
+    ], step=5.6)
 
-    box(ax, rx, 14.4, rw, 9.8, face=WASH, edge="none", radius=0.8)
-    text(ax, rx + 1.5, 21.8, "THE EVIDENCE, IN ONE LINE", size=11.5, color=TEAL, weight="bold")
-    text(ax, rx + 1.5, 18.6, "Same on-time rate.", size=15.5, color=INK, weight="bold")
-    text(ax, rx + 1.5, 15.9, "No blocked first recommendations.  0% vs 47.7%.",
-         size=13.3, color=RED, weight="bold")
-    text(ax, rx + rw - 1.4, 15.0, "Panel 3 →", size=10.5, color=MUTED, ha="right")
+    screenshot_frame(ax, rx, 5.0, rw, 22.0, SHOTS / "student_priority.jpeg")
 
     footer(ax, W2,
            "Learnova  ·  KSEF 2026  ·  demo: teacher@learnova.local / password123",
@@ -204,82 +221,58 @@ def panel_two():
 
 
 # --------------------------------------------------------------------------- panel 3
-def comparison_rows(ax, x, y_top, width, rows):
-    """Draw three labelled paired bars with large type."""
-    y = y_top
-    bar_x = x + 13.0
-    bar_w = width - 13.0 - 3.4
-    for label, lv, edf in rows:
-        text(ax, x, y + 0.2, label, size=14.5, color=INK, weight="bold")
-        rect(ax, bar_x, y + 0.5, bar_w, 1.0, "#e2e8f0", z=1)
-        rect(ax, bar_x, y + 0.5, bar_w * lv / 100, 1.0, TEAL, z=2)
-        rect(ax, bar_x, y - 0.85, bar_w, 0.8, "#e2e8f0", z=1)
-        rect(ax, bar_x, y - 0.85, bar_w * edf / 100, 0.8, "#94a3b8", z=2)
-        text(ax, bar_x + bar_w + 0.6, y + 0.55, f"{lv:.0f}%", size=13.5, color=TEAL,
-             weight="bold", va="bottom")
-        text(ax, bar_x + bar_w + 0.6, y - 0.85, f"{edf:.0f}%", size=12.5, color=MUTED, va="bottom")
-        y -= 7.2
-    return y
-
-
 def panel_three():
     fig, ax = new_panel(W3, H)
-    rect(ax, 0, H - 13, W3, 13, TEAL)
-    text(ax, 2.2, H - 4.3, "03  ·  THE EVIDENCE", size=17, color=TEAL_LIGHT, weight="bold")
-    text(ax, 2.2, H - 9.4, "It works, and we measured it", size=29, color="white", weight="bold")
+    panel_header(ax, W3, "03  ·  CONCLUSION", "What the evidence says")
+    x, w = 2.2, 35.6
 
-    cards = [
-        (2.2, 73.4, "93.5%", "on-time completion", "EDF 92.7%  ·  p = 0.337", TEAL),
-        (20.8, 73.4, "0%", "blocked first picks", "EDF 47.7%  ·  p < 0.001", RED),
-        (2.2, 59.8, "75%", "in the dependency case", "EDF 50.0%  ·  fixed scenario", BLUE),
-        (20.8, 59.8, "3.3 ms", "to analyse a plan", "45 ms with 160 tasks", AMBER),
-    ]
-    for x, y, number, label, note, colour in cards:
-        box(ax, x, y, 17.0, 11.4, face=WASH, edge="none", radius=0.9)
-        rect(ax, x, y + 10.85, 17.0, 0.55, colour, z=2)
-        text(ax, x + 1.3, y + 9.4, number, size=44, color=colour, weight="bold", va="top")
-        text(ax, x + 1.3, y + 5.9, label, size=15.2, color=INK, weight="bold", va="top")
-        text(ax, x + 1.3, y + 1.3, note, size=12.0, color=MUTED, va="top")
-
-    text(ax, 2.2, 54.6, "WHAT IT MEANS", size=15.5, color=TEAL, weight="bold")
+    section(ax, x, 82.0, "CONCLUSION")
     bullets(
-        ax, 2.2, 50.8, 35.6,
+        ax, x, 77.6, w,
         [
-            "A deadline list is a strong baseline for raw punctuality. We say so.",
-            "The real gain is decision quality: the first recommendation can always be started.",
-            "Inheritance protects the chain when the prerequisite is the bottleneck.",
+            "A deadline list is a strong baseline for raw punctuality; we say so.",
+            "The real gain is decision quality: Learnova never ranks blocked work first (0% vs 47.7%, p < 0.001).",
+            "Inheriting deadlines protects a chain when its prerequisite is the bottleneck (75% vs 50%).",
+            "A closed-loop term simulation showed the on-time advantage growing with the cost of a blocked start.",
         ],
-        size=14.4, gap=0.35,
+        size=15.2, gap=0.65,
     )
 
-    text(ax, 2.2, 37.4, "THE COMPARISON", size=15.5, color=TEAL, weight="bold")
-    # legend
-    rect(ax, 24.0, 37.0, 1.2, 1.2, TEAL, z=2)
-    text(ax, 25.7, 37.0, "Learnova", size=10.5, color=INK)
-    rect(ax, 31.8, 37.0, 1.2, 1.2, "#94a3b8", z=2)
-    text(ax, 33.5, 37.0, "EDF", size=10.5, color=INK)
+    section(ax, x, 58.0, "LIMITATIONS")
+    bullets(
+        ax, x, 53.8, w,
+        [
+            "Synthetic workloads and simulated students, not a classroom trial.",
+            "No formal usability study yet; clarity claims are design arguments.",
+            "The scheduler is a greedy heuristic, not an optimal solver.",
+        ],
+        size=14.6, gap=0.5,
+    )
 
-    comparison_rows(ax, 2.2, 31.8, 35.6, [
-        ("On-time completion", 93.5, 92.7),
-        ("Startable first recommendation", 100.0, 52.3),
-        ("Dependency scenario", 75.0, 50.0),
-    ])
-    text(ax, 2.2, 12.0, "Synthetic workloads · fixed seeds · 44 paired runs · paired t-tests",
-         size=10.8, color=MUTED)
-    if 0 in CLOSED and 60 in CLOSED:
-        zero, sixty = CLOSED[0], CLOSED[60]
-        text(ax, 2.2, 9.2,
-             f"Term simulation: {pct1(zero['onTimeLearnova'])} vs {pct1(zero['onTimeEdf'])} on time with no blocked cost,",
-             size=10.8, color=MUTED)
-        text(ax, 2.2, 6.6,
-             f"{pct1(sixty['onTimeLearnova'])} vs {pct1(sixty['onTimeEdf'])} when a blocked start costs an hour.",
-             size=10.8, color=MUTED)
-    text(ax, 2.2, 4.2, "The evaluation measures the scheduling rule, not changes in real grades.",
-         size=10.8, color=MUTED, style="italic")
+    section(ax, x, 40.0, "FUTURE DIRECTIONS")
+    bullets(
+        ax, x, 35.8, w,
+        [
+            "A term-long pilot with two real classes and consent.",
+            "Collecting real overrun data to calibrate the confidence model.",
+            "A phone-friendly interface and timetable import.",
+            "A multi-objective schedule that also considers stress and balance.",
+        ],
+        size=14.6, gap=0.5,
+    )
 
-    footer(ax, W3,
-           "Full report, logbook and data in the project package",
-           "PANEL 3 OF 3")
+    box(ax, x, 12.4, w, 12.0, face=TEAL_LIGHT, edge="none", radius=0.8)
+    text(ax, x + w / 2, 20.6, "A list tells you what is due.", size=18.0,
+         color=TEAL_DARK, weight="bold", ha="center")
+    text(ax, x + w / 2, 15.8, "A plan tells you what to do next.", size=18.0,
+         color=TEAL_DARK, weight="bold", ha="center")
+
+    text(ax, x, 8.6, "Synthetic evaluation · fixed seeds · paired t-tests",
+         size=10.6, color=MUTED)
+    text(ax, x, 5.6, "Full report, logbook and data in the project package.",
+         size=10.6, color=MUTED, style="italic")
+
+    footer(ax, W3, "Learnova  ·  Hope Omuka & Emmanuel Kiptoo", "PANEL 3 OF 3")
     return fig
 
 

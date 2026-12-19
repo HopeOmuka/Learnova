@@ -32,7 +32,7 @@ def build():
           align=WD_ALIGN_PARAGRAPH.CENTER, size=12, space_after=30)
     plain(doc, "Version 1.0  |  2026", align=WD_ALIGN_PARAGRAPH.CENTER, size=11, space_after=6)
     plain(doc, "Hope Omuka and Emmanuel Kiptoo", align=WD_ALIGN_PARAGRAPH.CENTER, size=11, bold=True)
-    plain(doc, "Kenya Science and Engineering Fair 2026  |  Computer Science / Software Development",
+    plain(doc, "Kenya Science and Engineering Fair 2026  |  Computer Science / Software Engineering",
           align=WD_ALIGN_PARAGRAPH.CENTER, size=10, space_after=40)
     plain(doc, "This guide explains how to start the application, sign in, use the student workspace, use "
               "the teacher workspace and demonstrate the evaluation. It assumes no programming knowledge.",

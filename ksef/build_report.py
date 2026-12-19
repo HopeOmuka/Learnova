@@ -3,12 +3,12 @@ import json
 from pathlib import Path
 
 from docx import Document
-from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_LINE_SPACING
 from docx.shared import Cm, Pt
 
 from docx_helpers import (
     body, bullets, caption, configure_styles, figure, footer_page_numbers, heading,
-    note, page_break, plain, reference, set_update_fields, signature, table,
+    note, page_break, page_borders, plain, reference, set_update_fields, signature, table,
 )
 
 BASE = Path(__file__).resolve().parent
@@ -19,6 +19,30 @@ CMP = {c["key"]: c for c in DATA["comparison"]}
 
 TITLE = ("LEARNOVA: DESIGN AND DEVELOPMENT OF AN INTELLIGENT ACADEMIC WORKLOAD "
          "ANALYSIS AND ASSIGNMENT PRIORITIZATION SYSTEM")
+
+ABSTRACT_TEXT = (
+    "Students in Kenya's Competency-Based Curriculum manage many assignments with competing "
+    "deadlines, yet most digital tools only record tasks and send reminders. They do not help a "
+    "student decide what to do first, and they rarely show that one task must be finished before "
+    "another can begin. This project designed and developed Learnova, a local-first academic workload "
+    "analysis and assignment prioritisation system. Its engine combines deadline urgency, remaining "
+    "workload and task dependencies into an explainable priority score, inherits deadlines backwards "
+    "along dependency chains, and turns the ranking into a chronological study plan. The rule was "
+    "compared with a deadline-only baseline on fixed and randomised workloads using paired statistical "
+    "tests. Two layers address a single estimate's limits: Monte Carlo re-planning under effort overruns "
+    "and lost evenings reports on-time probabilities and worst-case tardiness, while a counterfactual "
+    "search finds the smallest change that would flip the top recommendation. Teachers receive class "
+    "reports without automatic labelling of students. The system was implemented as a Node.js and React "
+    "application with an embedded SQLite database on one school computer. Against an "
+    "earliest-deadline-first baseline on six fixed and forty randomised workloads, on-time completion "
+    "was comparable (93.5% versus 92.7%), while Learnova eliminated blocked first recommendations (0% "
+    "versus 47.7%, p < 0.001). A closed-loop term simulation with 36 students showed that this "
+    "decision-quality gain grows as a blocked recommendation costs more time, and that a "
+    "deadline-only rule remains a strong baseline for raw punctuality, which we report honestly. "
+    "Analysis took about 3 ms for typical workloads and under 50 ms for 160 tasks. The project "
+    "demonstrates transparent algorithms, honest measurement and local-first design for "
+    "low-connectivity schools."
+)
 
 
 def pct(value, digits=1):
@@ -33,7 +57,7 @@ def cover(doc):
     plain(doc, "", space_after=6)
     plain(doc, "KENYA SCIENCE AND ENGINEERING FAIR", align=WD_ALIGN_PARAGRAPH.CENTER, size=15, bold=True)
     plain(doc, "2026 Edition", align=WD_ALIGN_PARAGRAPH.CENTER, size=12, space_after=18)
-    plain(doc, "Category: Computer Science / Software Development", align=WD_ALIGN_PARAGRAPH.CENTER,
+    plain(doc, "Category: Computer Science / Software Engineering", align=WD_ALIGN_PARAGRAPH.CENTER,
           size=12, bold=True, space_after=30)
     plain(doc, TITLE, align=WD_ALIGN_PARAGRAPH.CENTER, size=16, bold=True, space_after=30)
     plain(doc, "Presented by", align=WD_ALIGN_PARAGRAPH.CENTER, size=11, italic=True, space_after=4)
@@ -41,11 +65,12 @@ def cover(doc):
           space_after=24)
     for label, value in (
         ("School", "[School Name]"),
-        ("District", "[District]"),
+        ("Sub-County", "[Sub-County]"),
         ("Region", "[Region]"),
+        ("Level", "Grade 10 (Senior School)"),
         ("Patron", "[Patron Name]"),
         ("Venue", "[Venue]"),
-        ("Date", "[Date]"),
+        ("Year of Presentation", "2026"),
     ):
         p = plain(doc, "", align=WD_ALIGN_PARAGRAPH.CENTER, space_after=2)
         run = p.add_run(f"{label}: ")
@@ -107,34 +132,14 @@ def front_matter(doc):
     page_break(doc)
 
     heading(doc, "ABSTRACT", 1)
-    abstract_text = (
-        "Students in Kenya's Competency-Based Curriculum manage many assignments with competing "
-        "deadlines, yet most digital tools only record tasks and send reminders. They do not help a "
-        "student decide what to do first, and they rarely show that one task must be finished before "
-        "another can begin. This project designed and developed Learnova, a local-first academic workload "
-        "analysis and assignment prioritisation system. Its engine combines deadline urgency, remaining "
-        "workload and task dependencies into an explainable priority score, inherits deadlines backwards "
-        "along dependency chains, and turns the ranking into a chronological study plan. Two layers "
-        "address a single estimate's limits: Monte Carlo re-planning under effort overruns and lost "
-        "evenings reports on-time probabilities and worst-case tardiness, while a counterfactual search "
-        "finds the smallest change that would flip the top recommendation. Teachers receive class reports "
-        "without automatic labelling of students. The system was implemented as a Node.js and React "
-        "application with an embedded SQLite database on one school computer. Against an "
-        "earliest-deadline-first baseline on six fixed and forty randomised workloads, on-time completion "
-        "was comparable (93.5% versus 92.7%), while Learnova eliminated blocked first recommendations (0% "
-        "versus 47.7%, p < 0.001). A closed-loop term simulation with 36 students showed that this "
-        "decision-quality gain grows as a blocked recommendation costs more time, and that a "
-        "deadline-only rule remains a strong baseline for raw punctuality, which we report honestly. "
-        "Analysis took about 3 ms for typical workloads and under 50 ms for 160 tasks. The project demonstrates "
-        "transparent algorithms, honest measurement and local-first design for low-connectivity schools."
-    )
+    abstract_text = ABSTRACT_TEXT
     p = plain(doc, abstract_text, align=WD_ALIGN_PARAGRAPH.JUSTIFY, size=12, spacing=1.0)
     p.paragraph_format.space_after = Pt(10)
     p = plain(doc, "Keywords: ", size=11, spacing=1.0)
     p.add_run("intelligent scheduling, workload analysis, assignment prioritisation, earliest-deadline-first, "
               "dependency-aware planning, local-first software, educational technology.").italic = True
     plain(doc, "", space_after=6)
-    plain(doc, "Word count: 249 (excluding keywords).", size=10, italic=True)
+    plain(doc, f"Word count: {len(ABSTRACT_TEXT.split())} (excluding keywords).", size=10, italic=True)
     page_break(doc)
 
     heading(doc, "ACKNOWLEDGEMENT", 1)
@@ -252,33 +257,13 @@ def appendices(doc):
     page_break(doc)
     # Standalone abstract page
     plain(doc, "KENYA SCIENCE AND ENGINEERING FAIR 2026", align=WD_ALIGN_PARAGRAPH.CENTER, size=12, bold=True)
-    plain(doc, "Category: Computer Science / Software Development", align=WD_ALIGN_PARAGRAPH.CENTER,
+    plain(doc, "Category: Computer Science / Software Engineering", align=WD_ALIGN_PARAGRAPH.CENTER,
           size=11, space_after=18)
     plain(doc, TITLE, align=WD_ALIGN_PARAGRAPH.CENTER, size=14, bold=True, space_after=12)
     plain(doc, "Hope Omuka and Emmanuel Kiptoo", align=WD_ALIGN_PARAGRAPH.CENTER, size=12, bold=True,
           space_after=10)
     plain(doc, "Abstract", align=WD_ALIGN_PARAGRAPH.CENTER, size=12, bold=True, space_after=6)
-    abstract_again = (
-        "Students in Kenya's Competency-Based Curriculum manage many assignments with competing "
-        "deadlines, yet most digital tools only record tasks and send reminders. They do not help a "
-        "student decide what to do first, and they rarely show that one task must be finished before "
-        "another can begin. This project designed and developed Learnova, a local-first academic workload "
-        "analysis and assignment prioritisation system. Its engine combines deadline urgency, remaining "
-        "workload and task dependencies into an explainable priority score, inherits deadlines backwards "
-        "along dependency chains, and turns the ranking into a chronological study plan. Two layers "
-        "address a single estimate's limits: Monte Carlo re-planning under effort overruns and lost "
-        "evenings reports on-time probabilities and worst-case tardiness, while a counterfactual search "
-        "finds the smallest change that would flip the top recommendation. Teachers receive class reports "
-        "without automatic labelling of students. The system was implemented as a Node.js and React "
-        "application with an embedded SQLite database on one school computer. Against an "
-        "earliest-deadline-first baseline on six fixed and forty randomised workloads, on-time completion "
-        "was comparable (93.5% versus 92.7%), while Learnova eliminated blocked first recommendations (0% "
-        "versus 47.7%, p < 0.001). A closed-loop term simulation with 36 students showed that this "
-        "decision-quality gain grows as a blocked recommendation costs more time, and that a "
-        "deadline-only rule remains a strong baseline for raw punctuality, which we report honestly. "
-        "Analysis took about 3 ms for typical workloads and under 50 ms for 160 tasks. The project demonstrates "
-        "transparent algorithms, honest measurement and local-first design for low-connectivity schools."
-    )
+    abstract_again = ABSTRACT_TEXT
     p = plain(doc, abstract_again, align=WD_ALIGN_PARAGRAPH.JUSTIFY, size=12, spacing=1.0)
     p.paragraph_format.space_after = Pt(10)
     plain(doc, "Keywords: intelligent scheduling, workload analysis, assignment prioritisation, "
@@ -369,7 +354,8 @@ def appendices(doc):
 
 def build():
     doc = Document()
-    configure_styles(doc)
+    configure_styles(doc, line_spacing=WD_LINE_SPACING.ONE_POINT_FIVE)
+    page_borders(doc)
     footer_page_numbers(doc)
     set_update_fields(doc)
 

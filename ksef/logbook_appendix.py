@@ -84,6 +84,12 @@ WEEK_14 = {
         "Refreshed the interface screenshots from the running application after finding that the teacher "
         "evaluation image shipped in the package was a byte-for-byte duplicate of the reports page, and "
         "rebuilt the board, the slides and this logbook with the new images.",
+        "Applied the KSEF writeup guide to the report: the official category name (Computer Science / "
+        "Software Engineering), 1.5 line spacing, page borders, 1-inch margins, Level and Sub-County cover "
+        "fields, and an abstract of 266 words inside the required 250-500 range.",
+        "Re-laid the display board as the classic three-panel KSEF trifold shown in the guide (introduction, "
+        "title with materials, procedure and results, then conclusion and future directions), keeping the "
+        "three pages print-ready at 40 + 80 + 40 cm by 100 cm.",
         "Rebuilt all documents from the scripts in this folder and checked each PDF against its DOCX: page "
         "count, table of contents, figures and the cover date.",
     ],
@@ -266,8 +272,8 @@ def _checklist(doc):
     heading(doc, "C.2 Placeholders to replace", 2)
     table(doc, ["Placeholder", "Where"], [
         ["[School Name]", "Report cover, abstract, logbook, board, slide 1"],
-        ["[District], [Region]", "Report cover, abstract, logbook, board, slide 1"],
-        ["[Venue], [Patron Name], [Principal Name], [Date]", "Report cover and logbook cover"],
+        ["[Sub-County], [Region]", "Report cover, abstract, logbook, board, slide 1"],
+        ["[Venue], [Patron Name], [Principal Name]", "Report cover and logbook cover"],
     ], widths=[7.0, 8.8], font_size=9, align_right_from=99)
 
     heading(doc, "C.3 Demonstration kit", 2)

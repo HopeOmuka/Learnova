@@ -2,7 +2,7 @@
 
 **Project:** Learnova: an intelligent academic workload and assignment prioritisation system
 **Students:** Hope Omuka and Emmanuel Kiptoo
-**Category:** Computer Science / Software Development
+**Category:** Computer Science / Software Engineering
 **Fair:** Kenya Science and Engineering Fair 2026
 
 This folder contains everything submitted with the project: the report, the
@@ -83,18 +83,17 @@ each file for the bracketed text and replace it:
 | Placeholder | Appears in |
 | --- | --- |
 | `[School Name]` | report cover, abstract, logbook, board, slide 1 |
-| `[District]` | report cover, abstract, logbook, board, slide 1 |
+| `[Sub-County]` | report cover, abstract, logbook, board, slide 1 |
 | `[Region]` | report cover, abstract, logbook, board, slide 1 |
 | `[Venue]` | report cover |
 | `[Patron Name]` | report cover, logbook |
 | `[Principal Name]` | report cover |
-| `[Date]` | report cover |
 
 Checklist:
 
 - [ ] School, district and region replaced everywhere (report, abstract, logbook, board, slides)
 - [ ] Venue, patron and principal names on the report cover
-- [ ] Cover date filled in
+- [ ] Cover year confirmed (2026)
 - [ ] Board printed at 100% and mounted on 40 + 80 + 40 x 100 cm panels
 - [ ] `01_project_report.pdf` matches the final DOCX after edits
 - [ ] Demo database seeded (`npm run seed:reset`) before the live demo

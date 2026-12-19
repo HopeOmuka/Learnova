@@ -24,7 +24,7 @@ WEEKS = [
             "design notes.",
             "Compared the original learning-platform idea with the refined workload-intelligence idea and "
             "agreed to keep the scheduling engine as the main contribution.",
-            "Confirmed the KSEF category as Computer Science / Software Development and reviewed the report "
+            "Confirmed the KSEF category as Computer Science / Software Engineering and reviewed the report "
             "and display requirements.",
             "Installed Node.js 22, npm, Git and Visual Studio Code on the project laptop.",
             "Created the repository with a React + Vite + TypeScript frontend and an Express backend.",
@@ -279,13 +279,13 @@ def build():
     # Cover
     plain(doc, "", space_after=24)
     plain(doc, "KENYA SCIENCE AND ENGINEERING FAIR 2026", align=WD_ALIGN_PARAGRAPH.CENTER, size=14, bold=True)
-    plain(doc, "Category: Computer Science / Software Development", align=WD_ALIGN_PARAGRAPH.CENTER,
+    plain(doc, "Category: Computer Science / Software Engineering", align=WD_ALIGN_PARAGRAPH.CENTER,
           size=11, space_after=24)
     plain(doc, "RESEARCH LOGBOOK", align=WD_ALIGN_PARAGRAPH.CENTER, size=20, bold=True, space_after=12)
     plain(doc, "Learnova: An Intelligent Academic Workload Analysis and Assignment Prioritization System",
           align=WD_ALIGN_PARAGRAPH.CENTER, size=13, bold=True, space_after=24)
     plain(doc, "Hope Omuka and Emmanuel Kiptoo", align=WD_ALIGN_PARAGRAPH.CENTER, size=12, bold=True)
-    plain(doc, "[School Name], [District], [Region]", align=WD_ALIGN_PARAGRAPH.CENTER, size=11)
+    plain(doc, "[School Name], [Sub-County], [Region]", align=WD_ALIGN_PARAGRAPH.CENTER, size=11)
     plain(doc, "Patron: [Patron Name]", align=WD_ALIGN_PARAGRAPH.CENTER, size=11, space_after=24)
     plain(doc, "Entries begin on Monday 21 September 2026,", align=WD_ALIGN_PARAGRAPH.CENTER, size=11)
     plain(doc, "the midpoint of Term Three of the 2026 school year,", align=WD_ALIGN_PARAGRAPH.CENTER, size=11)

@@ -154,7 +154,7 @@ def slide_header(slide, kicker, title, subtitle=None):
 
 def footer(slide, number):
     rect(slide, 0.75, 7.12, 11.83, 0.012, LINE, shape=MSO_SHAPE.RECTANGLE)
-    textbox(slide, 0.75, 7.19, 8.0, 0.22, "Learnova  ·  KSEF 2026  ·  Computer Science / Software Development",
+    textbox(slide, 0.75, 7.19, 8.0, 0.22, "Learnova  ·  KSEF 2026  ·  Computer Science / Software Engineering",
             size=9, color=MUTED)
     textbox(slide, 11.4, 7.19, 1.2, 0.22, str(number), size=9, color=MUTED, align=PP_ALIGN.RIGHT)
 
@@ -189,14 +189,14 @@ def build():
     slide = new_slide(prs, TEAL)
     rect(slide, 0, 0, 0.18, 7.5, MINT, shape=MSO_SHAPE.RECTANGLE)
     textbox(slide, 0.85, 0.7, 11.5, 0.3,
-            "KENYA SCIENCE AND ENGINEERING FAIR 2026   ·   COMPUTER SCIENCE / SOFTWARE DEVELOPMENT",
+            "KENYA SCIENCE AND ENGINEERING FAIR 2026   ·   COMPUTER SCIENCE / SOFTWARE ENGINEERING",
             size=11.5, color=MINT, bold=True)
     textbox(slide, 0.85, 1.55, 8.6, 1.2, "LEARNOVA", size=64, color=WHITE, bold=True)
     textbox(slide, 0.85, 2.75, 8.4, 1.1,
             "An intelligent academic workload and\nassignment prioritisation system",
             size=24, color=TEAL_LIGHT, line_spacing=1.1)
     textbox(slide, 0.85, 4.35, 8.0, 0.4, "Hope Omuka and Emmanuel Kiptoo", size=18, color=WHITE, bold=True)
-    textbox(slide, 0.85, 4.75, 8.0, 0.3, "[School Name]  ·  [District]  ·  [Region]",
+    textbox(slide, 0.85, 4.75, 8.0, 0.3, "[School Name]  ·  [Sub-County]  ·  [Region]",
             size=12, color=TEAL_LIGHT)
     for i, label in enumerate(["LOCAL-FIRST", "EXPLAINABLE", "TESTED AGAINST EDF"]):
         x = 0.85 + i * 2.55
@@ -593,7 +593,7 @@ def build():
     textbox(slide, 9.0, 1.95, 3.3, 2.4, "Local-first\nExplainable\nTested", size=22, color=WHITE,
             bold=True, align=PP_ALIGN.CENTER, line_spacing=1.35)
     textbox(slide, 0.9, 6.7, 11.6, 0.3,
-            "Hope Omuka and Emmanuel Kiptoo  ·  KSEF 2026  ·  Computer Science / Software Development",
+            "Hope Omuka and Emmanuel Kiptoo  ·  KSEF 2026  ·  Computer Science / Software Engineering",
             size=9.5, color=TEAL_LIGHT)
     notes(slide, "Thank you. The full package contains the report, the logbook from the Term Three midpoint, the "
                  "user guide, the three-panel board and every evaluation file. You can try the demo with the "

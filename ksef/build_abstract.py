@@ -19,7 +19,9 @@ ABSTRACT = (
     "another can begin. This project designed and developed Learnova, a local-first academic workload "
     "analysis and assignment prioritisation system. Its engine combines deadline urgency, remaining "
     "workload and task dependencies into an explainable priority score, inherits deadlines backwards "
-    "along dependency chains, and turns the ranking into a chronological study plan. Two layers "
+    "along dependency chains, and turns the ranking into a chronological study plan. The rule was "
+    "compared with a deadline-only baseline on fixed and randomised workloads using paired statistical "
+    "tests. Two layers "
     "address a single estimate's limits: Monte Carlo re-planning under effort overruns and lost "
     "evenings reports on-time probabilities and worst-case tardiness, while a counterfactual search "
     "finds the smallest change that would flip the top recommendation. Teachers receive class reports "
@@ -45,11 +47,11 @@ def build():
     section.right_margin = Cm(2.4)
 
     plain(doc, "KENYA SCIENCE AND ENGINEERING FAIR 2026", align=WD_ALIGN_PARAGRAPH.CENTER, size=13, bold=True)
-    plain(doc, "Category: Computer Science / Software Development", align=WD_ALIGN_PARAGRAPH.CENTER,
+    plain(doc, "Category: Computer Science / Software Engineering", align=WD_ALIGN_PARAGRAPH.CENTER,
           size=11, space_after=16)
     plain(doc, TITLE, align=WD_ALIGN_PARAGRAPH.CENTER, size=14, bold=True, space_after=10)
     plain(doc, "Hope Omuka and Emmanuel Kiptoo", align=WD_ALIGN_PARAGRAPH.CENTER, size=12, bold=True)
-    plain(doc, "[School Name], [District], [Region]", align=WD_ALIGN_PARAGRAPH.CENTER, size=11,
+    plain(doc, "[School Name], [Sub-County], [Region]", align=WD_ALIGN_PARAGRAPH.CENTER, size=11,
           space_after=16)
 
     plain(doc, "ABSTRACT", align=WD_ALIGN_PARAGRAPH.CENTER, size=12, bold=True, space_after=6)
@@ -59,7 +61,7 @@ def build():
               "earliest-deadline-first, dependency-aware planning, local-first software.",
           size=10, italic=True, spacing=1.0)
     plain(doc, "", space_after=18)
-    plain(doc, "Word count: 249 (excluding title, authors and keywords).", size=9, italic=True)
+    plain(doc, f"Word count: {len(ABSTRACT.split())} (excluding title, authors and keywords).", size=9, italic=True)
 
     out = BASE / "02_abstract.docx"
     doc.save(out)
