@@ -20,6 +20,7 @@ in the repository root (`server/`, `shared/`, `src/`).
 | `04_user_guide.docx` | How to install and run Learnova, demo accounts, student and teacher walkthroughs, a 10-minute demo script, troubleshooting and data care. |
 | `05_presentation.pptx` | 15-slide 16:9 presentation with speaker notes. Converted previews in `/tmp` are temporary; the PPTX is the deliverable. |
 | `06_display_board.pdf` | Three-panel display board, exact sizes: left 40 x 100 cm, centre 80 x 100 cm, right 40 x 100 cm. Print at 100%. |
+| `06_display_board_pages.pptx` | The same topics as ten printable 16:9 PowerPoint pages for mounting on the foundation. |
 | `07_evaluation_data/evaluation_results.json` / `.csv` | Every run from `npm run evaluate`: per-scenario results, comparison statistics, weight sensitivity, scalability, and the deep closed-loop and calibration results. |
 | `07_evaluation_data/evaluation_summary.md` | Plain-language summary of the evaluation. |
 | `07_evaluation_data/weight_sensitivity.csv` | On-time completion under five weight profiles. |
@@ -68,6 +69,7 @@ python3 build_user_guide.py   # 04_user_guide.docx
 python3 make_slide_figures.py # slide charts
 python3 build_slides.py       # 05_presentation.pptx
 python3 build_board.py        # 06_display_board.pdf
+python3 build_board_pages.py  # 06_display_board_pages.pptx
 ```
 
 Evaluation data is regenerated from the repository root with
@@ -95,6 +97,7 @@ Checklist:
 - [ ] Venue, patron and principal names on the report cover
 - [ ] Cover year confirmed (2026)
 - [ ] Board printed at 100% and mounted on 40 + 80 + 40 x 100 cm panels
+- [ ] `06_display_board_pages.pptx` printed (ten pages) if the topics are mounted separately
 - [ ] `01_project_report.pdf` matches the final DOCX after edits
 - [ ] Demo database seeded (`npm run seed:reset`) before the live demo
 - [ ] `05_presentation.pptx` opened once in PowerPoint/LibreOffice to confirm notes

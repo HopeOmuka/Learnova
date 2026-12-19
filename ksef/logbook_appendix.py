@@ -90,6 +90,8 @@ WEEK_14 = {
         "Re-laid the display board as the classic three-panel KSEF trifold shown in the guide (introduction, "
         "title with materials, procedure and results, then conclusion and future directions), keeping the "
         "three pages print-ready at 40 + 80 + 40 cm by 100 cm.",
+        "Added a ten-page 16:9 PowerPoint version of the board topics (06_display_board_pages.pptx) so each "
+        "topic can be printed and mounted separately.",
         "Rebuilt all documents from the scripts in this folder and checked each PDF against its DOCX: page "
         "count, table of contents, figures and the cover date.",
     ],
