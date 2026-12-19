@@ -1,0 +1,12 @@
+{
+  "sqltools.connections": [
+    {
+      "previewLimit": 50,
+      "driver": "SQLite",
+      "name": "Mydb",
+      "database": "${workspaceFolder:Learnova}/data/learnova.db",
+      "group": "MyGroup"
+    }
+  ],
+  "sqltools.useNodeRuntime": true
+}

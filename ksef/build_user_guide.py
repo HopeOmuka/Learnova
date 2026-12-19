@@ -1,0 +1,289 @@
+"""Build the Learnova user guide (DOCX)."""
+from pathlib import Path
+
+from docx import Document
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.shared import Cm, Pt
+
+from docx_helpers import (
+    body, bullets, caption, configure_styles, footer_page_numbers, heading, note,
+    page_break, plain, table,
+)
+
+BASE = Path(__file__).resolve().parent
+ASSETS = BASE / "assets"
+
+
+def build():
+    doc = Document()
+    configure_styles(doc)
+    footer_page_numbers(doc)
+    section = doc.sections[0]
+    section.top_margin = Cm(2.2)
+    section.bottom_margin = Cm(2.2)
+
+    # Cover
+    plain(doc, "", space_after=30)
+    plain(doc, "LEARNOVA", align=WD_ALIGN_PARAGRAPH.CENTER, size=32, bold=True, space_after=4)
+    plain(doc, "Academic workload analysis and assignment prioritisation",
+          align=WD_ALIGN_PARAGRAPH.CENTER, size=14, italic=True, space_after=30)
+    plain(doc, "USER GUIDE", align=WD_ALIGN_PARAGRAPH.CENTER, size=22, bold=True, space_after=10)
+    plain(doc, "For students, teachers and demonstration judges",
+          align=WD_ALIGN_PARAGRAPH.CENTER, size=12, space_after=30)
+    plain(doc, "Version 1.0  |  2026", align=WD_ALIGN_PARAGRAPH.CENTER, size=11, space_after=6)
+    plain(doc, "Hope Omuka and Emmanuel Kiptoo", align=WD_ALIGN_PARAGRAPH.CENTER, size=11, bold=True)
+    plain(doc, "Kenya Science and Engineering Fair 2026  |  Computer Science / Software Development",
+          align=WD_ALIGN_PARAGRAPH.CENTER, size=10, space_after=40)
+    plain(doc, "This guide explains how to start the application, sign in, use the student workspace, use "
+              "the teacher workspace and demonstrate the evaluation. It assumes no programming knowledge.",
+          align=WD_ALIGN_PARAGRAPH.CENTER, size=10, italic=True)
+    page_break(doc)
+
+    heading(doc, "1. What Learnova Does", 1)
+    body(doc, "Learnova is a local web application that helps a student decide what to work on next. It "
+              "reads the assignments in the student's classes, the time left before each deadline, the "
+              "estimated hours of work that remain, the student's progress and the links between tasks. It "
+              "then produces a ranked plan, a set of study sessions and a short explanation for every "
+              "recommendation.")
+    body(doc, "Teachers use the same application to create classes and assignments, collect submissions, "
+              "give feedback and see class-level reports. The reports describe patterns in the class; they "
+              "do not label individual students.")
+    body(doc, "Everything runs on one computer. The database is a single file in the project's data folder, "
+              "and the browser connects to a small server on the same machine. No internet connection is "
+              "needed at any point: the interface, its font and all data are served by the application "
+              "itself.")
+
+    heading(doc, "2. Starting the Application", 1)
+    heading(doc, "2.1 On Windows", 2)
+    bullets(doc, [
+        "Open the project folder.",
+        "Double-click start.cmd. A black window opens and shows the server address.",
+        "Wait until the window says that Learnova is running, then open http://localhost:4000 in a browser.",
+        "Leave the black window open while you use the application. Closing it stops the server.",
+    ], numbered=True)
+    heading(doc, "2.2 On Linux or macOS", 2)
+    bullets(doc, [
+        "Open a terminal in the project folder.",
+        "Run npm install the first time only.",
+        "Run npm run seed:reset once to create the demo database, then npm start.",
+        "Open http://localhost:4000.",
+    ], numbered=True)
+    note(doc, "If port 4000 is already used, stop the other program or set PORT=4100 before starting. The "
+              "address then becomes http://localhost:4100.")
+    heading(doc, "2.3 Demo accounts", 2)
+    body(doc, "The seed creates one teacher and three students. All accounts use the password password123.")
+    table(doc,
+          ["Role", "Email", "What to look at"],
+          [
+              ["Teacher", "teacher@learnova.local", "Classes, assignments, submissions, reports, evaluation."],
+              ["Student", "hope@learnova.local", "A full plan with a dependency chain and a crowded week."],
+              ["Student", "emmanuel@learnova.local", "A second student for class comparisons."],
+              ["Student", "amina@learnova.local", "A lighter workload with a different pattern."],
+          ],
+          widths=[2.4, 5.4, 7.8], align_right_from=99, font_size=9)
+    caption(doc, "Table 1", "Demo accounts")
+    note(doc, "The demo accounts are fictional and exist only on the local machine. Change the passwords "
+              "before any real use.")
+    page_break(doc)
+
+    heading(doc, "3. The Student Workspace", 1)
+    body(doc, "A student sees four links at the top of the page: Overview, Assignments, Calendar and "
+              "Availability. The first page is the one to open after school.")
+    heading(doc, "3.1 Overview: what should I do now?", 2)
+    body(doc, "The overview begins with a short summary: how many tasks are active, how many hours remain, "
+              "how many deadlines fall in the next two days and whether any week is overloaded. Below the "
+              "summary is the ranked plan. The first card is the recommended next task. It shows the "
+              "priority score, the deadline, the remaining hours and a sentence that explains the main "
+              "reason, for example: \"" + "Data collection plan is due in 80 hours, 2.0 hours remain and it "
+              "blocks 3 later tasks. Main driver: dependency impact.\"")
+    body(doc, "The score ring shows the priority score from 0 to 100. The coloured bar under the card shows "
+              "the four factors: deadline urgency, workload pressure, dependency impact and bottleneck "
+              "pressure. A student can see which factor pushed the task up. If a deadline was inherited "
+              "from a later task, the card says so in plain words: \"Moved earlier because the final report "
+              "depends on it.\"")
+    bullets(doc, [
+        "Work on the first task, or choose another card if you disagree with the reason.",
+        "Use the progress control on the card to record how much you have completed.",
+        "Open Assignments to read the teacher's instructions and submit work.",
+    ])
+
+    heading(doc, "3.2 Assignments: progress and submission", 2)
+    body(doc, "The Assignments page lists every assignment in the student's classes with its due date, "
+              "estimated hours, remaining hours and status. Each row can be expanded to show the "
+              "instructions, the prerequisites and the submission area.")
+    body(doc, "To submit, type a response in the text box or paste a link to a document, then press Submit. "
+              "The status changes to Submitted and the teacher can review it. A submission can be replaced "
+              "until the teacher grades it. The page shows the teacher's feedback and grade when they are "
+              "available.")
+    body(doc, "Progress is separate from submission. A student might have finished the research and "
+              "submitted a draft while the final report is still at 40 percent. Updating progress changes "
+              "the remaining hours, which changes the plan. This is the main habit that makes the tool "
+              "useful: update progress at the end of every study session.")
+
+    heading(doc, "3.3 Calendar: the study plan", 2)
+    body(doc, "The Calendar page shows the study sessions that the engine has scheduled, day by day. Each "
+              "session names the task, the start and end time and the number of hours. Sessions respect "
+              "prerequisites: a session for a draft never appears before the research session that "
+              "unlocks it.")
+    body(doc, "If the engine cannot fit a task before its deadline, the page shows a conflict message "
+              "instead of a false session. The message names the task, the hours needed and the hours "
+              "available, and suggests reducing the estimate, moving the deadline or adding study time. "
+              "This honesty is deliberate: a plan that hides a problem is worse than no plan.")
+
+    heading(doc, "3.4 Availability: when can I study?", 2)
+    body(doc, "The Availability page contains a weekly grid. A student marks the hours when study is "
+              "realistic on each day, for example Monday to Friday from 18:00 to 20:00 and Saturday from "
+              "09:00 to 12:00. The engine uses this grid for every schedule, so an honest grid produces a "
+              "realistic plan. A grid that claims ten hours every evening produces a plan that nobody can "
+              "follow.")
+    bullets(doc, [
+        "Add a block by choosing the day, the start time and the end time.",
+        "Remove a block with the delete button beside it.",
+        "Save, then open Overview or Calendar to see the new plan.",
+        "Update the grid when games, clubs or examinations change the week.",
+    ], numbered=True)
+    page_break(doc)
+
+    heading(doc, "4. The Teacher Workspace", 1)
+    body(doc, "A teacher sees five links: Reports, Classes & Assignments, Submissions, Evaluation and the "
+              "account menu. Each page has one job.")
+    heading(doc, "4.1 Reports: the class at a glance", 2)
+    body(doc, "Reports opens with summary cards: the number of classes, students, assignments and "
+              "submissions waiting for review. The completion matrix lists every student in the selected "
+              "class against every assignment. A cell can show Not started, In progress, Submitted, Graded "
+              "or Missing. The colours describe the work, not the student.")
+    body(doc, "Below the matrix, the workload panel shows how many assignments fall in the same week and "
+              "whether the class has more work than the available study time. The wording is deliberately "
+              "neutral: \"Workload is high this week\" or \"Three assignments share a deadline\". The page "
+              "does not produce a ranked list of weak students, because a missed deadline can have many "
+              "causes and a label would discourage the conversation the teacher needs to have.")
+    body(doc, "The student plans section lets a teacher open any student's ranked plan and see the reason "
+              "for the top recommendation. This is useful in a one-to-one conversation: the teacher can "
+              "ask about the estimate or the prerequisite instead of asking why the student is behind.")
+
+    heading(doc, "4.2 Classes & Assignments: setting the work", 2)
+    body(doc, "Create a class first. Give it a name, a subject and a short description. The class appears in "
+              "the list with an enrollment code. Add students by their school email address; the seeded "
+              "students are already enrolled in the demonstration class.")
+    body(doc, "To create an assignment, choose the class, then enter a title, instructions, a due date, an "
+              "estimated number of hours and an optional prerequisite. The estimate is the total time a "
+              "typical student needs, not the time in class. A prerequisite means that the new assignment "
+              "cannot be started until the earlier one is complete; use it for reports, projects and "
+              "multi-step practicals.")
+    bullets(doc, [
+        "Keep the title short and start the instructions with the deliverable.",
+        "Use consistent estimates: 1 hour for a short exercise, 3 hours for a report, 6 hours for a project.",
+        "Set the due time, not only the date; the engine uses hours, not days.",
+        "Add a prerequisite only when the work genuinely cannot start earlier.",
+    ])
+
+    heading(doc, "4.3 Submissions: feedback and grades", 2)
+    body(doc, "The Submissions page lists work that students have submitted, newest first. Open a submission "
+              "to read the text or follow the link. Write feedback that names what is good and what to do "
+              "next, then record a grade if the school requires one. The student sees the feedback on the "
+              "Assignments page. Marking a submission as reviewed removes it from the waiting count.")
+
+    heading(doc, "4.4 Evaluation: the evidence page", 2)
+    body(doc, "The Evaluation page runs the same benchmark that produced the results in the project report. "
+              "It shows the on-time rate, blocked first recommendations, tardiness and analysis time for "
+              "Learnova and for the earliest-deadline-first baseline, together with the p-values from a "
+              "paired t-test.")
+    body(doc, "The page also shows the six fixed scenarios as a bar chart, the weight-sensitivity table and "
+              "the scalability table. The Export JSON button downloads the full result file so that a judge "
+              "can inspect every run. The Run again button repeats the suite; because the seeds and the "
+              "timestamp are fixed, the numbers should be identical.")
+    note(doc, "The evaluation is a simulation of synthetic workloads. It measures the scheduling rule, not "
+              "changes in real academic achievement. The report states this limitation explicitly.")
+    page_break(doc)
+
+    heading(doc, "5. A Ten-Minute Demonstration", 1)
+    body(doc, "The following script is designed for a judge or a visitor. It moves from the problem to the "
+              "evidence in ten minutes.")
+    bullets(doc, [
+        "Minute 1. Open the sign-in page and explain that everything runs locally: one computer, one "
+        "database file, no cloud account.",
+        "Minute 2. Sign in as the teacher and open Reports. Point out the completion matrix and the "
+        "workload warning. Explain that the language describes the work, not the student.",
+        "Minute 3. Open Classes & Assignments and show an assignment with a prerequisite. Explain that a "
+        "deadline list would rank the final task first even though it cannot be started.",
+        "Minute 4. Sign in as Hope and open Overview. Read the top recommendation and its reason aloud.",
+        "Minute 5. Open the factor bars and the inherited-deadline note. Show that the student can see why "
+        "the task moved up.",
+        "Minute 6. Update the progress on the top task and watch the plan change. This is the replanning "
+        "loop.",
+        "Minute 7. Open Calendar and show that no session starts before its prerequisite finishes.",
+        "Minute 8. Sign back in as the teacher and open Evaluation. Run the suite and point out the "
+        "headline: 0 percent blocked first recommendations against 47.7 percent for EDF.",
+        "Minute 9. Open the comparison table and explain the honest result: on-time completion is "
+        "comparable, so the contribution is decision quality, not a miracle.",
+        "Minute 10. Close with the limitation and the next step: a term-long pilot in one class.",
+    ], numbered=True)
+
+    heading(doc, "6. Troubleshooting", 1)
+    table(doc,
+          ["Problem", "What to do"],
+          [
+              ["The browser says the site cannot be reached.",
+               "Check that the black start window is still open. If it shows an error, read the last line."],
+              ["Port 4000 is already in use.",
+               "Close the other program or start with PORT=4100 and open http://localhost:4100."],
+              ["The demo dates look old.",
+               "Run npm run seed:reset. The seed calculates dates relative to today."],
+              ["A student cannot see an assignment.",
+               "Confirm that the student is enrolled in the class and that the assignment belongs to it."],
+              ["The plan shows a conflict.",
+               "Add availability, reduce the estimate or move the deadline. The conflict is real, not a bug."],
+              ["The page loads but the plan is empty.",
+               "The student may have no active tasks, or every task may be complete. Check Assignments."],
+              ["The database was deleted.",
+               "Run npm run seed:reset to recreate the demo data. Real data cannot be recovered without a "
+               "backup."],
+              ["The Evaluation page is slow.",
+               "The suite runs a few hundred scheduler passes. Wait for the progress message; it should "
+               "finish in a few seconds."],
+          ],
+          widths=[6.0, 9.6], align_right_from=99, font_size=9)
+    caption(doc, "Table 2", "Common problems and fixes")
+
+    heading(doc, "7. Looking After the Data", 1)
+    body(doc, "The database is the file data/learnova.db. Copy it to a safe place at the end of every week, "
+              "or use the school's normal backup. To move the application to another computer, copy the "
+              "whole project folder and install Node.js on the new machine. The database does not depend on "
+              "the computer's name.")
+    body(doc, "Student names, emails, progress and submissions are personal data. Restrict access to the "
+              "computer and the project folder, use strong passwords for teacher accounts and follow the "
+              "school's data protection policy. The demo accounts should be removed or renamed before real "
+              "use.")
+    body(doc, "To start again with fresh demonstration data, stop the server and run npm run seed:reset. "
+              "This deletes the existing database, so do not run it on a database that contains real work.")
+    page_break(doc)
+
+    heading(doc, "8. Quick Reference", 1)
+    table(doc,
+          ["Task", "Where"],
+          [
+              ["Start the server on Windows", "Double-click start.cmd"],
+              ["Start the server on Linux or macOS", "npm start"],
+              ["Reset the demonstration data", "npm run seed:reset"],
+              ["Run the engine tests", "npm run test"],
+              ["Check the code without running it", "npm run typecheck"],
+              ["Rebuild the interface", "npm run build"],
+              ["Regenerate the evaluation files", "npm run evaluate"],
+              ["Open the application", "http://localhost:4000"],
+              ["Manage the server, tests and backups", ".\\manage.ps1 (or manage.cmd for the GUI)"],
+              ["Read the project report", "ksef/01_project_report.pdf"],
+              ["Read the evidence summary", "ksef/07_evaluation_data/evaluation_summary.md"],
+          ],
+          widths=[7.0, 8.6], align_right_from=99, font_size=9)
+    caption(doc, "Table 3", "Quick reference")
+    body(doc, "The application, report, logbook, display board, slides and evaluation data are all included "
+              "in the project package. The README in the ksef folder lists every file and the placeholders "
+              "that must be replaced before submission.")
+
+    out = BASE / "04_user_guide.docx"
+    doc.save(out)
+    print("wrote", out)
+
+
+if __name__ == "__main__":
+    build()

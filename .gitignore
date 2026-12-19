@@ -1,0 +1,15 @@
+node_modules/
+dist/
+data/*.db
+data/*.db-*
+.env
+*.log
+.DS_Store
+coverage/
+docs/generated/
+.cache/
+.run/
+logs/
+backups/
+__pycache__/
+*.pyc

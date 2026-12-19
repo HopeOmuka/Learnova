@@ -1,0 +1,13 @@
+scenario,kind,method,tasks,on_time,on_time_rate,missed,missed_rate,completed_tasks,unscheduled_hours,dependency_violations,blocked_first_recommendation,prerequisite_on_time_rate,workload_balance_sd,utilisation,latency_ms,weighted_tardiness_hours,mean_lateness_hours
+"Normal workload",normal,learnova,4,4,1,0,0,4,0,0,0,1,1.231,0.2143,29.95,0,0
+"Normal workload",normal,edf,4,4,1,0,0,4,0,0,0,1,1.231,0.2143,2.91,0,0
+"Deadline congestion",congestion,learnova,6,4,0.6667,2,0.3333,4,7,0,0,1,1.221,0.2381,4.07,7,1.17
+"Deadline congestion",congestion,edf,6,4,0.6667,2,0.3333,4,6,0,0,1,1.264,0.2619,2.6,6,1
+"Dependency bottleneck",dependency,learnova,4,3,0.75,1,0.25,3,4,0,0,1,1.116,0.2,2.79,4,1
+"Dependency bottleneck",dependency,edf,4,2,0.5,2,0.5,2,6,0,1,0.5,0.904,0.15,2.66,6,1.5
+"Limited availability",limited,learnova,3,0,0,3,1,0,10,0,0,1,0,0,2.01,10,3.33
+"Limited availability",limited,edf,3,0,0,3,1,0,10,0,0,1,0,0,2.21,10,3.33
+"Unexpected change",change,learnova,3,3,1,0,0,3,0,0,0,1,1.221,0.2381,1.69,0,0
+"Unexpected change",change,edf,3,3,1,0,0,3,0,0,0,1,1.221,0.2381,1.56,0,0
+"Large workload",large,learnova,60,60,1,0,0,60,0,0,0,1,2.849,0.625,15.71,0,0
+"Large workload",large,edf,60,60,1,0,0,60,0,0,0,1,2.849,0.625,11.66,0,0

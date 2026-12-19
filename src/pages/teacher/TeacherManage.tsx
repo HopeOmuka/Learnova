@@ -1,0 +1,124 @@
+import { useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { api } from '../../api';
+
+function fmtDate(iso: string) {
+  return new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+}
+
+export function TeacherManage() {
+  const qc = useQueryClient();
+  const [msg, setMsg] = useState('');
+  const [className, setClassName] = useState('');
+  const [classDesc, setClassDesc] = useState('');
+  const [enrollEmail, setEnrollEmail] = useState<Record<number, string>>({});
+  const [assignForm, setAssignForm] = useState({ classId: 0, title: '', description: '', dueAt: '', estimatedHours: 2, dependencyAssignmentIds: '' });
+  const q = useQuery({ queryKey: ['teacher-bootstrap'], queryFn: api.teacherBootstrap });
+  const refresh = () => qc.invalidateQueries({ queryKey: ['teacher-bootstrap'] });
+
+  const createClass = useMutation({
+    mutationFn: () => api.createClass({ name: className, description: classDesc }),
+    onSuccess: () => { setClassName(''); setClassDesc(''); setMsg('Class created successfully.'); refresh(); },
+    onError: (e: any) => setMsg(e.message),
+  });
+  const enroll = useMutation({
+    mutationFn: ({ classId, email }: { classId: number; email: string }) => api.enroll(classId, email),
+    onSuccess: () => { setMsg('Student enrolled. Their assignments and plan were updated.'); refresh(); },
+    onError: (e: any) => setMsg(e.message),
+  });
+  const createAssignment = useMutation({
+    mutationFn: () => api.createAssignment({
+      classId: Number(assignForm.classId),
+      title: assignForm.title,
+      description: assignForm.description,
+      dueAt: new Date(assignForm.dueAt).toISOString(),
+      estimatedHours: Number(assignForm.estimatedHours),
+      dependencyAssignmentIds: assignForm.dependencyAssignmentIds.split(',').map(s => Number(s.trim())).filter(Boolean),
+    }),
+    onSuccess: () => { setMsg('Assignment created. All enrolled students received it and their plans were refreshed.'); setAssignForm({ ...assignForm, title: '', description: '', dueAt: '', estimatedHours: 2, dependencyAssignmentIds: '' }); refresh(); },
+    onError: (e: any) => setMsg(e.message),
+  });
+
+  if (q.isLoading) return <div className="loading-screen"><div className="spinner" /> Loading…</div>;
+  if (q.error || !q.data) return <div className="panel-card">Could not load data.</div>;
+  const d = q.data;
+
+  return (
+    <>
+      <section className="page-intro">
+        <div>
+          <h1>Classes & assignments</h1>
+          <p className="muted">Create classes, enroll students, and post assignments. This is separate from reports so it’s easier to manage.</p>
+        </div>
+      </section>
+      {msg && <div className="notice-box">{msg} <button className="ghost-btn small" onClick={() => setMsg('')}>Dismiss</button></div>}
+
+      <section className="panel-grid">
+        <div className="panel-card">
+          <div className="panel-head"><h2>Create a class</h2></div>
+          <div className="form-stack">
+            <label>Class name<input value={className} onChange={e => setClassName(e.target.value)} placeholder="e.g. Computer Science" /></label>
+            <label>Description<input value={classDesc} onChange={e => setClassDesc(e.target.value)} placeholder="Optional short description" /></label>
+            <button className="primary-btn" disabled={createClass.isPending || !className.trim()} onClick={() => createClass.mutate()}>{createClass.isPending ? 'Creating…' : 'Create class'}</button>
+          </div>
+          <div className="list-after">
+            {d.classes.map((c: any) => (
+              <div key={c.id} className="list-row">
+                <div><strong>{c.name}</strong><div className="muted small">{c.description || 'No description'}</div></div>
+                <div className="inline-form">
+                  <input placeholder="student@email" value={enrollEmail[c.id] || ''} onChange={e => setEnrollEmail({ ...enrollEmail, [c.id]: e.target.value })} />
+                  <button className="ghost-btn small" onClick={() => enroll.mutate({ classId: c.id, email: enrollEmail[c.id] || '' })}>Enroll student</button>
+                </div>
+              </div>
+            ))}
+            {d.classes.length === 0 && <div className="empty">No classes yet. Create your first class above.</div>}
+          </div>
+        </div>
+
+        <div className="panel-card">
+          <div className="panel-head"><h2>Post an assignment</h2><span className="muted">Like Google Classroom, but with smart planning</span></div>
+          <div className="form-stack">
+            <label>Class
+              <select value={assignForm.classId} onChange={e => setAssignForm({ ...assignForm, classId: Number(e.target.value) })}>
+                <option value={0}>Select class…</option>
+                {d.classes.map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+            </label>
+            <label>Assignment title<input value={assignForm.title} onChange={e => setAssignForm({ ...assignForm, title: e.target.value })} placeholder="e.g. Research report" /></label>
+            <label>Instructions / description<textarea value={assignForm.description} onChange={e => setAssignForm({ ...assignForm, description: e.target.value })} placeholder="What should students do?" /></label>
+            <div className="two-col">
+              <label>Due date & time<input type="datetime-local" value={assignForm.dueAt} onChange={e => setAssignForm({ ...assignForm, dueAt: e.target.value })} /></label>
+              <label>Estimated effort (hours)<input type="number" min={0.5} step={0.5} value={assignForm.estimatedHours} onChange={e => setAssignForm({ ...assignForm, estimatedHours: Number(e.target.value) })} /></label>
+            </div>
+            <label>Prerequisite assignment IDs (optional)<input value={assignForm.dependencyAssignmentIds} onChange={e => setAssignForm({ ...assignForm, dependencyAssignmentIds: e.target.value })} placeholder="e.g. 12, 15" /></label>
+            <button className="primary-btn" disabled={createAssignment.isPending || !assignForm.classId || !assignForm.title || !assignForm.dueAt} onClick={() => createAssignment.mutate()}>{createAssignment.isPending ? 'Posting…' : 'Post assignment'}</button>
+          </div>
+        </div>
+      </section>
+
+      <section className="panel-card">
+        <div className="panel-head"><h2>Posted assignments</h2></div>
+        <div className="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Assignment</th><th>Class</th><th>Due</th><th>Assigned</th><th>Completed</th><th>Overdue</th><th>Avg progress</th></tr></thead>
+            <tbody>
+              {d.assignments.map((a: any) => (
+                <tr key={a.id}>
+                  <td>{a.id}</td>
+                  <td><strong>{a.title}</strong><div className="muted small">{a.description || 'No instructions'}</div></td>
+                  <td>{a.class_name}</td>
+                  <td>{fmtDate(a.due_at)}</td>
+                  <td>{a.assigned_count}</td>
+                  <td>{a.completed_count}</td>
+                  <td>{Number(a.overdue_count) > 0 ? <span className="risk risk-overdue">{a.overdue_count}</span> : '0'}</td>
+                  <td>{Math.round(Number(a.avg_progress || 0))}%</td>
+                </tr>
+              ))}
+              {d.assignments.length === 0 && <tr><td colSpan={8} className="muted">No assignments posted yet.</td></tr>}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </>
+  );
+}

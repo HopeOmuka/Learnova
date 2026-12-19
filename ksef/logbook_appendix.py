@@ -1,0 +1,309 @@
+"""Week 13 entry and documentary appendices for the KSEF research logbook."""
+import json
+from pathlib import Path
+
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.shared import Cm
+
+from docx_helpers import body, bullets, caption, figure, heading, page_break, plain, table
+
+WEEK_13 = {
+    "week": 13,
+    "dates": "Monday 14 – Wednesday 16 December 2026",
+    "term": "Post-term consolidation",
+    "hours": "14",
+    "objectives": "Raise the project from a working prototype to a production-level system with a stronger, "
+                 "non-generic research contribution before the fair.",
+    "work": [
+        "Reviewed the project against the strongest Computer Science entries: a dashboard with a weighted "
+        "score is common, so the differentiator had to be a measurable decision-support contribution, not "
+        "another screen.",
+        "Added a Monte Carlo uncertainty layer (uncertainty.ts). The app re-plans a student's week 48 times "
+        "(hundreds of times in the evaluation) with log-normal effort overruns and randomly lost study "
+        "evenings, then reports a per-task on-time probability, median and 90th-percentile completion, "
+        "expected tardiness, and a plan-level worst-case (CVaR) measure.",
+        "Added counterfactual explanations (counterfactual.ts). For the top recommendation the engine "
+        "searches for the smallest change that flips the order: hours removed from the runner-up, an earlier "
+        "deadline, or a completed prerequisite. It also reports the factor margin between #1 and #2.",
+        "Built a closed-loop term simulation (term_simulation.ts): 35-day terms, assignment release with "
+        "prerequisite chains, real effort overruns, daily energy, and imperfect compliance. Every policy runs "
+        "on the same term with common random numbers, so differences come from the policy.",
+        "Extended the evaluation with the closed loop under three stated blocked-pick costs (0, 30 and 60 "
+        "minutes), pooled over three term seeds, and a calibration check that forecasts with one noise "
+        "model and scores the probabilities against a harsher one.",
+        "Refactored the engine into analysis.ts plus a barrel index, extracted the shared statistics, and "
+        "cached priority scores inside the counterfactual search so the explanation layer does not slow the "
+        "plan down.",
+        "Expanded the automated tests from four to thirteen: ranking invariants, prerequisite-before-start "
+        "over twenty random scenarios, uncertainty bounds and determinism, counterfactual determinism, and "
+        "simulation reproducibility.",
+    ],
+    "observation": "The closed-loop experiment was the most humbling part. When a blocked recommendation "
+                    "costs nothing, earliest-deadline-first is actually slightly better at raw punctuality "
+                    "(90.2% vs 89.0%, p = 0.002); the difference disappears at a 30-minute cost and moves "
+                    "towards Learnova as the cost grows. What is unambiguous is that Learnova never "
+                    "recommends blocked work: 0% of days against about 5–6% for EDF (p < 0.001). We report "
+                    "all three cost assumptions instead of choosing the flattering one, because that is the "
+                    "honest version of the result.",
+    "challenge": "The first closed-loop version was invalid. A student following a plan stopped working "
+                 "when the plan ran out of feasible tasks while other policies kept working, so compliance was "
+                 "confounded with effort; and a task with a zero-hour estimate could strand its dependants "
+                 "forever. We fixed the effort accounting, made every policy fall back to the nearest deadline "
+                 "instead of resting, and clamped estimates above zero. Only then did the comparison mean "
+                 "anything.",
+    "next": "Finish the interface upgrade (animated tour, confidence chips, counterfactual card), harden the "
+            "server, refresh the screenshots and rebuild the documents.",
+}
+
+WEEK_14 = {
+    "week": 14,
+    "dates": "Thursday 17 – Friday 18 December 2026",
+    "term": "Post-term consolidation",
+    "hours": "9",
+    "objectives": "Audit the whole submission package, reconcile every reported number with the evaluation "
+                 "data, and rebuild the documents after the project moved to its final drive.",
+    "work": [
+        "Re-read the complete package (report DOCX and PDF, abstract, logbook, user guide, presentation and "
+        "display board) beside the source code and the evaluation data.",
+        "Found that the latency figures had drifted apart between documents: the report table showed 2.84 ms "
+        "against 2.19 ms, the slides 2.9 ms, the board 2.4 ms and the abstract claimed under 3 ms, while the "
+        "current evaluation_results.json reports 3.28 ms against 2.83 ms (p = 0.497) and scalability.csv "
+        "reports 44.97 ms for 160 tasks.",
+        "Corrected every hand-typed latency claim in the abstract, the report text, the slides and the board, "
+        "and kept the report table generated from the JSON so it can never disagree with the data again.",
+        "Corrected two earlier entries: the Week 8 latency line and the Week 11 slide count.",
+        "Moved the project from the H: drive to D: and updated the README storage note, setup paths and drive "
+        "references.",
+        "Reinstalled the build toolchain (Python 3 with python-docx, python-pptx and matplotlib, LibreOffice "
+        "for PDF export, and Node.js for the application) because the original laptop setup no longer existed.",
+        "Bundled the Manrope font with the application and tightened the Content-Security-Policy to "
+        "same-origin only, so the interface makes no request to the internet.",
+        "Added a PowerShell manager (manage.ps1, with a console menu and a Windows Forms window) that starts "
+        "and stops the server, shows its status, runs the tests and the build, seeds or resets the demo "
+        "database, backs up the database and opens the project folders.",
+        "Refreshed the interface screenshots from the running application after finding that the teacher "
+        "evaluation image shipped in the package was a byte-for-byte duplicate of the reports page, and "
+        "rebuilt the board, the slides and this logbook with the new images.",
+        "Rebuilt all documents from the scripts in this folder and checked each PDF against its DOCX: page "
+        "count, table of contents, figures and the cover date.",
+    ],
+    "observation": "Documentation drifts silently. Each file was rebuilt at a different moment, so four "
+                    "documents quoted four different latency numbers and all of them looked plausible. The "
+                    "evaluation JSON and the scalability CSV are now the single source of truth, and a number "
+                    "that is typed by hand instead of generated is treated as a defect.",
+    "challenge": "The build machine had changed: no Python, Node.js or LibreOffice were available, and the "
+                 "README still pointed at the old H: drive. Reinstalling the toolchain and fixing the paths "
+                 "took longer than the text edits, and every PDF had to be re-checked after export because the "
+                 "table of contents is a field that only updates while the document is converted.",
+    "next": "Submit the package and prepare for judge questions.",
+}
+
+
+def _load_results(base: Path) -> dict:
+    path = base / "07_evaluation_data" / "evaluation_results.json"
+    if not path.exists():
+        return {}
+    return json.loads(path.read_text())
+
+
+def _screenshots(doc, base: Path):
+    heading(doc, "APPENDIX A: SYSTEM SCREENSHOTS", 1)
+    body(doc, "The screenshots below were captured from the running application with the demo database "
+              "seeded. They show the same plan a judge would see during the demonstration: the ranked "
+              "student plan with its explanation, the class report, and the evaluation page.")
+    shots = [
+        ("screenshots/student_priority.jpeg",
+         "A1: Student plan. The ranked task list with priority scores, the factor breakdown explaining the "
+         "top recommendation, and the risk reasons.", 15.2),
+        ("screenshots/teacher_reports.jpeg",
+         "A2: Teacher class report. Workload signals and the completion matrix, using neutral language such "
+         "as needs review rather than labels of the student.", 15.2),
+        ("screenshots/teacher_evaluation.jpeg",
+         "A3: Teacher evaluation page. The comparison against earliest-deadline-first, the fixed scenarios, "
+         "weight sensitivity and scalability, all produced by the same engine as the command-line script.",
+         15.2),
+    ]
+    for name, text, width in shots:
+        path = base / "assets" / name
+        if path.exists():
+            figure(doc, path, width_cm=width)
+            caption(doc, "Figure", text)
+        else:
+            plain(doc, f"[Screenshot not found: {name}]", size=10, italic=True)
+
+
+def _documentation(doc, base: Path):
+    heading(doc, "APPENDIX B: PROJECT DOCUMENTATION", 1)
+    body(doc, "This appendix is the single-page reference for the project as submitted: what was built, how "
+              "it is organised, how it was measured, and how to reproduce every number.")
+
+    heading(doc, "B.1 What the system does", 2)
+    body(doc, "Learnova is a local-first academic workload and assignment prioritisation system. A student "
+              "sees a ranked plan of what to do next, the reasons behind each recommendation, how confident "
+              "the plan is under uncertainty, and what would have to change for the advice to change. A "
+              "teacher sees class workload signals, a completion matrix, submissions with feedback, and the "
+              "evaluation evidence. Everything runs on one computer with an internal SQLite database.")
+
+    heading(doc, "B.2 Architecture", 2)
+    table(doc, ["Layer", "Technology", "Responsibility"], [
+        ["Interface", "React 19 + Vite", "Student and teacher pages, explanation panels, calendar, charts."],
+        ["API", "Express 5", "Sessions, classes, assignments, submissions, feedback, analysis endpoints."],
+        ["Engine", "Pure TypeScript", "Priority, dependency and deadline reasoning, scheduling, uncertainty, counterfactuals, evaluation."],
+        ["Storage", "SQLite (node:sqlite)", "One database file inside the project; no database server."],
+    ], widths=[2.4, 4.0, 9.2], font_size=9, align_right_from=99)
+    caption(doc, "Table", "The four layers of Learnova")
+
+    heading(doc, "B.3 Engine modules", 2)
+    table(doc, ["Module", "Contribution"], [
+        ["deadlines.ts", "Backward pass that inherits deadlines along dependency chains; downstream breadth and critical path."],
+        ["priority.ts", "The 0–100 score (urgency, workload, dependency impact, bottleneck pressure) and risk assessment."],
+        ["scheduler.ts", "Chronological, chunked, admission-controlled scheduling with prerequisite gating."],
+        ["uncertainty.ts", "Monte Carlo re-planning with effort overruns and interruptions; on-time probabilities and CVaR."],
+        ["counterfactual.ts", "Smallest change that would flip the top recommendation; factor margin decomposition."],
+        ["term_simulation.ts", "Closed-loop whole-term simulation with a student behaviour model and common random numbers."],
+        ["stats.ts, random.ts", "The paired t-test and seeded generators shared by every experiment."],
+        ["analysis.ts", "Orchestrates one planning pass and assembles the result; index.ts is a barrel."],
+    ], widths=[3.6, 12.0], font_size=9, align_right_from=99)
+    caption(doc, "Table", "The parts of the decision engine that make the project original")
+
+    heading(doc, "B.4 Data storage", 2)
+    body(doc, "The SQLite file holds eleven tables: users, sessions, classes, enrollments, assignments, "
+              "student_tasks, dependencies, availability, schedule_runs, schedule_sessions and "
+              "analysis_history. Every schedule run is stored with its full result, so the plan history and "
+              "the replanning diff can be inspected later. The database is inside the project folder and can "
+              "be backed up by copying one file.")
+
+    heading(doc, "B.5 API surface", 2)
+    plain(doc, "Authentication: POST /api/auth/register, POST /api/auth/login, POST /api/auth/logout, GET /api/auth/me.", size=10)
+    plain(doc, "Student: GET /api/student/bootstrap, POST /api/student/analysis/refresh, GET/PUT /api/student/availability, "
+              "PATCH /api/student/tasks/:id, POST /api/student/tasks/:id/submit, POST /api/student/tasks/:id/unsubmit, "
+              "GET /api/student/history.", size=10)
+    plain(doc, "Teacher: GET /api/teacher/bootstrap, POST /api/teacher/classes, POST /api/teacher/classes/:id/enroll, "
+              "POST /api/teacher/assignments, GET /api/teacher/student/:id/analysis, "
+              "PATCH /api/teacher/submissions/:id/review.", size=10)
+    plain(doc, "Evidence: GET /api/evaluation (fast benchmark), GET /api/evaluation/deep (closed-loop and calibration), "
+              "GET /api/health.", size=10)
+
+    heading(doc, "B.6 How the evaluation works", 2)
+    body(doc, "Both conditions use the same scheduler, the same availability and the same synthetic tasks; only "
+              "the ranking rule changes. EDF is modelled as urgency-only, which is the standard "
+              "earliest-deadline-first rule. A two-tailed paired t-test is applied to the per-run differences. "
+              "The closed-loop simulation adds a student who reacts to the plan: effort overruns, some evenings "
+              "are lost, and the top recommendation is followed only most of the time. The calibration check "
+              "measures whether the on-time probabilities stay honest when reality is harsher than the "
+              "forecast assumed.")
+
+    results = _load_results(base)
+    if results:
+        agg = results.get("aggregate", {})
+        comparison = {row["key"]: row for row in results.get("comparison", [])}
+        rows = [
+            ["On-time completion", f"{agg.get('learnovaOnTimeRate', 0) * 100:.1f}%", f"{agg.get('edfOnTimeRate', 0) * 100:.1f}%",
+             str(comparison.get("onTimeRate", {}).get("pValue", "–"))],
+            ["Blocked first recommendation", f"{agg.get('learnovaBlockedRate', 0) * 100:.1f}%", f"{agg.get('edfBlockedRate', 0) * 100:.1f}%",
+             str(comparison.get("blockedFirstRecommendation", {}).get("pValue", "–"))],
+            ["Tardiness (hours, mean)", f"{agg.get('learnovaTardiness', 0):.2f}", f"{agg.get('edfTardiness', 0):.2f}",
+             str(comparison.get("weightedTardinessHours", {}).get("pValue", "–"))],
+            ["Analysis latency (ms)", f"{agg.get('learnovaLatencyMs', 0):.2f}", f"{agg.get('edfLatencyMs', 0):.2f}",
+             str(comparison.get("latencyMs", {}).get("pValue", "–"))],
+        ]
+        heading(doc, "B.7 Headline results", 2)
+        table(doc, ["Measure", "Learnova", "EDF", "p-value"], rows, widths=[6.4, 3.2, 3.2, 2.8], font_size=9)
+        caption(doc, "Table", f"Paired comparison over {agg.get('replications', 0)} randomised runs plus fixed scenarios")
+        plain(doc, "The on-time difference is not statistically significant. The decision-quality difference "
+                   "(blocked recommendations) is. The report states both.", size=10, italic=True, space_after=8)
+
+        deep = results.get("deep", {})
+        if deep:
+            heading(doc, "B.8 Closed-loop term simulation", 2)
+            body(doc, "Each row pools three term seeds and twelve simulated students per policy. The "
+                      "blocked-pick cost is the time a student loses when the first recommendation cannot be "
+                      "started; it is an assumption, so three values are reported.")
+            rows = [
+                [f"{run['blockedCostMinutes']} min",
+                 f"{run['onTimeLearnova'] * 100:.1f}%",
+                 f"{run['onTimeEdf'] * 100:.1f}%",
+                 str(run["pOnTime"]),
+                 f"{run['blockedLearnova'] * 100:.1f}% vs {run['blockedEdf'] * 100:.1f}%",
+                 str(run["pBlocked"])]
+                for run in deep.get("closedLoop", [])
+            ]
+            table(doc, ["Blocked cost", "Learnova on-time", "EDF on-time", "p", "Blocked recs", "p"],
+                  rows, widths=[2.6, 2.9, 2.7, 1.9, 3.6, 1.9], font_size=8.5)
+            caption(doc, "Table", "Closed-loop comparison under three blocked-recommendation costs")
+            plain(doc, f"Calibration Brier score under a harsher-than-assumed reality: "
+                      f"{deep.get('calibration', {}).get('brier', '–')}.", size=10)
+
+    heading(doc, "B.9 Reproduce everything", 2)
+    plain(doc, "npm install                  # install the dependencies", size=10)
+    plain(doc, "npm run seed:reset           # rebuild the demo database", size=10)
+    plain(doc, "npm start                    # http://localhost:4000", size=10)
+    plain(doc, "npm run test                 # 13 automated tests", size=10)
+    plain(doc, "npm run evaluate             # regenerate all evaluation data", size=10)
+    plain(doc, "The evaluation is deterministic under fixed seeds and a fixed clock, so the numbers above "
+              "can be regenerated exactly.", size=10)
+
+
+def _checklist(doc):
+    heading(doc, "APPENDIX C: KSEF COMPETITION CHECKLIST", 1)
+    body(doc, "Everything that has to be ready for the fair, in one place. Items marked TO DO depend on "
+              "details that were not available while the package was built.")
+
+    heading(doc, "C.1 Documents", 2)
+    table(doc, ["Item", "File", "Status"], [
+        ["Project report (print + editable)", "01_project_report.pdf / .docx", "Ready"],
+        ["Standalone abstract", "02_abstract.docx", "Ready"],
+        ["Research logbook (this document)", "03_research_logbook.docx", "Ready"],
+        ["User guide", "04_user_guide.docx", "Ready"],
+        ["Presentation", "05_presentation.pptx", "Ready"],
+        ["Display board (40 + 80 + 40 x 100 cm)", "06_display_board.pdf", "Ready – print at 100%"],
+        ["Evaluation data", "07_evaluation_data/", "Ready"],
+        ["Package index", "README.md (this folder)", "Ready"],
+        ["School, district, region, venue, patron, principal, date", "All documents", "TO DO – replace placeholders"],
+    ], widths=[7.2, 5.6, 3.0], font_size=9, align_right_from=99)
+    caption(doc, "Table", "Submission documents")
+
+    heading(doc, "C.2 Placeholders to replace", 2)
+    table(doc, ["Placeholder", "Where"], [
+        ["[School Name]", "Report cover, abstract, logbook, board, slide 1"],
+        ["[District], [Region]", "Report cover, abstract, logbook, board, slide 1"],
+        ["[Venue], [Patron Name], [Principal Name], [Date]", "Report cover and logbook cover"],
+    ], widths=[7.0, 8.8], font_size=9, align_right_from=99)
+
+    heading(doc, "C.3 Demonstration kit", 2)
+    bullets(doc, [
+        "Project laptop with Node.js 22 installed and the repository folder copied locally.",
+        "A charged battery, the power adapter, and a backup of the whole project on a flash drive.",
+        "The demo database seeded immediately before the fair: npm run seed:reset.",
+        "The start script (start.cmd on Windows) tested on the actual demonstration laptop.",
+        "No internet is required at any point; if the venue has no power, the app still runs on battery.",
+        "Printed board panels, mounting tape, and a printed copy of the report and logbook.",
+        "The demo accounts written on a card: teacher@learnova.local and hope@learnova.local, password123.",
+    ])
+
+    heading(doc, "C.4 Judge questions we have prepared for", 2)
+    table(doc, ["Question", "Our answer"], [
+        ["Is this just a to-do list?", "No: the plan is dependency-aware, deadline-inheriting and measured against EDF; blocked recommendations go from 47.7% to 0% in the benchmark."],
+        ["Did you really build the AI?", "We call it intelligent decision support: a transparent rule-based engine, not a neural network. Every weight and reason is visible, and the evaluation shows what the rule does and does not achieve."],
+        ["Are your results significant?", "The on-time difference is not significant and we say so. The blocked-recommendation difference is (p < 0.001), and the closed loop shows the on-time advantage only when a blocked recommendation costs time."],
+        ["Why not use Google Classroom / a phone app?", "Those manage submissions; none of them plans a student's week around dependencies, effort and limited time. Learnova is local-first and keeps learner data on the school computer."],
+        ["Does it work offline?", "Yes. The database is a file inside the project and the whole app runs on one machine."],
+        ["What would you do next?", "A term-long pilot with two classes and a real comparison, plus collecting real overrun data to calibrate the uncertainty model."],
+    ], widths=[5.6, 10.2], font_size=9, align_right_from=99)
+
+    heading(doc, "C.5 Rehearsal plan", 2)
+    bullets(doc, [
+        "Ten-minute presentation: problem (1 min), blind spot (1), mechanism (3), live demo (2), results (2), limitations and next steps (1).",
+        "Live demo script: sign in as a student, show the ranked plan and its explanation, open the counterfactual card, show the confidence numbers, then sign in as the teacher and open the evaluation page.",
+        "Practice the three-judge scenario twice: once with the projector, once without, using the board only.",
+        "Keep the answers in C.4 short: one sentence, one number, then stop.",
+    ])
+
+
+def build_appendices(doc, base: Path):
+    page_break(doc)
+    _screenshots(doc, base)
+    page_break(doc)
+    _documentation(doc, base)
+    page_break(doc)
+    _checklist(doc)
