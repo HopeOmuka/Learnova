@@ -152,8 +152,11 @@ export function StudentAssignments() {
                       <span>Progress <b className="tracker-progress-value">{draft.progress}%</b></span>
                       <input
                         type="range" min={0} max={100} value={draft.progress}
+                        className="progress-slider"
+                        style={{ ['--val' as any]: `${draft.progress}%` }}
                         onChange={e => setDraft(task, { progress: Number(e.target.value) })}
                       />
+                      <div className="slider-scale" aria-hidden="true"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
                     </label>
                     <label>
                       <span>Remaining hours</span>
@@ -172,6 +175,9 @@ export function StudentAssignments() {
                       </button>
                       <button className="ghost-btn small" onClick={() => { setProgressDrafts(({ [task.id]: _removed, ...rest }) => rest); setEditingId(null); }}>
                         Cancel
+                      </button>
+                      <button className="ghost-btn small" onClick={() => setDraft(task, { progress: 100, remainingHours: 0 })}>
+                        <i className="bi bi-check2-all" /> Mark done
                       </button>
                       {dirty && <span className="dirty-note"><i className="bi bi-circle-fill" /> Unsaved changes</span>}
                     </div>

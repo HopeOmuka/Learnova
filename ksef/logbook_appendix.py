@@ -93,10 +93,12 @@ WEEK_14 = {
         "Added a ten-page 16:9 PowerPoint version of the board topics (06_display_board_pages.pptx) so each "
         "topic can be printed and mounted separately.",
         "Improved the interface across every tab: Bootstrap Icons in navigation, cards and states; a tooltip "
-        "and a glossary that explain every number on screen; an Assignments page with a summary strip, "
-        "search, filters, sorting, status badges and expandable submission panels; an explicit edit-then-save "
-        "progress editor that sends one request per save instead of one per slider move; an interactive "
-        "calendar with a day detail panel; and motion for lists, cards, progress bars and the score ring.",
+        "and a glossary that explain every number on screen; a visual score breakdown (a stacked bar with "
+        "colour-coded reasons and a tie explanation instead of the formula); an Assignments page with a "
+        "summary strip, search, filters, sorting, status badges and expandable submission panels; an explicit "
+        "edit-then-save progress editor with a styled slider that sends one request per save instead of one "
+        "per slider move; an interactive calendar with a day detail panel; and motion for lists, cards, "
+        "progress bars and the score ring.",
         "Rebuilt all documents from the scripts in this folder and checked each PDF against its DOCX: page "
         "count, table of contents, figures and the cover date.",
     ],

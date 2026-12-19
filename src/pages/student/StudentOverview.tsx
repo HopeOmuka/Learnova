@@ -23,6 +23,22 @@ const FACTOR_HELP: Record<string, string> = {
   bottleneck: 'How crowded the time before this deadline is compared with the study time you have.',
 };
 
+/** Icon and colour per factor, used consistently in the score breakdown. */
+const FACTOR_META: Record<string, { icon: string; color: string; short: string }> = {
+  urgency: { icon: 'bi-clock', color: '#0ea5a4', short: 'Deadline' },
+  workload: { icon: 'bi-hourglass-split', color: '#2563eb', short: 'Workload' },
+  dependency: { icon: 'bi-link-45deg', color: '#d97706', short: 'Dependencies' },
+  bottleneck: { icon: 'bi-cone-striped', color: '#7c3aed', short: 'Bottlenecks' },
+};
+
+/** One plain-language sentence per factor, depending on how strongly it applies. */
+const FACTOR_REASON: Record<string, (factor: number) => string> = {
+  urgency: f => f >= 0.75 ? 'Time is short before the deadline.' : f >= 0.4 ? 'The deadline is getting close.' : 'There is still comfortable time before the deadline.',
+  workload: f => f >= 0.75 ? 'The hours left are large compared with your free time.' : f >= 0.4 ? 'The work left takes a fair share of your free time.' : 'The work left is small compared with your free time.',
+  dependency: f => f === 0 ? 'No other task waits on this one.' : f >= 0.5 ? 'Several later tasks depend on this one.' : 'One later task depends on this one.',
+  bottleneck: f => f === 0 ? 'It is not inside a crowded window.' : f >= 0.5 ? 'It sits in a very crowded period.' : 'It sits in a slightly crowded period.',
+};
+
 const PLAN_HELP =
   'feasible = all work fits before its deadline. tight = it fits but with warnings. infeasible = some work cannot fit, so Learnova says so instead of promising.';
 
@@ -50,6 +66,27 @@ export function StudentOverview() {
     analysis?.uncertainty?.tasks.find(t => t.taskId === taskId)?.onTimeProbability;
   const selectedUncertainty = selected ? analysis?.uncertainty?.tasks.find(t => t.taskId === selected.task.id) : undefined;
   const counterfactuals = analysis?.counterfactuals;
+  const counterfactualTop = counterfactuals ? tasks.find(t => t.task.id === counterfactuals.topTaskId) : undefined;
+  const counterfactualSecond = counterfactuals ? tasks.find(t => t.task.id === counterfactuals.runnerUpTaskId) : undefined;
+  const tied = !!counterfactuals && counterfactuals.margin < 0.05;
+  let tieReason = '';
+  if (tied && counterfactualTop && counterfactualSecond) {
+    const topWindow = counterfactualTop.priority.windowIndex ?? 0;
+    const secondWindow = counterfactualSecond.priority.windowIndex ?? 0;
+    const topDue = new Date(counterfactualTop.task.dueAt).getTime();
+    const secondDue = new Date(counterfactualSecond.task.dueAt).getTime();
+    if (topWindow !== secondWindow) {
+      tieReason = `Both score ${counterfactualTop.priority.score.toFixed(1)}, but “${counterfactualTop.task.title}” is in an earlier deadline window than “${counterfactualSecond.task.title}”, and Learnova ranks windows first.`;
+    } else if (topDue !== secondDue) {
+      tieReason = `Both score ${counterfactualTop.priority.score.toFixed(1)}, but “${counterfactualTop.task.title}” is due earlier (${fmtDate(counterfactualTop.task.dueAt)} against ${fmtDate(counterfactualSecond.task.dueAt)}), and the earlier deadline breaks the tie.`;
+    } else {
+      tieReason = `Both score ${counterfactualTop.priority.score.toFixed(1)} with the same deadline, so the alphabetical order of the titles decides.`;
+    }
+  }
+  const sortedContributions = useMemo(
+    () => [...(selected?.priority.contributions ?? [])].sort((a, b) => b.points - a.points),
+    [selected],
+  );
 
   if (q.isLoading) return <div className="loading-screen"><div className="spinner" /> Loading overview…</div>;
   if (q.error || !analysis) return <div className="panel-card">Could not load your overview. <button className="ghost-btn" onClick={() => q.refetch()}>Retry</button></div>;
@@ -158,28 +195,43 @@ export function StudentOverview() {
             <div className="detail-stack">
               <div className="detail-title">
                 {selected.task.title}
-                <span className="risk risk-medium" style={{ marginLeft: '.5rem' }}>Rank #{selected.priority.rank}</span>
+                <span className="risk risk-medium">Rank #{selected.priority.rank}</span>
               </div>
               <div className="muted">{selected.priority.summary}</div>
 
-              <div className="formula-strip">
-                <b>Score {selected.priority.score.toFixed(1)}</b>
-                <span className="op">=</span>
-                sum of
-                <span className="op">(</span> weight <span className="op">×</span> factor <span className="op">×</span> 100 <span className="op">)</span>
-                <InfoHint align="right" tip="Each factor is a 0-1 measure. Its weight decides how much it can add to the 0-100 score. The four weights always add up to 100%." />
+              <div className="score-card">
+                <div className="score-card-head">
+                  <span className="score-card-label">Priority score</span>
+                  <span className="score-card-value">{selected.priority.score.toFixed(0)}<small> / 100</small></span>
+                </div>
+                <div className="score-stack" role="img" aria-label="The score split into its four reasons">
+                  {sortedContributions.map(c => (
+                    <span
+                      key={c.key}
+                      style={{ width: `${c.points}%`, background: FACTOR_META[c.key]?.color }}
+                      title={`${c.label}: ${c.points.toFixed(1)} points`}
+                    />
+                  ))}
+                </div>
+                <div className="score-legend">
+                  {sortedContributions.map(c => (
+                    <span key={c.key}><i style={{ background: FACTOR_META[c.key]?.color }} /> {FACTOR_META[c.key]?.short ?? c.label} <b>{c.points.toFixed(0)}</b></span>
+                  ))}
+                </div>
+                <div className="score-card-note">The bar is the score, split into the four reasons. Each reason can add at most 35, 30, 20 or 15 points.</div>
               </div>
 
               <div className="factor-list">
-                {selected.priority.contributions.map(c => (
+                {sortedContributions.map((c, index) => (
                   <div key={c.key} className="factor-row">
                     <div className="factor-label">
-                      <span>{c.label}<InfoHint tip={FACTOR_HELP[c.key] ?? ''} /></span>
-                      <span>{c.points.toFixed(1)} pts</span>
+                      <span className="factor-name"><i className={`bi ${FACTOR_META[c.key]?.icon}`} style={{ color: FACTOR_META[c.key]?.color }} /> {c.label}<InfoHint tip={FACTOR_HELP[c.key] ?? ''} /></span>
+                      <span className="factor-points" style={{ color: FACTOR_META[c.key]?.color }}>{c.points.toFixed(1)} pts</span>
                     </div>
-                    <div className="progress-bar"><div style={{ width: `${c.factor * 100}%` }} /></div>
-                    <div className="muted small">
-                      weight {(c.weight * 100).toFixed(0)}% × factor {(c.factor * 100).toFixed(0)}% = {c.points.toFixed(1)} points
+                    <div className="factor-track"><div style={{ width: `${c.factor * 100}%`, background: FACTOR_META[c.key]?.color }} /></div>
+                    <div className="factor-reason">
+                      <span>{FACTOR_REASON[c.key]?.(c.factor) ?? ''}</span>
+                      {index === 0 && c.points > 0 && <span className="weight-chip">main reason</span>}
                     </div>
                   </div>
                 ))}
@@ -243,7 +295,7 @@ export function StudentOverview() {
           <div className="panel-head">
             <h2><i className="bi bi-signpost-split" /> What would change this plan?</h2>
             <span className="muted">
-              The margin is {counterfactuals.margin.toFixed(1)} points
+              {tied ? 'The top two are tied' : `The margin is ${counterfactuals.margin.toFixed(1)} points`}
               <InfoHint align="right" tip="The score gap between the top task and the runner-up. A small margin means a small change could reorder them." />
             </span>
           </div>
@@ -251,7 +303,11 @@ export function StudentOverview() {
             Your top recommendation is <strong>“{tasks.find(t => t.task.id === counterfactuals.topTaskId)?.task.title ?? 'the first task'}”</strong>.
             These are the smallest changes that would put another task first, found by re-running the ranking.
           </p>
+          {tied && tieReason && (
+            <div className="tie-note"><i className="bi bi-info-circle" /> <span>{tieReason}</span></div>
+          )}
           <div className="margin-bars">
+            {tied && <div className="muted small">Both tasks score the same on every reason, so the tie-break decides.</div>}
             {counterfactuals.marginByFactor.map(factor => (
               <div key={factor.key} className="margin-row">
                 <span>{factor.label}<InfoHint tip="Positive means the top task has more of this factor than the runner-up; negative means less." /></span>
@@ -263,7 +319,12 @@ export function StudentOverview() {
             ))}
           </div>
           <div className="flip-list">
-            {counterfactuals.flips.length === 0 && <div className="empty">The order is stable under small changes.</div>}
+            {counterfactuals.flips.length === 0 && (
+              <div className="empty">
+                <i className="bi bi-shuffle" />
+                {tied ? 'No small change to the reasons can flip a tie; the deadline window and due date decide the order.' : 'The order is stable under small changes.'}
+              </div>
+            )}
             {counterfactuals.flips.map((flip, index) => (
               <div key={index} className={`flip-row flip-${flip.kind}`}>
                 <span className="flip-icon" aria-hidden="true">
