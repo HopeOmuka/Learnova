@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../api';
 import { CompletionMatrix } from '../../components/CompletionMatrix';
+import { InfoHint } from '../../components/InfoHint';
 
 function fmtDate(iso: string) {
   return new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -34,20 +35,40 @@ export function TeacherOverview() {
     <>
       <section className="page-intro">
         <div>
-          <h1>Reports & class overview</h1>
+          <h1><i className="bi bi-bar-chart-line" /> Reports & class overview</h1>
           <p className="muted">Simple, understandable summaries of class progress, missing work, and student workload.</p>
         </div>
       </section>
 
-      <section className="stats-grid">
-        <div className="stat-card"><div className="stat-label">Students</div><div className="stat-value">{report.totalStudents ?? d.students.length}</div><div className="stat-sub">Across your classes</div></div>
-        <div className="stat-card"><div className="stat-label">Submitted</div><div className="stat-value">{report.totalSubmissions ?? 0}</div><div className="stat-sub">Turned-in assignments</div></div>
-        <div className="stat-card"><div className="stat-label">Needs review</div><div className="stat-value">{report.needsReview ?? 0}</div><div className="stat-sub">Submitted, not graded</div></div>
-        <div className="stat-card"><div className="stat-label">Missing work</div><div className="stat-value">{report.missing ?? 0}</div><div className="stat-sub">Past due, not submitted</div></div>
+      <section className="stats-grid stagger">
+        <div className="stat-card">
+          <span className="stat-icon"><i className="bi bi-people" /></span>
+          <div className="stat-label">Students<InfoHint tip="Distinct students enrolled in at least one of your classes." /></div>
+          <div className="stat-value">{report.totalStudents ?? d.students.length}</div>
+          <div className="stat-sub">Across your classes</div>
+        </div>
+        <div className="stat-card">
+          <span className="stat-icon teal"><i className="bi bi-check2-circle" /></span>
+          <div className="stat-label">Submitted<InfoHint tip="Assignments turned in by students, whether or not they have been graded." /></div>
+          <div className="stat-value">{report.totalSubmissions ?? 0}</div>
+          <div className="stat-sub">Turned-in assignments</div>
+        </div>
+        <div className="stat-card">
+          <span className="stat-icon amber"><i className="bi bi-hourglass-split" /></span>
+          <div className="stat-label">Needs review<InfoHint tip="Turned in but not graded yet. Open Submissions to give feedback." /></div>
+          <div className="stat-value">{report.needsReview ?? 0}</div>
+          <div className="stat-sub">Submitted, not graded</div>
+        </div>
+        <div className="stat-card">
+          <span className="stat-icon rose"><i className="bi bi-exclamation-octagon" /></span>
+          <div className="stat-label">Missing work<InfoHint tip="Past the due time and not turned in. A conversation is usually better than a label." /></div>
+          <div className="stat-value">{report.missing ?? 0}</div>
+          <div className="stat-sub">Past due, not submitted</div>
+        </div>
       </section>
 
       <section className="panel-card">
-        <div className="panel-head"><h2>Class completion matrix</h2><span className="muted">Colour-coded progress, submissions and missing work</span></div>
+        <div className="panel-head"><h2><i className="bi bi-grid-3x3-gap" /> Class completion matrix</h2><span className="muted">Colour-coded progress, submissions and missing work</span></div>
         <CompletionMatrix
           students={d.students}
           assignments={d.assignments}
@@ -65,40 +86,43 @@ export function TeacherOverview() {
       </section>
 
       <section className="panel-card">
-        <div className="panel-head"><h2>What needs attention</h2><span className="muted">Plain-language report</span></div>
+        <div className="panel-head"><h2><i className="bi bi-flag" /> What needs attention</h2><span className="muted">Plain-language report</span></div>
         <div className="report-list">
-          <div className="report-item"><strong>{report.needsReview ?? 0} submission(s) need review.</strong><span className="muted">Go to Submissions to give feedback or a grade.</span></div>
-          <div className="report-item"><strong>{report.missing ?? 0} assignment(s) are missing.</strong><span className="muted">These are past due and not submitted. Consider checking in with the student.</span></div>
-          <div className="report-item"><strong>{d.studentRisks.filter((s:any)=>Number(s.overdue_tasks)>0).length} student(s) have overdue workload.</strong><span className="muted">Use the student plan view below to understand why.</span></div>
+          <div className="report-item"><strong><i className="bi bi-hourglass" /> {report.needsReview ?? 0} submission(s) need review.</strong><span className="muted">Go to Submissions to give feedback or a grade.</span></div>
+          <div className="report-item"><strong><i className="bi bi-exclamation-octagon" /> {report.missing ?? 0} assignment(s) are missing.</strong><span className="muted">These are past due and not submitted. Consider checking in with the student.</span></div>
+          <div className="report-item"><strong><i className="bi bi-people" /> {d.studentRisks.filter((s:any)=>Number(s.overdue_tasks)>0).length} student(s) have overdue workload.</strong><span className="muted">Use the student plan view below to understand why.</span></div>
         </div>
       </section>
 
       <section className="panel-grid">
         <div className="panel-card">
-          <div className="panel-head"><h2>Student workload signals</h2><span className="muted">Supportive indicators, not labels</span></div>
-          <div className="task-list">
+          <div className="panel-head">
+            <h2><i className="bi bi-person-lines-fill" /> Student workload signals</h2>
+            <span className="muted">Supportive indicators, not labels<InfoHint align="right" tip="These are workload numbers, not judgements about a student. A missed deadline can come from a crowded week or a blocked chain." /></span>
+          </div>
+          <div className="task-list stagger">
             {d.studentRisks.map((s: any) => (
               <button key={s.id} className={`task-row ${selectedStudent === s.id ? 'selected' : ''}`} onClick={() => setSelectedStudent(s.id)}>
                 <div className="task-main">
-                  <div className="task-title-line"><strong>{s.name}</strong>{Number(s.overdue_tasks) > 0 && <span className="risk risk-overdue">{s.overdue_tasks} overdue</span>}</div>
+                  <div className="task-title-line"><strong>{s.name}</strong>{Number(s.overdue_tasks) > 0 && <span className="risk risk-overdue"><i className="bi bi-exclamation-triangle" /> {s.overdue_tasks} overdue</span>}</div>
                   <div className="muted small">{s.active_tasks || 0} active · {fmtHours(Number(s.remaining_hours || 0))} remaining · avg progress {Math.round(Number(s.avg_progress || 0))}%</div>
                 </div>
-                <div className="muted small">View plan</div>
+                <div className="muted small"><i className="bi bi-chevron-right" /> View plan</div>
               </button>
             ))}
-            {d.studentRisks.length === 0 && <div className="empty">No students enrolled yet. Add classes and enroll students in “Classes & Assignments”.</div>}
+            {d.studentRisks.length === 0 && <div className="empty"><i className="bi bi-person-plus" /> No students enrolled yet. Add classes and enroll students in “Classes & Assignments”.</div>}
           </div>
         </div>
 
         <div className="panel-card">
-          <div className="panel-head"><h2>Selected student plan</h2></div>
-          {!selectedStudent && <div className="empty">Select a student to see their current plan and risks.</div>}
-          {selectedStudent && studentQ.isLoading && <div className="empty">Loading analysis…</div>}
+          <div className="panel-head"><h2><i className="bi bi-clipboard2-pulse" /> Selected student plan</h2></div>
+          {!selectedStudent && <div className="empty"><i className="bi bi-hand-index" /> Select a student to see their current plan and risks.</div>}
+          {selectedStudent && studentQ.isLoading && <div className="empty"><i className="bi bi-hourglass-split" /> Loading analysis…</div>}
           {studentQ.data && (
             <div className="detail-stack">
               <div><strong>{studentQ.data.student.name}</strong><div className="muted small">{studentQ.data.student.email}</div></div>
-              <div className="notice-box" style={{ display: 'block' }}>{studentQ.data.analysis.summary}</div>
-              <div className="task-list compact">
+              <div className="notice-box" style={{ display: 'block' }}><i className="bi bi-clipboard-check" /> {studentQ.data.analysis.summary}</div>
+              <div className="task-list compact stagger">
                 {studentQ.data.analysis.tasks.filter((t: any) => t.task.status !== 'completed').slice(0, 8).map((item: any) => (
                   <div key={item.task.id} className="list-row">
                     <div><strong>#{item.priority.rank} {item.task.title}</strong><div className="muted small">{item.task.courseName} · due {fmtDate(item.task.dueAt)}</div></div>

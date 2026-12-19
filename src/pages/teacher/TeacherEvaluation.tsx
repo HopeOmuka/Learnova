@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../api';
+import { InfoHint } from '../../components/InfoHint';
 
 function pct(value: number | undefined, digits = 1) {
   return `${((value ?? 0) * 100).toFixed(digits)}%`;
@@ -84,24 +85,28 @@ export function TeacherEvaluation() {
         </div>
       </section>
 
-      <section className="stats-grid">
+      <section className="stats-grid stagger">
         <div className="stat-card">
-          <div className="stat-label">On-time work</div>
+          <span className="stat-icon teal"><i className="bi bi-check2-circle" /></span>
+          <div className="stat-label">On-time work<InfoHint tip="Share of tasks fully scheduled before their own deadline, averaged over all runs. The p-value says whether the gap could easily be chance." /></div>
           <div className="stat-value">{pct(onTime?.learnovaMean)}</div>
           <div className="stat-sub">EDF {pct(onTime?.edfMean)} · {pLabel(onTime?.pValue)}</div>
         </div>
         <div className="stat-card">
-          <div className="stat-label">Startable first pick</div>
+          <span className="stat-icon"><i className="bi bi-play-circle" /></span>
+          <div className="stat-label">Startable first pick<InfoHint tip="Share of runs where the top recommendation had no unfinished prerequisite. 100% means the student can always start the first task." /></div>
           <div className="stat-value">{pct(1 - (blocked?.learnovaMean ?? 0))}</div>
           <div className="stat-sub">EDF {pct(1 - (blocked?.edfMean ?? 0))} · {pLabel(blocked?.pValue)}</div>
         </div>
         <div className="stat-card">
-          <div className="stat-label">Tardiness</div>
+          <span className="stat-icon amber"><i className="bi bi-hourglass-split" /></span>
+          <div className="stat-label">Tardiness<InfoHint tip="Average hours late per run, counting unscheduled work at its remaining hours. Lower is better." /></div>
           <div className="stat-value">{(tardiness?.learnovaMean ?? 0).toFixed(1)}h</div>
           <div className="stat-sub">EDF {(tardiness?.edfMean ?? 0).toFixed(1)}h per run</div>
         </div>
         <div className="stat-card">
-          <div className="stat-label">Analysis time</div>
+          <span className="stat-icon violet"><i className="bi bi-speedometer2" /></span>
+          <div className="stat-label">Analysis time<InfoHint tip="Measured in-process on this computer. Use it for the order of magnitude and compare the two rules, not the absolute value." /></div>
           <div className="stat-value">{(latency?.learnovaMean ?? 0).toFixed(1)} ms</div>
           <div className="stat-sub">EDF {(latency?.edfMean ?? 0).toFixed(1)} ms per run</div>
         </div>
@@ -109,7 +114,7 @@ export function TeacherEvaluation() {
 
       <section className="panel-card">
         <div className="panel-head">
-          <h2>What the comparison measures</h2>
+          <h2><i className="bi bi-table" /> What the comparison measures</h2>
           <span className="muted">{suite.aggregate?.replications ?? 0} randomised runs + 6 fixed scenarios</span>
         </div>
         <div className="table-wrap">
@@ -150,7 +155,7 @@ export function TeacherEvaluation() {
 
       <section className="panel-card">
         <div className="panel-head">
-          <h2>Fixed scenarios</h2>
+          <h2><i className="bi bi-bar-chart" /> Fixed scenarios</h2>
           <span className="muted">Clearly defined workloads, including a deliberate dependency trap</span>
         </div>
         <div className="bar-chart">
@@ -182,7 +187,7 @@ export function TeacherEvaluation() {
       {suite.sensitivity?.length > 0 && (
         <section className="panel-grid">
           <div className="panel-card">
-            <div className="panel-head"><h2>Weight sensitivity</h2><span className="muted">Congested workloads</span></div>
+            <div className="panel-head"><h2><i className="bi bi-sliders" /> Weight sensitivity</h2><span className="muted">Congested workloads</span></div>
             <div className="table-wrap">
               <table>
                 <thead><tr><th>Profile</th><th>On-time</th><th>Startable first</th><th>Tardiness</th></tr></thead>
@@ -201,7 +206,7 @@ export function TeacherEvaluation() {
           </div>
 
           <div className="panel-card">
-            <div className="panel-head"><h2>Scalability</h2><span className="muted">Median analysis time</span></div>
+            <div className="panel-head"><h2><i className="bi bi-speedometer2" /> Scalability</h2><span className="muted">Median analysis time</span></div>
             <div className="table-wrap">
               <table>
                 <thead><tr><th>Tasks</th><th>Learnova</th><th>EDF</th></tr></thead>
@@ -223,7 +228,7 @@ export function TeacherEvaluation() {
       {deep.data && (
         <section className="panel-card">
           <div className="panel-head">
-            <h2>Closed-loop term simulation</h2>
+            <h2><i className="bi bi-arrow-repeat" /> Closed-loop term simulation</h2>
             <span className="muted">A student who reacts to the plan, across a whole term</span>
           </div>
           <p className="muted small" style={{ marginTop: 0 }}>
@@ -270,7 +275,7 @@ export function TeacherEvaluation() {
       {deep.data && (
         <section className="panel-card">
           <div className="panel-head">
-            <h2>Uncertainty calibration</h2>
+            <h2><i className="bi bi-bullseye" /> Uncertainty calibration</h2>
             <span className="muted">Are the confidence numbers honest when reality is harsher?</span>
           </div>
           <p className="muted small" style={{ marginTop: 0 }}>
@@ -304,7 +309,7 @@ export function TeacherEvaluation() {
       )}
 
       <section className="panel-card">
-        <div className="panel-head"><h2>Limitations</h2></div>
+        <div className="panel-head"><h2><i className="bi bi-exclamation-circle" /> Limitations</h2></div>
         <ul className="plain-list">
           {suite.notes.map((note: string) => <li key={note}>{note}</li>)}
           <li>

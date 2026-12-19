@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../api';
+import { InfoHint } from '../../components/InfoHint';
 import { minutesToTime, timeToMinutes, weekdays } from '../../lib/format';
 import type { AvailabilitySlot } from '@shared/engine';
 
@@ -29,15 +30,18 @@ export function StudentAvailability() {
     <>
       <section className="page-intro">
         <div>
-          <h1>Study availability</h1>
+          <h1><i className="bi bi-clock" /> Study availability</h1>
           <p className="muted">Tell Learnova when you can actually study. The scheduler only uses these hours.</p>
         </div>
-        <div className="user-chip">{Math.round(weeklyMinutes / 60)}h per week</div>
+        <div className="user-chip">
+          <i className="bi bi-calendar-week" /> {Math.round(weeklyMinutes / 60)}h per week
+          <InfoHint align="right" tip="The total study time your weekly blocks add up to. The planner cannot schedule more work than this." />
+        </div>
       </section>
-      {msg && <div className="notice-box">{msg} <button className="ghost-btn small" onClick={() => setMsg('')}>Dismiss</button></div>}
+      {msg && <div className="notice-box"><span><i className="bi bi-info-circle" /> {msg}</span> <button className="ghost-btn small" onClick={() => setMsg('')}><i className="bi bi-x-lg" /> Dismiss</button></div>}
 
       <section className="panel-card">
-        <div className="panel-head"><h2>Weekly availability</h2><span className="muted">Add blocks for each day you can work.</span></div>
+        <div className="panel-head"><h2><i className="bi bi-calendar-week" /> Weekly availability</h2><span className="muted">Add blocks for each day you can work.</span></div>
         <div className="avail-grid">
           {availability.map((slot, idx) => (
             <div key={idx} className="avail-row">
@@ -50,23 +54,23 @@ export function StudentAvailability() {
               <input type="time" value={minutesToTime(slot.startMinute)} onChange={e => { const next = [...availability]; next[idx] = { ...slot, startMinute: timeToMinutes(e.target.value) }; setAvailDraft(next); }} />
               <span>to</span>
               <input type="time" value={minutesToTime(slot.endMinute)} onChange={e => { const next = [...availability]; next[idx] = { ...slot, endMinute: timeToMinutes(e.target.value) }; setAvailDraft(next); }} />
-              <button className="ghost-btn small" onClick={() => setAvailDraft(availability.filter((_, i) => i !== idx))}>Remove</button>
+              <button className="ghost-btn small" onClick={() => setAvailDraft(availability.filter((_, i) => i !== idx))}><i className="bi bi-trash3" /> Remove</button>
             </div>
           ))}
-          {availability.length === 0 && <div className="empty">No availability yet. Add your first study block.</div>}
+          {availability.length === 0 && <div className="empty"><i className="bi bi-calendar-plus" /> No availability yet. Add your first study block.</div>}
         </div>
         <div className="btn-row">
-          <button className="ghost-btn" onClick={() => setAvailDraft([...availability, { weekday: 1, startMinute: 18 * 60, endMinute: 20 * 60 }])}>Add slot</button>
-          <button className="primary-btn" disabled={saveAvail.isPending} onClick={() => saveAvail.mutate(availability)}>{saveAvail.isPending ? 'Saving…' : 'Save availability & replan'}</button>
-          {availDraft && <button className="ghost-btn" onClick={() => setAvailDraft(null)}>Cancel</button>}
+          <button className="ghost-btn" onClick={() => setAvailDraft([...availability, { weekday: 1, startMinute: 18 * 60, endMinute: 20 * 60 }])}><i className="bi bi-plus-lg" /> Add slot</button>
+          <button className="primary-btn" disabled={saveAvail.isPending} onClick={() => saveAvail.mutate(availability)}><i className="bi bi-check2" /> {saveAvail.isPending ? 'Saving…' : 'Save availability & replan'}</button>
+          {availDraft && <button className="ghost-btn" onClick={() => setAvailDraft(null)}><i className="bi bi-x-lg" /> Cancel</button>}
         </div>
       </section>
 
       <section className="panel-card">
-        <div className="panel-head"><h2>How this affects your plan</h2></div>
+        <div className="panel-head"><h2><i className="bi bi-graph-up" /> How this affects your plan</h2></div>
         <div className="report-list">
-          <div className="report-item"><strong>{Math.round(weeklyMinutes / 60)} hours available each week.</strong><span className="muted">More realistic availability produces a more trustworthy schedule.</span></div>
-          <div className="report-item"><strong>Saving recalculates your priorities and sessions.</strong><span className="muted">If the plan becomes infeasible, Learnova will tell you which tasks cannot fit.</span></div>
+          <div className="report-item"><strong><i className="bi bi-calendar-check" /> {Math.round(weeklyMinutes / 60)} hours available each week.</strong><span className="muted">More realistic availability produces a more trustworthy schedule.</span></div>
+          <div className="report-item"><strong><i className="bi bi-arrow-repeat" /> Saving recalculates your priorities and sessions.</strong><span className="muted">If the plan becomes infeasible, Learnova will tell you which tasks cannot fit.</span></div>
         </div>
       </section>
     </>

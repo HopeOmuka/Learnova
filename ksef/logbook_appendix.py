@@ -92,6 +92,10 @@ WEEK_14 = {
         "three pages print-ready at 40 + 80 + 40 cm by 100 cm.",
         "Added a ten-page 16:9 PowerPoint version of the board topics (06_display_board_pages.pptx) so each "
         "topic can be printed and mounted separately.",
+        "Improved the interface across every tab: Bootstrap Icons in navigation, cards and states; a tooltip "
+        "and a glossary that explain every number on screen; a rebuilt Assignments page with search, filters, "
+        "status badges and expandable submission panels; and motion for lists, cards, progress bars and the "
+        "score ring.",
         "Rebuilt all documents from the scripts in this folder and checked each PDF against its DOCX: page "
         "count, table of contents, figures and the cover date.",
     ],

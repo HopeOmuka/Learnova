@@ -15,16 +15,16 @@ export function StudentLayout() {
         </div>
         <div className="topbar-actions">
           <nav className="topnav" data-tour="nav">
-            <NavLink to="/student/overview" className={({ isActive }) => isActive ? 'topnav-link active' : 'topnav-link'}>Overview</NavLink>
-            <NavLink to="/student/assignments" className={({ isActive }) => isActive ? 'topnav-link active' : 'topnav-link'}>Assignments</NavLink>
-            <NavLink to="/student/calendar" className={({ isActive }) => isActive ? 'topnav-link active' : 'topnav-link'}>Calendar</NavLink>
-            <NavLink to="/student/availability" className={({ isActive }) => isActive ? 'topnav-link active' : 'topnav-link'}>Availability</NavLink>
+            <NavLink to="/student/overview" className={({ isActive }) => isActive ? 'topnav-link active' : 'topnav-link'}><i className="bi bi-grid-1x2" /> Overview</NavLink>
+            <NavLink to="/student/assignments" className={({ isActive }) => isActive ? 'topnav-link active' : 'topnav-link'}><i className="bi bi-journal-check" /> Assignments</NavLink>
+            <NavLink to="/student/calendar" className={({ isActive }) => isActive ? 'topnav-link active' : 'topnav-link'}><i className="bi bi-calendar3" /> Calendar</NavLink>
+            <NavLink to="/student/availability" className={({ isActive }) => isActive ? 'topnav-link active' : 'topnav-link'}><i className="bi bi-clock" /> Availability</NavLink>
           </nav>
           <button className="ghost-btn tour-btn" onClick={() => setTourSignal((value) => value + 1)} title="Replay the guided tour">
-            ? Tour
+            <i className="bi bi-question-circle" /> Tour
           </button>
-          <span className="user-chip">{user?.name}</span>
-          <button className="ghost-btn" onClick={logout}>Sign out</button>
+          <span className="user-chip"><i className="bi bi-person-circle" /> {user?.name}</span>
+          <button className="ghost-btn" onClick={logout}><i className="bi bi-box-arrow-right" /> Sign out</button>
         </div>
       </header>
       <main className="dashboard">

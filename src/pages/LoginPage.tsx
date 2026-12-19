@@ -72,6 +72,7 @@ export function LoginPage() {
           <div className="demo-chips">
             {DEMO_ACCOUNTS.map((account) => (
               <button key={account.email} type="button" className="demo-chip" onClick={() => fillDemo(account)}>
+                <i className={`bi ${account.role === 'teacher' ? 'bi-mortarboard' : 'bi-person'}`} />
                 <span>{account.label}</span>
                 <small>{account.role}</small>
               </button>
@@ -83,8 +84,8 @@ export function LoginPage() {
       <div className="login-panel">
         <div className="panel-card">
           <div className="mode-switch">
-            <button className={mode === 'login' ? 'active' : ''} onClick={() => setMode('login')}>Sign in</button>
-            <button className={mode === 'register' ? 'active' : ''} onClick={() => setMode('register')}>Create account</button>
+            <button className={mode === 'login' ? 'active' : ''} onClick={() => setMode('login')}><i className="bi bi-box-arrow-in-right" /> Sign in</button>
+            <button className={mode === 'register' ? 'active' : ''} onClick={() => setMode('register')}><i className="bi bi-person-plus" /> Create account</button>
           </div>
           <h2>{mode === 'login' ? 'Welcome back' : 'Create your account'}</h2>
           <p className="muted">{mode === 'login' ? 'Sign in to view your workload plan.' : 'Register as a student or teacher.'}</p>
@@ -103,11 +104,9 @@ export function LoginPage() {
               </label>
             )}
             {error && <div className="error-box">{error}</div>}
-            <button className="primary-btn" disabled={busy} type="submit">{busy ? 'Please wait…' : mode === 'login' ? 'Sign in' : 'Create account'}</button>
+            <button className="primary-btn" disabled={busy} type="submit"><i className="bi bi-box-arrow-in-right" /> {busy ? 'Please wait…' : mode === 'login' ? 'Sign in' : 'Create account'}</button>
           </form>
-          <div className="login-footnote">
-            Your data stays on this computer. No cloud account, no internet connection required.
-          </div>
+          <div className="login-footnote"><i className="bi bi-shield-lock" /> Your data stays on this computer. No cloud account, no internet connection required.</div>
         </div>
       </div>
     </div>
