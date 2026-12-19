@@ -99,6 +99,9 @@ WEEK_14 = {
         "edit-then-save progress editor with a styled slider that sends one request per save instead of one "
         "per slider move; an interactive calendar with a day detail panel; and motion for lists, cards, "
         "progress bars and the score ring.",
+        "Expanded the demo seed so every screen has something different to show: five classes, seventeen "
+        "assignments with overdue, due-today, this-week and next-week deadlines, dependency chains, "
+        "submitted and graded work, and three students with tight, normal and generous study availability.",
         "Rebuilt all documents from the scripts in this folder and checked each PDF against its DOCX: page "
         "count, table of contents, figures and the cover date.",
     ],
