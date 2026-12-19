@@ -35,7 +35,7 @@ Node.js is installed through `winget` and is on `PATH`.
 
 ## Prerequisites
 
-- Node.js 22+ recommended (tested with Node v26.13.1). Node 22+ includes built-in `node:sqlite`.
+- Node.js 22+ recommended (tested with Node v26.15.1). Node 22+ includes built-in `node:sqlite`.
 - npm
 
 If Node is not on PATH in a new terminal, add:
