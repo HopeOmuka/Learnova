@@ -14,6 +14,9 @@ export function TeacherSubmissions() {
   const [drafts, setDrafts] = useState<Record<number, { feedback: string; grade: string }>>({});
   const [msg, setMsg] = useState('');
   const [reviewId, setReviewId] = useState<number | null>(null);
+  const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState<'all' | 'review' | 'missing' | 'graded'>('all');
+  const [limit, setLimit] = useState(20);
   const review = useMutation({
     mutationFn: ({ taskId, feedback, grade }: any) => api.reviewSubmission(taskId, { feedback, grade }),
     onSuccess: () => { setMsg('Review saved.'); setReviewId(null); qc.invalidateQueries({ queryKey: ['teacher-bootstrap'] }); },
@@ -23,6 +26,19 @@ export function TeacherSubmissions() {
   if (q.isLoading) return <div className="loading-screen"><div className="spinner" /> Loading submissions…</div>;
   if (q.error || !q.data) return <div className="panel-card">Could not load submissions.</div>;
   const submissions = q.data.submissions || [];
+  const needle = search.trim().toLowerCase();
+  const filtered = submissions.filter((s: any) => {
+    const submitted = !!s.submitted_at || s.submission_status === 'submitted';
+    const missing = !submitted && new Date(s.due_at).getTime() < Date.now();
+    const matchesFilter =
+      filter === 'all' ||
+      (filter === 'review' && submitted && !s.grade) ||
+      (filter === 'missing' && missing) ||
+      (filter === 'graded' && !!s.grade);
+    const matchesSearch = !needle || `${s.assignment_title} ${s.student_name} ${s.class_name}`.toLowerCase().includes(needle);
+    return matchesFilter && matchesSearch;
+  });
+  const shown = filtered.slice(0, limit);
 
   return (
     <>
@@ -36,8 +52,20 @@ export function TeacherSubmissions() {
 
       <section className="panel-card">
         <div className="panel-head"><h2><i className="bi bi-inboxes" /> All student submissions</h2><span className="muted">{submissions.length} assignment records</span></div>
+        <div className="toolbar">
+          <div className="search-field">
+            <i className="bi bi-search" />
+            <input value={search} onChange={e => { setSearch(e.target.value); setLimit(20); }} placeholder="Search by student, class or assignment…" aria-label="Search submissions" />
+          </div>
+          <div className="segmented" role="tablist" aria-label="Filter submissions">
+            {([['all', 'All'], ['review', 'Needs review'], ['missing', 'Missing'], ['graded', 'Graded']] as Array<['all' | 'review' | 'missing' | 'graded', string]>).map(([key, label]) => (
+              <button key={key} className={filter === key ? 'active' : ''} onClick={() => { setFilter(key); setLimit(20); }}>{label}</button>
+            ))}
+          </div>
+        </div>
+        <div className="muted small" style={{ marginBottom: '.7rem' }}>Showing {shown.length} of {filtered.length} matching records</div>
         <div className="submission-list stagger">
-          {submissions.map((s: any) => {
+          {shown.map((s: any) => {
             const draft = drafts[s.task_id] || { feedback: s.teacher_feedback || '', grade: s.grade || '' };
             const submitted = !!s.submitted_at || s.submission_status === 'submitted';
             const missing = !submitted && new Date(s.due_at).getTime() < Date.now();
@@ -81,7 +109,15 @@ export function TeacherSubmissions() {
             );
           })}
           {submissions.length === 0 && <div className="empty"><i className="bi bi-inbox" /> No submissions yet. Post assignments and enroll students first.</div>}
+          {submissions.length > 0 && filtered.length === 0 && <div className="empty"><i className="bi bi-search" /> Nothing matches that search or filter.</div>}
         </div>
+        {filtered.length > limit && (
+          <div className="btn-row" style={{ marginTop: '1rem', justifyContent: 'center' }}>
+            <button className="ghost-btn" onClick={() => setLimit(value => value + 20)}>
+              <i className="bi bi-chevron-down" /> Load 20 more ({filtered.length - limit} left)
+            </button>
+          </div>
+        )}
       </section>
     </>
   );

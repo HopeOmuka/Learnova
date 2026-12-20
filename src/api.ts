@@ -46,7 +46,7 @@ export const api = {
     request<{ ok: boolean; analysis: AnalysisResult }>(`/api/student/tasks/${taskId}/unsubmit`, { method: 'POST' }),
   saveAvailability: (slots: AvailabilitySlot[]) =>
     request<{ availability: AvailabilitySlot[]; analysis: AnalysisResult; changes: any }>('/api/student/availability', { method: 'PUT', body: JSON.stringify({ slots }) }),
-  teacherBootstrap: () => request<{ classes: any[]; assignments: any[]; students: any[]; studentRisks: any[]; submissions: any[]; report: any }>('/api/teacher/bootstrap'),
+  teacherBootstrap: () => request<{ classes: any[]; assignments: any[]; students: any[]; enrollments: any[]; studentRisks: any[]; submissions: any[]; report: any }>('/api/teacher/bootstrap'),
   reviewSubmission: (taskId: number, body: { feedback?: string; grade?: string }) =>
     request(`/api/teacher/submissions/${taskId}/review`, { method: 'PATCH', body: JSON.stringify(body) }),
   createClass: (body: { name: string; description?: string }) => request('/api/teacher/classes', { method: 'POST', body: JSON.stringify(body) }),

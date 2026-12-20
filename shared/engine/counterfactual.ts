@@ -130,11 +130,13 @@ export function buildCounterfactuals(
   const secondId = runnerUp.task.id;
   const flips: Counterfactual[] = [];
 
-  // ---- 1. Workload: how much less work would the runner-up need? ----------
-  const secondRemaining = runnerUp.task.remainingHours;
-  const workloadHi = Math.max(0.1, secondRemaining * maxWorkloadReduction);
+  // ---- 1. Progress: how much more of the top task until the runner-up leads?
+  // Doing work lowers the top task's urgency and workload, so this is the
+  // amount of progress after which the plan would change its mind.
+  const topRemaining = top.task.remainingHours;
+  const workloadHi = Math.max(0.1, topRemaining * maxWorkloadReduction);
   const workloadFlip = bisect(
-    (reduction) => rankOrder(withTask(secondId, { remainingHours: Math.max(0.05, secondRemaining - reduction) }), input.deadlines)[0] !== topId,
+    (reduction) => rankOrder(withTask(topId, { remainingHours: Math.max(0.05, topRemaining - reduction) }), input.deadlines)[0] !== topId,
     0,
     workloadHi,
     toleranceHours,
@@ -142,18 +144,10 @@ export function buildCounterfactuals(
   if (workloadFlip !== null) {
     flips.push({
       kind: 'workload',
-      taskId: secondId,
-      subjectTaskId: topId,
+      taskId: topId,
+      subjectTaskId: secondId,
       deltaHours: round(workloadFlip, 1),
-      statement: `If "${runnerUp.task.title}" had about ${round(workloadFlip, 1)}h less work left, it would be recommended before "${top.task.title}".`,
-    });
-  } else if ((top.priority.windowIndex ?? 0) !== (runnerUp.priority.windowIndex ?? 0)) {
-    flips.push({
-      kind: 'workload',
-      taskId: secondId,
-      subjectTaskId: topId,
-      deltaHours: null,
-      statement: `Even with ${Math.round(maxWorkloadReduction * 100)}% of its work removed, "${runnerUp.task.title}" would stay behind "${top.task.title}": "${top.task.title}" sits in an earlier deadline window, and that rule comes first.`,
+      statement: `After about ${round(workloadFlip, 1)}h more of "${top.task.title}", "${runnerUp.task.title}" would be recommended first.`,
     });
   }
 
@@ -177,6 +171,30 @@ export function buildCounterfactuals(
         subjectTaskId: topId,
         deltaHours: round(deadlineFlip, 1),
         statement: `If "${runnerUp.task.title}" were due about ${round(deadlineFlip, 1)}h earlier, it would be recommended first.`,
+      });
+    }
+  }
+
+  // ---- 2b. The other direction: how much later could the top be due? ------
+  const hoursToTopDue = hoursUntil(top.task.dueAt, input.now);
+  if (hoursToTopDue > 1) {
+    const laterFlip = bisect(
+      (shift) => {
+        const later = new Date(new Date(top.task.dueAt).getTime() + shift * HOUR_MS).toISOString();
+        const tasks = withTask(topId, { dueAt: later });
+        return rankOrder(tasks, computeDeadlineInfo(tasks, input.now))[0] !== topId;
+      },
+      0,
+      Math.min(72, hoursToTopDue + 48),
+      0.25,
+    );
+    if (laterFlip !== null) {
+      flips.push({
+        kind: 'deadline',
+        taskId: topId,
+        subjectTaskId: topId,
+        deltaHours: round(laterFlip, 1),
+        statement: `If "${top.task.title}" were due about ${round(laterFlip, 1)}h later, "${runnerUp.task.title}" would be recommended first.`,
       });
     }
   }
@@ -210,6 +228,20 @@ export function buildCounterfactuals(
         statement: `"${top.task.title}" is first partly because it must finish before its dependants. Once "${blockedBy.map((dep) => dep.title).join('" and "')}" is done, "${newTopTitle}" becomes the recommendation.`,
       });
     }
+  }
+
+  // ---- 4. What comes next once the top task is finished? -----------------
+  const orderWithoutTop = rankOrder(input.tasks.filter((task) => task.id !== topId), input.deadlines);
+  const nextId = orderWithoutTop[0];
+  if (nextId !== undefined) {
+    const nextTitle = input.tasks.find((task) => task.id === nextId)?.title ?? 'another task';
+    flips.push({
+      kind: 'sequence',
+      taskId: nextId,
+      subjectTaskId: topId,
+      deltaHours: null,
+      statement: `After you finish "${top.task.title}", "${nextTitle}" is next in the plan.`,
+    });
   }
 
   // ---- Factor margin between #1 and #2 ------------------------------------

@@ -82,7 +82,7 @@ export interface UncertaintyReport {
 }
 
 export interface Counterfactual {
-  kind: 'workload' | 'deadline' | 'dependency';
+  kind: 'workload' | 'deadline' | 'dependency' | 'sequence';
   statement: string;
   /** The task the statement changes. */
   taskId: number;

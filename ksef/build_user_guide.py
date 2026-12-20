@@ -71,7 +71,7 @@ def build():
     note(doc, "If port 4000 is already used, stop the other program or set PORT=4100 before starting. The "
               "address then becomes http://localhost:4100.")
     heading(doc, "2.3 Demo accounts", 2)
-    body(doc, "The seed creates one teacher and three students. All accounts use the password password123.")
+    body(doc, "The seed creates a demo school: several teachers, 347 students, fifteen classes and a term of assignments with mixed deadlines, dependencies, submissions and grades. You can sign in as one teacher and three students. All demo accounts use the password password123.")
     table(doc,
           ["Role", "Email", "What to look at"],
           [

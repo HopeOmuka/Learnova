@@ -305,6 +305,13 @@ api.get('/teacher/bootstrap', requireRole('teacher'), (req, res) => {
     ORDER BY u.name
   `).all(teacherId);
 
+  // Which student is in which class, so the interface can filter the matrix.
+  const enrollments = db.prepare(`
+    SELECT e.class_id, e.student_id
+    FROM enrollments e JOIN classes c ON c.id = e.class_id
+    WHERE c.teacher_id = ?
+  `).all(teacherId);
+
   // class-level risk overview
   const studentRisks = db.prepare(`
     SELECT u.id, u.name,
@@ -344,7 +351,7 @@ api.get('/teacher/bootstrap', requireRole('teacher'), (req, res) => {
     onTrack: submissions.filter(s => s.submitted_at || s.status === 'completed').length,
   };
 
-  res.json({ classes, assignments, students, studentRisks, submissions, report });
+  res.json({ classes, assignments, students, enrollments, studentRisks, submissions, report });
 });
 
 api.post('/teacher/classes', requireRole('teacher'), (req, res) => {

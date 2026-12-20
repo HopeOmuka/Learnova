@@ -17,6 +17,8 @@ function fmtHours(h: number) {
 export function TeacherOverview() {
   const qc = useQueryClient();
   const [selectedStudent, setSelectedStudent] = useState<number | null>(null);
+  const [selectedClass, setSelectedClass] = useState<number | null>(null);
+  const [studentSearch, setStudentSearch] = useState('');
   const q = useQuery({ queryKey: ['teacher-bootstrap'], queryFn: api.teacherBootstrap });
   const studentQ = useQuery({ queryKey: ['teacher-student', selectedStudent], queryFn: () => api.studentAnalysis(selectedStudent!), enabled: !!selectedStudent });
 
@@ -37,6 +39,14 @@ export function TeacherOverview() {
     percent: Number(s.progress || 0),
     status: s.grade ? 'graded' : (s.submitted_at || s.submission_status === 'submitted') ? 'submitted' : (!s.submitted_at && new Date(s.due_at).getTime() < Date.now()) ? 'missing' : 'assigned',
   }));
+
+  const activeClass = selectedClass ?? d.classes[0]?.id ?? null;
+  const classStudents = (d.students ?? []).filter((s: any) => (d.enrollments ?? []).some((e: any) => e.class_id === activeClass && e.student_id === s.id));
+  const classAssignments = (d.assignments ?? []).filter((a: any) => a.class_id === activeClass);
+  const classStudentIds = new Set(classStudents.map((s: any) => s.id));
+  const classAssignmentIds = new Set(classAssignments.map((a: any) => a.id));
+  const classCells = matrixCells.filter((c) => classStudentIds.has(c.studentId) && classAssignmentIds.has(c.assignmentId));
+  const visibleRisks = (d.studentRisks ?? []).filter((s: any) => s.name.toLowerCase().includes(studentSearch.toLowerCase()));
 
   return (
     <>
@@ -75,11 +85,22 @@ export function TeacherOverview() {
       </section>
 
       <section className="panel-card">
-        <div className="panel-head"><h2><i className="bi bi-grid-3x3-gap" /> Class completion matrix</h2><span className="muted">Colour-coded progress, submissions and missing work</span></div>
+        <div className="panel-head">
+          <h2><i className="bi bi-grid-3x3-gap" /> Class completion matrix</h2>
+          <label className="sort-field">
+            <i className="bi bi-funnel" />
+            <select value={activeClass ?? ''} onChange={e => setSelectedClass(Number(e.target.value))} aria-label="Filter matrix by class">
+              {d.classes.map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </select>
+          </label>
+        </div>
+        <div className="muted small" style={{ marginBottom: '.7rem' }}>
+          {classStudents.length} students · {classAssignments.length} assignments in this class
+        </div>
         <CompletionMatrix
-          students={d.students}
-          assignments={d.assignments}
-          cells={matrixCells as any}
+          students={classStudents}
+          assignments={classAssignments}
+          cells={classCells as any}
         />
         <div className="matrix-legend">
           <span><i className="swatch matrix-good" /> 75–100%</span>
@@ -107,8 +128,12 @@ export function TeacherOverview() {
             <h2><i className="bi bi-person-lines-fill" /> Student workload signals</h2>
             <span className="muted">Supportive indicators, not labels<InfoHint align="right" tip="These are workload numbers, not judgements about a student. A missed deadline can come from a crowded week or a blocked chain." /></span>
           </div>
-          <div className="task-list stagger">
-            {d.studentRisks.map((s: any) => (
+          <div className="search-field" style={{ marginBottom: '.75rem' }}>
+            <i className="bi bi-search" />
+            <input value={studentSearch} onChange={e => setStudentSearch(e.target.value)} placeholder={`Search ${(d.studentRisks ?? []).length} students…`} aria-label="Search students" />
+          </div>
+          <div className="student-scroll task-list stagger">
+            {visibleRisks.map((s: any) => (
               <button key={s.id} className={`task-row ${selectedStudent === s.id ? 'selected' : ''}`} onClick={() => setSelectedStudent(s.id)}>
                 <div className="task-main">
                   <div className="task-title-line"><strong>{s.name}</strong>{Number(s.overdue_tasks) > 0 && <span className="risk risk-overdue"><i className="bi bi-exclamation-triangle" /> {s.overdue_tasks} overdue</span>}</div>
@@ -117,7 +142,7 @@ export function TeacherOverview() {
                 <div className="muted small"><i className="bi bi-chevron-right" /> View plan</div>
               </button>
             ))}
-            {d.studentRisks.length === 0 && <div className="empty"><i className="bi bi-person-plus" /> No students enrolled yet. Add classes and enroll students in “Classes & Assignments”.</div>}
+            {visibleRisks.length === 0 && <div className="empty"><i className="bi bi-search" /> No student matches that search.</div>}
           </div>
         </div>
 

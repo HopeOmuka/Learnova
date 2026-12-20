@@ -328,7 +328,7 @@ export function StudentOverview() {
             {counterfactuals.flips.map((flip, index) => (
               <div key={index} className={`flip-row flip-${flip.kind}`}>
                 <span className="flip-icon" aria-hidden="true">
-                  <i className={`bi ${flip.kind === 'dependency' ? 'bi-link-45deg' : flip.kind === 'deadline' ? 'bi-clock-history' : 'bi-bar-chart'}`} />
+                  <i className={`bi ${flip.kind === 'dependency' ? 'bi-link-45deg' : flip.kind === 'deadline' ? 'bi-clock-history' : flip.kind === 'sequence' ? 'bi-list-check' : 'bi-bar-chart'}`} />
                 </span>
                 <span>{flip.statement}</span>
               </div>

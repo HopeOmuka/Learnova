@@ -31,7 +31,7 @@ export function getStudentTasks(studentId: number): EngineTask[] {
 
   const depRows = db.prepare(`
     SELECT d.assignment_id, d.depends_on_assignment_id, a.title, a.due_at, c.name as course_name,
-           st.progress, st.remaining_hours, st.status
+           st.id as dep_task_id, st.progress, st.remaining_hours, st.status
     FROM dependencies d
     JOIN assignments a ON a.id = d.depends_on_assignment_id
     JOIN classes c ON c.id = a.class_id
@@ -50,7 +50,8 @@ export function getStudentTasks(studentId: number): EngineTask[] {
 
   return rows.map((row) => {
     const deps = (depsByAssignment.get(row.assignment_id) ?? []).map((dep) => ({
-      taskId: dep.depends_on_assignment_id,
+      // The engine works with student-task ids, not assignment ids.
+      taskId: dep.dep_task_id ?? dep.depends_on_assignment_id,
       title: dep.title,
       courseName: dep.course_name,
       completed: dep.status === 'completed' || Number(dep.progress) >= 100,

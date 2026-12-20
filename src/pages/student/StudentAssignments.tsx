@@ -128,9 +128,17 @@ export function StudentAssignments() {
       <section className="assignment-hero">
         <div className="hero-progress">
           <svg viewBox="0 0 120 120" className="hero-ring" role="img" aria-label={`${Math.round(turnedShare * 100)}% of assignments turned in`}>
+            <defs>
+              <linearGradient id="heroRing" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#05BFDB" />
+                <stop offset="70%" stopColor="#0A4D68" />
+                <stop offset="100%" stopColor="#FF6B4A" />
+              </linearGradient>
+            </defs>
             <circle cx="60" cy="60" r={RING_RADIUS} className="hero-ring-track" />
             <circle
               cx="60" cy="60" r={RING_RADIUS} className="hero-ring-value"
+              stroke="url(#heroRing)"
               strokeDasharray={RING_LENGTH}
               strokeDashoffset={RING_LENGTH * (1 - turnedShare)}
             />

@@ -99,9 +99,14 @@ WEEK_14 = {
         "edit-then-save progress editor with a styled slider that sends one request per save instead of one "
         "per slider move; an interactive calendar with a day detail panel; and motion for lists, cards, "
         "progress bars and the score ring.",
-        "Expanded the demo seed so every screen has something different to show: five classes, seventeen "
-        "assignments with overdue, due-today, this-week and next-week deadlines, dependency chains, "
-        "submitted and graded work, and three students with tight, normal and generous study availability.",
+        "Expanded the demo seed to a whole school: 347 students, six teachers, fifteen classes and 52 "
+        "assignments with mixed deadlines, dependencies, submissions and grades. Sampled plans now come out "
+        "roughly 13 feasible, 20 tight and 7 infeasible in 40, instead of everything being infeasible.",
+        "Fixed a real data-mapping bug found while investigating that: prerequisite ids from the database "
+        "were assignment ids while the engine compares student-task ids, so dependencies never unlocked, "
+        "deadline inheritance never applied to real data and plans were marked infeasible.",
+        "Made the counterfactual card produce real statements (for example how much earlier the runner-up "
+        "would need to be due, or what comes next after the top task) instead of an empty margin.",
         "Modernised the Assignments workspace (assignments grouped by urgency, progress editing and turn-in "
         "inside one card) and added an Account page for both roles with profile editing, password change, "
         "workspace statistics and shortcuts.",
