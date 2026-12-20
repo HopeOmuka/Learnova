@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './AuthContext';
 import { LoginPage } from './pages/LoginPage';
+import { AccountPage } from './pages/AccountPage';
 import { StudentLayout } from './pages/student/StudentLayout';
 import { StudentOverview } from './pages/student/StudentOverview';
 import { StudentAssignments } from './pages/student/StudentAssignments';
@@ -38,6 +39,7 @@ function AppRoutes() {
         <Route path="assignments" element={<StudentAssignments />} />
         <Route path="calendar" element={<StudentCalendar />} />
         <Route path="availability" element={<StudentAvailability />} />
+        <Route path="account" element={<AccountPage />} />
       </Route>
       <Route path="/teacher" element={<Protected role="teacher"><TeacherLayout /></Protected>}>
         <Route index element={<Navigate to="/teacher/overview" replace />} />
@@ -45,6 +47,7 @@ function AppRoutes() {
         <Route path="manage" element={<TeacherManage />} />
         <Route path="submissions" element={<TeacherSubmissions />} />
         <Route path="evaluation" element={<TeacherEvaluation />} />
+        <Route path="account" element={<AccountPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

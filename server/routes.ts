@@ -26,11 +26,11 @@ function asInt(value: unknown) {
 }
 
 function getUserByEmail(email: string) {
-  return db.prepare('SELECT id, name, email, password_hash, role FROM users WHERE email = ? COLLATE NOCASE').get(email) as any;
+  return db.prepare('SELECT id, name, email, password_hash, role, created_at FROM users WHERE email = ? COLLATE NOCASE').get(email) as any;
 }
 
 function publicUser(row: any) {
-  return { id: row.id, name: row.name, email: row.email, role: row.role };
+  return { id: row.id, name: row.name, email: row.email, role: row.role, createdAt: row.created_at };
 }
 
 api.get('/health', (_req, res) => {
@@ -81,6 +81,42 @@ api.post('/auth/logout', (req, res) => {
 api.get('/auth/me', (req, res) => {
   if (!req.user) return res.status(200).json({ user: null });
   res.json({ user: req.user });
+});
+
+api.patch('/auth/profile', requireAuth, (req, res) => {
+  const schema = z.object({
+    name: z.string().min(2).max(80),
+    email: z.string().email(),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() });
+  const { name, email } = parsed.data;
+  const normalized = email.toLowerCase();
+  const existing = getUserByEmail(normalized);
+  if (existing && Number(existing.id) !== req.user!.id) {
+    return res.status(409).json({ error: 'That email is already registered' });
+  }
+  db.prepare("UPDATE users SET name = ?, email = ? WHERE id = ?").run(name.trim(), normalized, req.user!.id);
+  const row = db.prepare('SELECT id, name, email, role, created_at FROM users WHERE id = ?').get(req.user!.id) as any;
+  res.json({ user: publicUser(row) });
+});
+
+api.post('/auth/password', requireAuth, (req, res) => {
+  const schema = z.object({
+    currentPassword: z.string().min(1).max(128),
+    newPassword: z.string().min(6).max(128),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() });
+  const row = db.prepare('SELECT password_hash FROM users WHERE id = ?').get(req.user!.id) as any;
+  if (!row || !verifyPassword(parsed.data.currentPassword, row.password_hash)) {
+    return res.status(400).json({ error: 'Current password is incorrect' });
+  }
+  db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hashPassword(parsed.data.newPassword), req.user!.id);
+  // Keep this session, end any others so a stolen cookie stops working.
+  const currentSession = req.cookies?.learnova_session;
+  db.prepare('DELETE FROM sessions WHERE user_id = ? AND id != ?').run(req.user!.id, currentSession ?? '');
+  res.json({ ok: true });
 });
 
 api.get('/student/bootstrap', requireRole('student'), (req, res) => {

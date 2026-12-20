@@ -5,6 +5,7 @@ export interface User {
   name: string;
   email: string;
   role: 'student' | 'teacher';
+  createdAt?: string;
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -31,6 +32,10 @@ export const api = {
   register: (body: { name: string; email: string; password: string; role: 'student' | 'teacher' }) =>
     request<{ user: User }>('/api/auth/register', { method: 'POST', body: JSON.stringify(body) }),
   logout: () => request('/api/auth/logout', { method: 'POST' }),
+  updateProfile: (body: { name: string; email: string }) =>
+    request<{ user: User }>('/api/auth/profile', { method: 'PATCH', body: JSON.stringify(body) }),
+  changePassword: (body: { currentPassword: string; newPassword: string }) =>
+    request<{ ok: boolean }>('/api/auth/password', { method: 'POST', body: JSON.stringify(body) }),
   studentBootstrap: () => request<{ classes: any[]; availability: AvailabilitySlot[]; analysis: AnalysisResult; history: any[]; taskDetails: any[] }>('/api/student/bootstrap'),
   refreshAnalysis: (trigger: string) => request<{ analysis: AnalysisResult; changes: any }>('/api/student/analysis/refresh', { method: 'POST', body: JSON.stringify({ trigger }) }),
   updateTask: (taskId: number, body: { progress?: number; remainingHours?: number; status?: 'not_started' | 'in_progress' | 'completed' }) =>

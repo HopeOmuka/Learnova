@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../../AuthContext';
 import { OnboardingTour, STUDENT_TOUR } from '../../components/OnboardingTour';
 
 export function StudentLayout() {
   const { user, logout } = useAuth();
   const [tourSignal, setTourSignal] = useState(0);
+  const location = useLocation();
   return (
     <div className="app-shell">
       <header className="topbar">
@@ -23,11 +24,11 @@ export function StudentLayout() {
           <button className="ghost-btn tour-btn" onClick={() => setTourSignal((value) => value + 1)} title="Replay the guided tour">
             <i className="bi bi-question-circle" /> Tour
           </button>
-          <span className="user-chip"><i className="bi bi-person-circle" /> {user?.name}</span>
+          <span className="user-chip"><Link to={`/${user?.role}/account`} className="user-chip-link"><i className="bi bi-person-circle" /> {user?.name}</Link></span>
           <button className="ghost-btn" onClick={logout}><i className="bi bi-box-arrow-right" /> Sign out</button>
         </div>
       </header>
-      <main className="dashboard">
+      <main key={location.pathname} className="dashboard page-enter">
         <Outlet />
       </main>
       <OnboardingTour steps={STUDENT_TOUR} storageKey="learnova.tour.student.v1" startSignal={tourSignal} />

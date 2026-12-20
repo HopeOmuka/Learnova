@@ -9,6 +9,7 @@ export interface AuthUser {
   name: string;
   email: string;
   role: 'student' | 'teacher';
+  createdAt?: string;
 }
 
 declare global {
@@ -51,7 +52,7 @@ export function clearSession(sessionId: string | undefined) {
 export function getSessionUser(sessionId: string | undefined): AuthUser | null {
   if (!sessionId) return null;
   const row = db.prepare(`
-    SELECT u.id, u.name, u.email, u.role, s.expires_at
+    SELECT u.id, u.name, u.email, u.role, u.created_at, s.expires_at
     FROM sessions s
     JOIN users u ON u.id = s.user_id
     WHERE s.id = ?
@@ -61,7 +62,7 @@ export function getSessionUser(sessionId: string | undefined): AuthUser | null {
     clearSession(sessionId);
     return null;
   }
-  return { id: row.id, name: row.name, email: row.email, role: row.role };
+  return { id: row.id, name: row.name, email: row.email, role: row.role, createdAt: row.created_at };
 }
 
 export function setSessionCookie(res: Response, sessionId: string) {

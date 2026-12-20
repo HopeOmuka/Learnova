@@ -102,6 +102,9 @@ WEEK_14 = {
         "Expanded the demo seed so every screen has something different to show: five classes, seventeen "
         "assignments with overdue, due-today, this-week and next-week deadlines, dependency chains, "
         "submitted and graded work, and three students with tight, normal and generous study availability.",
+        "Modernised the Assignments workspace (assignments grouped by urgency, progress editing and turn-in "
+        "inside one card) and added an Account page for both roles with profile editing, password change, "
+        "workspace statistics and shortcuts.",
         "Rebuilt all documents from the scripts in this folder and checked each PDF against its DOCX: page "
         "count, table of contents, figures and the cover date.",
     ],

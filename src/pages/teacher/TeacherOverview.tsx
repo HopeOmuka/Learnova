@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../api';
 import { CompletionMatrix } from '../../components/CompletionMatrix';
@@ -19,6 +19,13 @@ export function TeacherOverview() {
   const [selectedStudent, setSelectedStudent] = useState<number | null>(null);
   const q = useQuery({ queryKey: ['teacher-bootstrap'], queryFn: api.teacherBootstrap });
   const studentQ = useQuery({ queryKey: ['teacher-student', selectedStudent], queryFn: () => api.studentAnalysis(selectedStudent!), enabled: !!selectedStudent });
+
+  // Open the first student automatically so the plan panel is never an empty placeholder.
+  useEffect(() => {
+    if (selectedStudent === null && q.data?.studentRisks?.length) {
+      setSelectedStudent(q.data.studentRisks[0].id);
+    }
+  }, [q.data, selectedStudent]);
 
   if (q.isLoading) return <div className="loading-screen"><div className="spinner" /> Loading reports…</div>;
   if (q.error || !q.data) return <div className="panel-card">Could not load reports. <button className="ghost-btn" onClick={() => q.refetch()}>Retry</button></div>;
