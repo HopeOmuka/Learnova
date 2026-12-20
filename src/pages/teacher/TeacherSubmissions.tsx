@@ -13,9 +13,10 @@ export function TeacherSubmissions() {
   const q = useQuery({ queryKey: ['teacher-bootstrap'], queryFn: api.teacherBootstrap });
   const [drafts, setDrafts] = useState<Record<number, { feedback: string; grade: string }>>({});
   const [msg, setMsg] = useState('');
+  const [reviewId, setReviewId] = useState<number | null>(null);
   const review = useMutation({
     mutationFn: ({ taskId, feedback, grade }: any) => api.reviewSubmission(taskId, { feedback, grade }),
-    onSuccess: () => { setMsg('Review saved.'); qc.invalidateQueries({ queryKey: ['teacher-bootstrap'] }); },
+    onSuccess: () => { setMsg('Review saved.'); setReviewId(null); qc.invalidateQueries({ queryKey: ['teacher-bootstrap'] }); },
     onError: (e: any) => setMsg(e.message),
   });
 
@@ -56,14 +57,26 @@ export function TeacherSubmissions() {
                   <div><span className="muted small">Submitted:</span> {fmtDate(s.submitted_at)}</div>
                   {s.submission_text && <div className="submission-text"><span className="muted small">Student note:</span><p>{s.submission_text}</p></div>}
                   {s.submission_link && <div><span className="muted small">Link: </span><a href={s.submission_link} target="_blank" rel="noreferrer"><i className="bi bi-box-arrow-up-right" /> {s.submission_link}</a></div>}
+                  {s.teacher_feedback && <div className="notice-box" style={{ display: 'block' }}><strong><i className="bi bi-chat-left-text" /> Feedback:</strong> {s.teacher_feedback}</div>}
                 </div>
-                <div className="review-grid">
-                  <label>Feedback<textarea value={draft.feedback} onChange={e => setDrafts({ ...drafts, [s.task_id]: { ...draft, feedback: e.target.value } })} placeholder="Write helpful feedback..." /></label>
-                  <label><span>Grade<InfoHint tip="Free text, so use whatever the school requires: a percentage, a letter or a short comment." /></span><input value={draft.grade} onChange={e => setDrafts({ ...drafts, [s.task_id]: { ...draft, grade: e.target.value } })} placeholder="e.g. 85%, A, Excellent" /></label>
+                <div className="assignment-tools">
+                  <button className="ghost-btn small" onClick={() => setReviewId(reviewId === s.task_id ? null : s.task_id)} aria-expanded={reviewId === s.task_id}>
+                    <i className={`bi ${reviewId === s.task_id ? 'bi-x-lg' : 'bi-pencil-square'}`} /> {reviewId === s.task_id ? 'Close review' : (s.teacher_feedback || s.grade) ? 'Edit review' : 'Review'}
+                  </button>
+                  {(s.teacher_feedback || s.grade) && <span className="muted small"><i className="bi bi-check2" /> {s.grade ? `Graded ${s.grade}` : 'Feedback given'}</span>}
                 </div>
-                <div className="btn-row">
-                  <button className="primary-btn small" disabled={review.isPending} onClick={() => review.mutate({ taskId: s.task_id, feedback: draft.feedback, grade: draft.grade })}><i className="bi bi-check2" /> {review.isPending ? 'Saving…' : 'Save review'}</button>
-                </div>
+                {reviewId === s.task_id && (
+                  <div className="submission-details">
+                    <div className="review-grid">
+                      <label>Feedback<textarea value={draft.feedback} onChange={e => setDrafts({ ...drafts, [s.task_id]: { ...draft, feedback: e.target.value } })} placeholder="Write helpful feedback..." /></label>
+                      <label><span>Grade<InfoHint tip="Free text, so use whatever the school requires: a percentage, a letter or a short comment." /></span><input value={draft.grade} onChange={e => setDrafts({ ...drafts, [s.task_id]: { ...draft, grade: e.target.value } })} placeholder="e.g. 85%, A, Excellent" /></label>
+                    </div>
+                    <div className="btn-row">
+                      <button className="primary-btn small" disabled={review.isPending} onClick={() => review.mutate({ taskId: s.task_id, feedback: draft.feedback, grade: draft.grade })}><i className="bi bi-check2" /> {review.isPending ? 'Saving…' : 'Save review'}</button>
+                      <button className="ghost-btn small" onClick={() => setReviewId(null)}>Cancel</button>
+                    </div>
+                  </div>
+                )}
               </div>
             );
           })}

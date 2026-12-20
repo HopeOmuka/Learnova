@@ -19,11 +19,14 @@ export function AccountPage() {
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [msg, setMsg] = useState<{ text: string; tone: 'ok' | 'error' } | null>(null);
+  const [editingProfile, setEditingProfile] = useState(false);
+  const [changingPassword, setChangingPassword] = useState(false);
 
   const profile = useMutation({
     mutationFn: () => api.updateProfile({ name: name.trim(), email: email.trim() }),
     onSuccess: async () => {
       await refresh();
+      setEditingProfile(false);
       setMsg({ text: 'Profile updated.', tone: 'ok' });
     },
     onError: (e: any) => setMsg({ text: e.message, tone: 'error' }),
@@ -35,6 +38,7 @@ export function AccountPage() {
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
+      setChangingPassword(false);
       setMsg({ text: 'Password changed. Other sessions were signed out.', tone: 'ok' });
     },
     onError: (e: any) => setMsg({ text: e.message, tone: 'error' }),
@@ -124,41 +128,57 @@ export function AccountPage() {
           <div className="panel-card">
             <div className="panel-head">
               <h2><i className="bi bi-person-vcard" /> Profile</h2>
-              <span className="muted">The name on your pages and the email you sign in with.</span>
+              <button className="ghost-btn small" onClick={() => setEditingProfile(value => !value)}>
+                <i className={`bi ${editingProfile ? 'bi-x-lg' : 'bi-pencil'}`} /> {editingProfile ? 'Close' : 'Edit profile'}
+              </button>
             </div>
-            <div className="form-stack">
-              <label>Full name<input value={name} onChange={e => setName(e.target.value)} maxLength={80} /></label>
-              <label>
-                <span>Email<InfoHint tip="Used to sign in. It must be unique, so another account cannot already use it." /></span>
-                <input type="email" value={email} onChange={e => setEmail(e.target.value)} />
-              </label>
-              <div className="btn-row">
-                <button className="primary-btn" disabled={!dirtyProfile || profile.isPending || !name.trim() || !email.trim()} onClick={() => profile.mutate()}>
-                  <i className="bi bi-check2" /> {profile.isPending ? 'Saving…' : 'Save profile'}
-                </button>
-                <button className="ghost-btn" disabled={!dirtyProfile} onClick={() => { setName(user.name); setEmail(user.email); }}>Reset</button>
+            {editingProfile ? (
+              <div className="form-stack reveal">
+                <label>Full name<input value={name} onChange={e => setName(e.target.value)} maxLength={80} /></label>
+                <label>
+                  <span>Email<InfoHint tip="Used to sign in. It must be unique, so another account cannot already use it." /></span>
+                  <input type="email" value={email} onChange={e => setEmail(e.target.value)} />
+                </label>
+                <div className="btn-row">
+                  <button className="primary-btn" disabled={!dirtyProfile || profile.isPending || !name.trim() || !email.trim()} onClick={() => profile.mutate()}>
+                    <i className="bi bi-check2" /> {profile.isPending ? 'Saving…' : 'Save profile'}
+                  </button>
+                  <button className="ghost-btn" disabled={!dirtyProfile} onClick={() => { setName(user.name); setEmail(user.email); }}>Reset</button>
+                </div>
               </div>
-            </div>
+            ) : (
+              <div className="account-readonly">
+                <div><i className="bi bi-person" /><span>Name</span><strong>{user.name}</strong></div>
+                <div><i className="bi bi-envelope" /><span>Email</span><strong>{user.email}</strong></div>
+                <div><i className="bi bi-shield-check" /><span>Role</span><strong>{user.role}</strong></div>
+              </div>
+            )}
           </div>
 
           <div className="panel-card">
             <div className="panel-head">
               <h2><i className="bi bi-shield-lock" /> Password</h2>
-              <span className="muted">At least 6 characters. Other sessions are signed out.</span>
+              <button className="ghost-btn small" onClick={() => setChangingPassword(value => !value)}>
+                <i className={`bi ${changingPassword ? 'bi-x-lg' : 'bi-key'}`} /> {changingPassword ? 'Close' : 'Change password'}
+              </button>
             </div>
-            <div className="form-stack">
-              <label>Current password<input type="password" value={currentPassword} onChange={e => setCurrentPassword(e.target.value)} autoComplete="current-password" /></label>
-              <div className="two-col">
-                <label>New password<input type="password" value={newPassword} onChange={e => setNewPassword(e.target.value)} autoComplete="new-password" /></label>
-                <label>Confirm new password<input type="password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} autoComplete="new-password" /></label>
+            {changingPassword ? (
+              <div className="form-stack reveal">
+                <label>Current password<input type="password" value={currentPassword} onChange={e => setCurrentPassword(e.target.value)} autoComplete="current-password" /></label>
+                <div className="two-col">
+                  <label>New password<input type="password" value={newPassword} onChange={e => setNewPassword(e.target.value)} autoComplete="new-password" /></label>
+                  <label>Confirm new password<input type="password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} autoComplete="new-password" /></label>
+                </div>
+                {!passwordsMatch && <div className="error-box"><i className="bi bi-exclamation-triangle" /> The two new passwords do not match.</div>}
+                <div className="btn-row">
+                  <button className="primary-btn" disabled={password.isPending || !currentPassword || newPassword.length < 6 || !passwordsMatch || !confirmPassword} onClick={() => password.mutate()}>
+                    <i className="bi bi-key" /> {password.isPending ? 'Changing…' : 'Change password'}
+                  </button>
+                </div>
               </div>
-              {!passwordsMatch && <div className="error-box"><i className="bi bi-exclamation-triangle" /> The two new passwords do not match.</div>}
-              <div className="btn-row">
-                <button className="primary-btn" disabled={password.isPending || !currentPassword || newPassword.length < 6 || !passwordsMatch || !confirmPassword} onClick={() => password.mutate()}>
-                  <i className="bi bi-key" /> {password.isPending ? 'Changing…' : 'Change password'}
-                </button>
-              </div>
-            </div>
+            ) : (
+              <div className="muted small"><i className="bi bi-info-circle" /> Use at least 6 characters. Changing it signs out your other sessions.</div>
+            )}
           </div>
 
           <div className="panel-card">

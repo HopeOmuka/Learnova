@@ -105,6 +105,9 @@ WEEK_14 = {
         "Modernised the Assignments workspace (assignments grouped by urgency, progress editing and turn-in "
         "inside one card) and added an Account page for both roles with profile editing, password change, "
         "workspace statistics and shortcuts.",
+        "Applied the new Learnova identity: the logo in the top bar, the login page and the favicon, the Deep "
+        "Teal / Soft Cyan / Warm Coral palette, and decorative header accents. Reduced form clutter by "
+        "opening the class, assignment, review, profile, password and availability editors only on request.",
         "Rebuilt all documents from the scripts in this folder and checked each PDF against its DOCX: page "
         "count, table of contents, figures and the cover date.",
     ],

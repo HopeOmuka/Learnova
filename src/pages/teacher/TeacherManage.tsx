@@ -14,6 +14,9 @@ export function TeacherManage() {
   const [classDesc, setClassDesc] = useState('');
   const [enrollEmail, setEnrollEmail] = useState<Record<number, string>>({});
   const [assignForm, setAssignForm] = useState({ classId: 0, title: '', description: '', dueAt: '', estimatedHours: 2, dependencyAssignmentIds: '' });
+  const [showClassForm, setShowClassForm] = useState(false);
+  const [showAssignmentForm, setShowAssignmentForm] = useState(false);
+  const [enrollFor, setEnrollFor] = useState<number | null>(null);
   const q = useQuery({ queryKey: ['teacher-bootstrap'], queryFn: api.teacherBootstrap });
   const refresh = () => qc.invalidateQueries({ queryKey: ['teacher-bootstrap'] });
 
@@ -24,7 +27,7 @@ export function TeacherManage() {
   });
   const enroll = useMutation({
     mutationFn: ({ classId, email }: { classId: number; email: string }) => api.enroll(classId, email),
-    onSuccess: () => { setMsg('Student enrolled. Their assignments and plan were updated.'); refresh(); },
+    onSuccess: () => { setMsg('Student enrolled. Their assignments and plan were updated.'); setEnrollFor(null); refresh(); },
     onError: (e: any) => setMsg(e.message),
   });
   const createAssignment = useMutation({
@@ -56,44 +59,86 @@ export function TeacherManage() {
 
       <section className="panel-grid">
         <div className="panel-card">
-          <div className="panel-head"><h2><i className="bi bi-mortarboard" /> Create a class</h2></div>
-          <div className="form-stack">
-            <label>Class name<input value={className} onChange={e => setClassName(e.target.value)} placeholder="e.g. Computer Science" /></label>
-            <label>Description<input value={classDesc} onChange={e => setClassDesc(e.target.value)} placeholder="Optional short description" /></label>
-            <button className="primary-btn" disabled={createClass.isPending || !className.trim()} onClick={() => createClass.mutate()}><i className="bi bi-plus-lg" /> {createClass.isPending ? 'Creating…' : 'Create class'}</button>
+          <div className="panel-head">
+            <h2><i className="bi bi-mortarboard" /> Classes</h2>
+            <button className="ghost-btn small" onClick={() => setShowClassForm(value => !value)}>
+              <i className={`bi ${showClassForm ? 'bi-x-lg' : 'bi-plus-lg'}`} /> {showClassForm ? 'Close' : 'New class'}
+            </button>
           </div>
+          {showClassForm && (
+            <div className="form-stack reveal">
+              <label>Class name<input value={className} onChange={e => setClassName(e.target.value)} placeholder="e.g. Computer Science" /></label>
+              <label>Description<input value={classDesc} onChange={e => setClassDesc(e.target.value)} placeholder="Optional short description" /></label>
+              <button className="primary-btn" disabled={createClass.isPending || !className.trim()} onClick={() => createClass.mutate()}><i className="bi bi-plus-lg" /> {createClass.isPending ? 'Creating…' : 'Create class'}</button>
+            </div>
+          )}
           <div className="list-after">
             {d.classes.map((c: any) => (
               <div key={c.id} className="list-row">
                 <div><strong>{c.name}</strong><div className="muted small">{c.description || 'No description'}</div></div>
                 <div className="inline-form">
-                  <input placeholder="student@email" value={enrollEmail[c.id] || ''} onChange={e => setEnrollEmail({ ...enrollEmail, [c.id]: e.target.value })} />
-                  <button className="ghost-btn small" onClick={() => enroll.mutate({ classId: c.id, email: enrollEmail[c.id] || '' })}><i className="bi bi-person-plus" /> Enroll student</button>
+                  {enrollFor === c.id ? (
+                    <>
+                      <input autoFocus placeholder="student@email" value={enrollEmail[c.id] || ''} onChange={e => setEnrollEmail({ ...enrollEmail, [c.id]: e.target.value })} onKeyDown={e => { if (e.key === 'Enter') enroll.mutate({ classId: c.id, email: enrollEmail[c.id] || '' }); }} />
+                      <button className="ghost-btn small" onClick={() => enroll.mutate({ classId: c.id, email: enrollEmail[c.id] || '' })}><i className="bi bi-check2" /> Enroll</button>
+                      <button className="ghost-btn small" onClick={() => setEnrollFor(null)} aria-label="Cancel enrollment"><i className="bi bi-x-lg" /></button>
+                    </>
+                  ) : (
+                    <button className="ghost-btn small" onClick={() => setEnrollFor(c.id)}><i className="bi bi-person-plus" /> Enroll</button>
+                  )}
                 </div>
               </div>
             ))}
-            {d.classes.length === 0 && <div className="empty"><i className="bi bi-mortarboard" /> No classes yet. Create your first class above.</div>}
+            {d.classes.length === 0 && <div className="empty"><i className="bi bi-mortarboard" /> No classes yet. Use “New class” above.</div>}
           </div>
         </div>
 
         <div className="panel-card">
-          <div className="panel-head"><h2><i className="bi bi-journal-plus" /> Post an assignment</h2><span className="muted">Like Google Classroom, but with smart planning</span></div>
-          <div className="form-stack">
-            <label>Class
-              <select value={assignForm.classId} onChange={e => setAssignForm({ ...assignForm, classId: Number(e.target.value) })}>
-                <option value={0}>Select class…</option>
-                {d.classes.map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}
-              </select>
-            </label>
-            <label>Assignment title<input value={assignForm.title} onChange={e => setAssignForm({ ...assignForm, title: e.target.value })} placeholder="e.g. Research report" /></label>
-            <label>Instructions / description<textarea value={assignForm.description} onChange={e => setAssignForm({ ...assignForm, description: e.target.value })} placeholder="What should students do?" /></label>
-            <div className="two-col">
-              <label>Due date & time<input type="datetime-local" value={assignForm.dueAt} onChange={e => setAssignForm({ ...assignForm, dueAt: e.target.value })} /></label>
-              <label><span>Estimated effort (hours)<InfoHint tip="The time a typical student needs. It becomes the starting remaining-hours estimate for every enrolled student." /></span><input type="number" min={0.5} step={0.5} value={assignForm.estimatedHours} onChange={e => setAssignForm({ ...assignForm, estimatedHours: Number(e.target.value) })} /></label>
-            </div>
-            <label><span>Prerequisite assignment IDs (optional)<InfoHint tip="The numeric IDs shown in the table below. A student cannot start this work before those assignments are complete." /></span><input value={assignForm.dependencyAssignmentIds} onChange={e => setAssignForm({ ...assignForm, dependencyAssignmentIds: e.target.value })} placeholder="e.g. 12, 15" /></label>
-            <button className="primary-btn" disabled={createAssignment.isPending || !assignForm.classId || !assignForm.title || !assignForm.dueAt} onClick={() => createAssignment.mutate()}><i className="bi bi-send" /> {createAssignment.isPending ? 'Posting…' : 'Post assignment'}</button>
+          <div className="panel-head">
+            <h2><i className="bi bi-journal-plus" /> Assignments</h2>
+            <button className="ghost-btn small" onClick={() => setShowAssignmentForm(value => !value)}>
+              <i className={`bi ${showAssignmentForm ? 'bi-x-lg' : 'bi-plus-lg'}`} /> {showAssignmentForm ? 'Close' : 'Post assignment'}
+            </button>
           </div>
+          {showAssignmentForm ? (
+            <div className="form-stack reveal">
+              <label>Class
+                <select value={assignForm.classId} onChange={e => setAssignForm({ ...assignForm, classId: Number(e.target.value) })}>
+                  <option value={0}>Select class…</option>
+                  {d.classes.map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                </select>
+              </label>
+              <label>Assignment title<input value={assignForm.title} onChange={e => setAssignForm({ ...assignForm, title: e.target.value })} placeholder="e.g. Research report" /></label>
+              <label>Instructions / description<textarea value={assignForm.description} onChange={e => setAssignForm({ ...assignForm, description: e.target.value })} placeholder="What should students do?" /></label>
+              <div className="two-col">
+                <label>Due date & time<input type="datetime-local" value={assignForm.dueAt} onChange={e => setAssignForm({ ...assignForm, dueAt: e.target.value })} /></label>
+                <label><span>Estimated effort (hours)<InfoHint tip="The time a typical student needs. It becomes the starting remaining-hours estimate for every enrolled student." /></span><input type="number" min={0.5} step={0.5} value={assignForm.estimatedHours} onChange={e => setAssignForm({ ...assignForm, estimatedHours: Number(e.target.value) })} /></label>
+              </div>
+              <label><span>Prerequisite assignment IDs (optional)<InfoHint tip="The numeric IDs shown in the table below. A student cannot start this work before those assignments are complete." /></span><input value={assignForm.dependencyAssignmentIds} onChange={e => setAssignForm({ ...assignForm, dependencyAssignmentIds: e.target.value })} placeholder="e.g. 12, 15" /></label>
+              <button className="primary-btn" disabled={createAssignment.isPending || !assignForm.classId || !assignForm.title || !assignForm.dueAt} onClick={() => createAssignment.mutate()}><i className="bi bi-send" /> {createAssignment.isPending ? 'Posting…' : 'Post assignment'}</button>
+            </div>
+          ) : (
+            <div className="panel-summary">
+              <p className="muted small"><i className="bi bi-info-circle" /> Post work with a due time, an effort estimate and an optional prerequisite. Every enrolled student receives it and their plan updates.</p>
+              {d.assignments.length > 0 ? (
+                <div className="mini-list">
+                  {d.assignments.slice(0, 4).map((a: any) => (
+                    <div key={a.id} className="mini-row">
+                      <i className="bi bi-journal-text" />
+                      <div>
+                        <strong>{a.title}</strong>
+                        <span className="muted small">{a.class_name} · due {fmtDate(a.due_at)}</span>
+                      </div>
+                      <span className="muted small">{a.assigned_count} students</span>
+                    </div>
+                  ))}
+                  {d.assignments.length > 4 && <div className="muted small">+{d.assignments.length - 4} more in the table below</div>}
+                </div>
+              ) : (
+                <div className="empty"><i className="bi bi-journal-plus" /> Nothing posted yet. Use “Post assignment”.</div>
+              )}
+            </div>
+          )}
         </div>
       </section>
 

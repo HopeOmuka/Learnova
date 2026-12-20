@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../AuthContext';
 import { PlanPreview } from '../components/PlanPreview';
+import logo from '../assets/brand/learnova-logo-tight.png';
 
 const DEMO_ACCOUNTS: Array<{ label: string; email: string; role: string }> = [
   { label: 'Teacher', email: 'teacher@learnova.local', role: 'teacher' },
@@ -53,9 +54,8 @@ export function LoginPage() {
       <div className="login-hero">
         <div className="hero-blob hero-blob-a" aria-hidden="true" />
         <div className="hero-blob hero-blob-b" aria-hidden="true" />
-        <div className="brand-mark">L</div>
         <div className="eyebrow">Academic Workload Intelligence</div>
-        <h1>Learnova</h1>
+        <img className="login-logo" src={logo} alt="Learnova - Plan, Prioritize, Achieve" />
         <p className="hero-copy">
           A study plan that explains itself: it respects deadlines, limited time and prerequisite work,
           shows how confident it is, and tells you what would change its advice.

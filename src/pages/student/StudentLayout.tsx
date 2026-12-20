@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../../AuthContext';
 import { OnboardingTour, STUDENT_TOUR } from '../../components/OnboardingTour';
+import mark from '../../assets/brand/learnova-mark.png';
 
 export function StudentLayout() {
   const { user, logout } = useAuth();
@@ -11,7 +12,7 @@ export function StudentLayout() {
     <div className="app-shell">
       <header className="topbar">
         <div>
-          <div className="brand-inline"><span className="brand-mark small">L</span><span>Learnova</span></div>
+          <div className="brand-inline"><img className="brand-logo" src={mark} alt="" /><span>Learnova</span></div>
           <div className="muted">Student workspace</div>
         </div>
         <div className="topbar-actions">
