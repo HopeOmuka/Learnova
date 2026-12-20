@@ -1189,3 +1189,28 @@ body {
 .status-badge.done { background: #DFF9F1; color: #0E7B52; }
 .matrix-cell.matrix-graded { background: #D5F7E8; color: #0B5E46; }
 .matrix-cell.matrix-submitted { background: #DCF4FB; color: #075E70; }
+
+/* ------------------------------------------------------------------------- */
+/* Page backgrounds: landscape on desktop, portrait on phones                 */
+/* ------------------------------------------------------------------------- */
+body {
+  background-color: #F7FAFC;
+  background-image:
+    linear-gradient(180deg, rgba(247,250,252,.80), rgba(247,250,252,.62) 40%, rgba(247,250,252,.80)),
+    url('./assets/brand/learnova-bg-landscape.png');
+  background-size: cover, cover;
+  background-position: center, center top;
+  background-repeat: no-repeat, no-repeat;
+  background-attachment: fixed, fixed;
+}
+/* Switch by shape, not device: portrait image whenever the viewport is taller
+   than it is wide (phones upright), landscape image otherwise (PC, tablet,
+   phone rotated). */
+@media (max-aspect-ratio: 1/1) {
+  body {
+    background-image:
+      linear-gradient(180deg, rgba(247,250,252,.82), rgba(247,250,252,.66) 40%, rgba(247,250,252,.82)),
+      url('./assets/brand/learnova-bg-portrait.png');
+    background-position: center, center top;
+  }
+}

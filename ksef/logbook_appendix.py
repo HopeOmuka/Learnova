@@ -107,6 +107,8 @@ WEEK_14 = {
         "deadline inheritance never applied to real data and plans were marked infeasible.",
         "Made the counterfactual card produce real statements (for example how much earlier the runner-up "
         "would need to be due, or what comes next after the top task) instead of an empty margin.",
+        "Used the Learnova wave artwork as the page background, switching between the portrait and "
+        "landscape versions by viewport shape so phones and computers both look right.",
         "Modernised the Assignments workspace (assignments grouped by urgency, progress editing and turn-in "
         "inside one card) and added an Account page for both roles with profile editing, password change, "
         "workspace statistics and shortcuts.",
