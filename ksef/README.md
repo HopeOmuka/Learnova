@@ -84,9 +84,9 @@ each file for the bracketed text and replace it:
 
 | Placeholder | Appears in |
 | --- | --- |
-| `[School Name]` | report cover, abstract, logbook, board, slide 1 |
-| `[Sub-County]` | report cover, abstract, logbook, board, slide 1 |
-| `[Region]` | report cover, abstract, logbook, board, slide 1 |
+| `Starehe Boys Centre` | report cover, abstract, logbook, board, slide 1 |
+| `Starehe` | report cover, abstract, logbook, board, slide 1 |
+| `Nairobi` | report cover, abstract, logbook, board, slide 1 |
 | `[Venue]` | report cover |
 | `[Patron Name]` | report cover, logbook |
 | `[Principal Name]` | report cover |

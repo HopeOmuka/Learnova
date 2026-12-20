@@ -146,7 +146,7 @@ def panel_two():
     text(ax, 3.0, H - 6.8, "LEARNOVA", size=42, color=INK, weight="bold")
     text(ax, 3.2, H - 11.6, "An intelligent academic workload and assignment prioritisation system",
          size=16.5, color=TEAL_DARK, weight="bold")
-    text(ax, 3.2, H - 15.6, "Hope Omuka and Emmanuel Kiptoo   ·   [School Name], [Sub-County], [Region]",
+    text(ax, 3.2, H - 15.6, "Hope Omuka and Emmanuel Kiptoo   ·   Starehe Boys Centre, Starehe, Nairobi",
          size=12.0, color=MUTED)
     badge(ax, 59.5, H - 4.2, "LOCAL-FIRST  ·  NO CLOUD", face=TEAL_LIGHT, color=TEAL_DARK, size=10.5)
 

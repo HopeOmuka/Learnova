@@ -51,7 +51,7 @@ def build():
           size=11, space_after=16)
     plain(doc, TITLE, align=WD_ALIGN_PARAGRAPH.CENTER, size=14, bold=True, space_after=10)
     plain(doc, "Hope Omuka and Emmanuel Kiptoo", align=WD_ALIGN_PARAGRAPH.CENTER, size=12, bold=True)
-    plain(doc, "[School Name], [Sub-County], [Region]", align=WD_ALIGN_PARAGRAPH.CENTER, size=11,
+    plain(doc, "Starehe Boys Centre, Starehe, Nairobi", align=WD_ALIGN_PARAGRAPH.CENTER, size=11,
           space_after=16)
 
     plain(doc, "ABSTRACT", align=WD_ALIGN_PARAGRAPH.CENTER, size=12, bold=True, space_after=6)

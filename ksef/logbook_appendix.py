@@ -296,8 +296,8 @@ def _checklist(doc):
 
     heading(doc, "C.2 Placeholders to replace", 2)
     table(doc, ["Placeholder", "Where"], [
-        ["[School Name]", "Report cover, abstract, logbook, board, slide 1"],
-        ["[Sub-County], [Region]", "Report cover, abstract, logbook, board, slide 1"],
+        ["Starehe Boys Centre", "Report cover, abstract, logbook, board, slide 1"],
+        ["Starehe, Nairobi", "Report cover, abstract, logbook, board, slide 1"],
         ["[Venue], [Patron Name], [Principal Name]", "Report cover and logbook cover"],
     ], widths=[7.0, 8.8], font_size=9, align_right_from=99)
 

@@ -117,7 +117,7 @@ def title_page(slide):
          size=17, color=TEAL_LIGHT, bold=True)
 
     text(slide, MARGIN, 12.0, CONTENT_W, 0.9, "Hope Omuka and Emmanuel Kiptoo", size=18, color=INK, bold=True)
-    text(slide, MARGIN, 13.2, CONTENT_W, 0.7, "[School Name]  ·  [Sub-County]  ·  [Region]",
+    text(slide, MARGIN, 13.2, CONTENT_W, 0.7, "Starehe Boys Centre  ·  Starehe  ·  Nairobi",
          size=12, color=MUTED)
     text(slide, MARGIN, 14.0, CONTENT_W, 0.7, "Level: Grade 10 (Senior School)", size=12, color=MUTED)
 

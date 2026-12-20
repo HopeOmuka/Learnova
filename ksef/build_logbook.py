@@ -285,7 +285,7 @@ def build():
     plain(doc, "Learnova: An Intelligent Academic Workload Analysis and Assignment Prioritization System",
           align=WD_ALIGN_PARAGRAPH.CENTER, size=13, bold=True, space_after=24)
     plain(doc, "Hope Omuka and Emmanuel Kiptoo", align=WD_ALIGN_PARAGRAPH.CENTER, size=12, bold=True)
-    plain(doc, "[School Name], [Sub-County], [Region]", align=WD_ALIGN_PARAGRAPH.CENTER, size=11)
+    plain(doc, "Starehe Boys Centre, Starehe, Nairobi", align=WD_ALIGN_PARAGRAPH.CENTER, size=11)
     plain(doc, "Patron: [Patron Name]", align=WD_ALIGN_PARAGRAPH.CENTER, size=11, space_after=24)
     plain(doc, "Entries begin on Monday 21 September 2026,", align=WD_ALIGN_PARAGRAPH.CENTER, size=11)
     plain(doc, "the midpoint of Term Three of the 2026 school year,", align=WD_ALIGN_PARAGRAPH.CENTER, size=11)

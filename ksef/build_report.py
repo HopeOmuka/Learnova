@@ -64,9 +64,9 @@ def cover(doc):
     plain(doc, "Hope Omuka and Emmanuel Kiptoo", align=WD_ALIGN_PARAGRAPH.CENTER, size=13, bold=True,
           space_after=24)
     for label, value in (
-        ("School", "[School Name]"),
-        ("Sub-County", "[Sub-County]"),
-        ("Region", "[Region]"),
+        ("School", "Starehe Boys Centre"),
+        ("Sub-County", "Starehe"),
+        ("Region", "Nairobi"),
         ("Level", "Grade 10 (Senior School)"),
         ("Patron", "[Patron Name]"),
         ("Venue", "[Venue]"),
@@ -109,7 +109,7 @@ def front_matter(doc):
     page_break(doc)
 
     heading(doc, "PRINCIPAL'S DECLARATION", 1)
-    body(doc, "I confirm that this project was carried out at [School Name] by the students named above. "
+    body(doc, "I confirm that this project was carried out at Starehe Boys Centre by the students named above. "
               "The school has approved the project's participation in the Kenya Science and Engineering Fair "
               "and has supported the students with time, facilities and supervision. The project is presented "
               "with the school's permission.")
@@ -144,7 +144,7 @@ def front_matter(doc):
 
     heading(doc, "ACKNOWLEDGEMENT", 1)
     body(doc, "We thank our patron, [Patron Name], for guidance, honest criticism and for reminding us to test "
-              "the idea instead of only describing it. We thank the principal and teachers of [School Name] for "
+              "the idea instead of only describing it. We thank the principal and teachers of Starehe Boys Centre for "
               "allowing us to use the computer laboratory and for answering our questions about how assignments "
               "are actually planned. We thank our classmates who looked at early versions of the screens and "
               "told us when a label or a number was confusing.")

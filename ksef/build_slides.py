@@ -196,7 +196,7 @@ def build():
             "An intelligent academic workload and\nassignment prioritisation system",
             size=24, color=TEAL_LIGHT, line_spacing=1.1)
     textbox(slide, 0.85, 4.35, 8.0, 0.4, "Hope Omuka and Emmanuel Kiptoo", size=18, color=WHITE, bold=True)
-    textbox(slide, 0.85, 4.75, 8.0, 0.3, "[School Name]  ·  [Sub-County]  ·  [Region]",
+    textbox(slide, 0.85, 4.75, 8.0, 0.3, "Starehe Boys Centre  ·  Starehe  ·  Nairobi",
             size=12, color=TEAL_LIGHT)
     for i, label in enumerate(["LOCAL-FIRST", "EXPLAINABLE", "TESTED AGAINST EDF"]):
         x = 0.85 + i * 2.55
