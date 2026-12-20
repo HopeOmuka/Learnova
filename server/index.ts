@@ -38,8 +38,11 @@ app.get('/api', (_req, res) => {
 });
 
 if (fs.existsSync(clientDist)) {
-  app.use(express.static(clientDist, { index: 'index.html', maxAge: '1h' }));
+  // Hashed assets can be cached; index.html must not be, or the browser keeps
+  // loading an old bundle after a rebuild.
+  app.use(express.static(clientDist, { index: false, maxAge: '1h' }));
   app.get(/^(?!\/api).*/, (_req, res) => {
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
     res.sendFile(path.join(clientDist, 'index.html'));
   });
 } else {
