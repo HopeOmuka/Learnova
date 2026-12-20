@@ -1277,15 +1277,15 @@ html[data-theme="dark"] {
 html[data-theme="dark"] body {
   color: var(--text);
   background-color: #0B1220;
-  background-image:
-    linear-gradient(180deg, rgba(11,18,32,.90), rgba(11,18,32,.90)),
-    url('./assets/brand/learnova-bg-landscape.png');
+  background-image: url('./assets/brand/learnova-bg-landscape-dark.png');
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
 }
 @media (max-aspect-ratio: 1/1) {
   html[data-theme="dark"] body {
-    background-image:
-      linear-gradient(180deg, rgba(11,18,32,.90), rgba(11,18,32,.90)),
-      url('./assets/brand/learnova-bg-portrait.png');
+    background-image: url('./assets/brand/learnova-bg-portrait-dark.png');
   }
 }
 html[data-theme="dark"] .topbar { background: rgba(11,18,32,.88); border-bottom-color: #1C2940; }

@@ -108,7 +108,8 @@ WEEK_14 = {
         "Made the counterfactual card produce real statements (for example how much earlier the runner-up "
         "would need to be due, or what comes next after the top task) instead of an empty margin.",
         "Used the Learnova wave artwork as the page background, switching between the portrait and "
-        "landscape versions by viewport shape so phones and computers both look right.",
+        "landscape versions by viewport shape, and derived matching dark-mode artwork so both themes have "
+        "their own image.",
         "Added a Settings page and a full dark theme (light, dark or system; animation level; background "
         "on or off), and a class chat stream shared by students and teachers.",
         "Modernised the Assignments workspace (assignments grouped by urgency, progress editing and turn-in "
