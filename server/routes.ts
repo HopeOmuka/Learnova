@@ -469,6 +469,46 @@ api.patch('/teacher/submissions/:taskId/review', requireRole('teacher'), (req, r
   res.json({ ok: true });
 });
 
+function canAccessClass(userId: number, role: string, classId: number) {
+  if (role === 'teacher') {
+    return !!db.prepare('SELECT 1 FROM classes WHERE id = ? AND teacher_id = ?').get(classId, userId);
+  }
+  return !!db.prepare('SELECT 1 FROM enrollments WHERE class_id = ? AND student_id = ?').get(classId, userId);
+}
+
+api.get('/classes/:classId/messages', requireAuth, (req, res) => {
+  const classId = asInt(req.params.classId);
+  if (!Number.isInteger(classId)) return res.status(400).json({ error: 'Invalid class id' });
+  if (!canAccessClass(req.user!.id, req.user!.role, classId)) {
+    return res.status(404).json({ error: 'Class not found' });
+  }
+  const cls = db.prepare('SELECT id, name FROM classes WHERE id = ?').get(classId);
+  const messages = db.prepare(`
+    SELECT m.id, m.body, m.created_at, u.id as user_id, u.name, u.role
+    FROM class_messages m JOIN users u ON u.id = m.user_id
+    WHERE m.class_id = ? ORDER BY m.created_at ASC, m.id ASC LIMIT 200
+  `).all(classId);
+  res.json({ class: cls, messages });
+});
+
+api.post('/classes/:classId/messages', requireAuth, (req, res) => {
+  const classId = asInt(req.params.classId);
+  if (!Number.isInteger(classId)) return res.status(400).json({ error: 'Invalid class id' });
+  if (!canAccessClass(req.user!.id, req.user!.role, classId)) {
+    return res.status(404).json({ error: 'Class not found' });
+  }
+  const schema = z.object({ body: z.string().trim().min(1).max(2000) });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() });
+  const info = db.prepare('INSERT INTO class_messages (class_id, user_id, body) VALUES (?, ?, ?)')
+    .run(classId, req.user!.id, parsed.data.body);
+  const message = db.prepare(`
+    SELECT m.id, m.body, m.created_at, u.id as user_id, u.name, u.role
+    FROM class_messages m JOIN users u ON u.id = m.user_id WHERE m.id = ?
+  `).get(Number(info.lastInsertRowid));
+  res.status(201).json({ message });
+});
+
 api.get('/evaluation/deep', requireAuth, (_req, res) => {
   // The closed-loop simulation takes seconds, so it is produced offline by
   // `npm run evaluate` and served from disk instead of being recomputed on

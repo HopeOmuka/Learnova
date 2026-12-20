@@ -64,6 +64,11 @@ function setAvailability(studentId: number, slots: Array<[number, number, number
   for (const [weekday, start, end] of slots) insert.run(studentId, weekday, start, end);
 }
 
+function postMessage(classId: number, userId: number, body: string, minutesAgo: number) {
+  db.prepare("INSERT INTO class_messages (class_id, user_id, body, created_at) VALUES (?, ?, ?, datetime('now', ?))")
+    .run(classId, userId, body, `-${minutesAgo} minutes`);
+}
+
 interface CreatedAssignment { id: number; classId: number; subject: string; title: string }
 
 function createAssignment(classId: number, subject: string, title: string, description: string, dueInHours: number, estimatedHours: number, deps: number[] = []): CreatedAssignment {
@@ -311,6 +316,20 @@ function curate(studentId: number, completeCount: number, progressCount: number)
 curate(studentIds[0], 2, 2); // Hope: some finished, some moving
 curate(studentIds[2], 2, 2); // Amina: ahead of the class
 // Emmanuel stays mostly untouched: the heavy case.
+
+// A few class-stream messages so the chat has something to show.
+const classByName = (name: string) => classes.find((c) => c.name === name)!;
+const memberOf = (classId: number) =>
+  (db.prepare('SELECT student_id FROM enrollments WHERE class_id = ? ORDER BY student_id LIMIT 1').get(classId) as any)?.student_id ?? studentIds[0];
+const csClass = classByName('Computer Science');
+const mathClass = classByName('Mathematics');
+const englishClass = classByName('English');
+postMessage(csClass.id, teacherIds[0], 'Welcome to the class stream. I will post reminders and answer questions here.', 60 * 40);
+postMessage(csClass.id, studentIds[0], 'Is the debugging exercise due on Friday or Saturday?', 60 * 26);
+postMessage(csClass.id, teacherIds[0], 'Friday before midnight. Bring your questions to class.', 60 * 25);
+postMessage(mathClass.id, teacherIds[0], 'Statistics revision is due tonight. Ask here if something is unclear.', 60 * 5);
+postMessage(mathClass.id, memberOf(mathClass.id), 'Could we get one more example of conditional probability?', 60 * 3);
+postMessage(englishClass.id, teacherIds[0], 'Peer review pairs are posted. Be kind and specific in your feedback.', 60 * 20);
 
 db.exec('COMMIT');
 } catch (error) {

@@ -20,8 +20,10 @@ export function StudentLayout() {
             <NavLink to="/student/overview" className={({ isActive }) => isActive ? 'topnav-link active' : 'topnav-link'}><i className="bi bi-grid-1x2" /> Overview</NavLink>
             <NavLink to="/student/assignments" className={({ isActive }) => isActive ? 'topnav-link active' : 'topnav-link'}><i className="bi bi-journal-check" /> Assignments</NavLink>
             <NavLink to="/student/calendar" className={({ isActive }) => isActive ? 'topnav-link active' : 'topnav-link'}><i className="bi bi-calendar3" /> Calendar</NavLink>
+            <NavLink to="/student/chat" className={({ isActive }) => isActive ? 'topnav-link active' : 'topnav-link'}><i className="bi bi-chat-dots" /> Chat</NavLink>
             <NavLink to="/student/availability" className={({ isActive }) => isActive ? 'topnav-link active' : 'topnav-link'}><i className="bi bi-clock" /> Availability</NavLink>
           </nav>
+          <Link to={`/${user?.role}/settings`} className="icon-btn" title="Settings" aria-label="Settings"><i className="bi bi-gear" /></Link>
           <button className="ghost-btn tour-btn" onClick={() => setTourSignal((value) => value + 1)} title="Replay the guided tour">
             <i className="bi bi-question-circle" /> Tour
           </button>

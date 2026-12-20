@@ -55,4 +55,8 @@ export const api = {
   studentAnalysis: (studentId: number) => request<{ student: any; analysis: AnalysisResult }>(`/api/teacher/student/${studentId}/analysis`),
   evaluation: () => request('/api/evaluation'),
   deepEvaluation: () => request('/api/evaluation/deep'),
+  classMessages: (classId: number) =>
+    request<{ class: { id: number; name: string }; messages: any[] }>(`/api/classes/${classId}/messages`),
+  postClassMessage: (classId: number, body: string) =>
+    request<{ message: any }>(`/api/classes/${classId}/messages`, { method: 'POST', body: JSON.stringify({ body }) }),
 };

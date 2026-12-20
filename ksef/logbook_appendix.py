@@ -109,6 +109,8 @@ WEEK_14 = {
         "would need to be due, or what comes next after the top task) instead of an empty margin.",
         "Used the Learnova wave artwork as the page background, switching between the portrait and "
         "landscape versions by viewport shape so phones and computers both look right.",
+        "Added a Settings page and a full dark theme (light, dark or system; animation level; background "
+        "on or off), and a class chat stream shared by students and teachers.",
         "Modernised the Assignments workspace (assignments grouped by urgency, progress editing and turn-in "
         "inside one card) and added an Account page for both roles with profile editing, password change, "
         "workspace statistics and shortcuts.",

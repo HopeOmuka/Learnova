@@ -127,6 +127,14 @@ export function initDb() {
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
 
+    CREATE TABLE IF NOT EXISTS class_messages (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      class_id INTEGER NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      body TEXT NOT NULL,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
     CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
     CREATE INDEX IF NOT EXISTS idx_enrollments_student ON enrollments(student_id);
     CREATE INDEX IF NOT EXISTS idx_assignments_class ON assignments(class_id);
@@ -148,6 +156,7 @@ export function initDb() {
     CREATE INDEX IF NOT EXISTS idx_schedule_runs_student ON schedule_runs(student_id, generated_at);
     CREATE INDEX IF NOT EXISTS idx_schedule_sessions_run ON schedule_sessions(run_id);
     CREATE INDEX IF NOT EXISTS idx_analysis_history_run ON analysis_history(run_id);
+    CREATE INDEX IF NOT EXISTS idx_class_messages_class ON class_messages(class_id, created_at);
   `);
 
   ensureColumn('student_tasks', 'submitted_at', 'TEXT');
@@ -173,6 +182,7 @@ export function resetDb() {
     DELETE FROM analysis_history;
     DELETE FROM schedule_sessions;
     DELETE FROM schedule_runs;
+    DELETE FROM class_messages;
     DELETE FROM availability;
     DELETE FROM dependencies;
     DELETE FROM student_tasks;
