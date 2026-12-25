@@ -472,6 +472,24 @@ api.post('/student/tasks/:taskId/submit', requireRole('student'), (req, res) => 
   res.json({ ok: true, analysis: result, changes, task: detail });
 });
 
+api.delete('/student/tasks/:taskId', requireRole('student'), (req, res) => {
+  const taskId = asInt(req.params.taskId);
+  if (!Number.isInteger(taskId)) return res.status(400).json({ error: 'Invalid task id' });
+  const row = db.prepare(`
+    SELECT st.id, st.assignment_id, c.teacher_id as class_owner, c.name as class_name
+    FROM student_tasks st JOIN assignments a ON a.id = st.assignment_id JOIN classes c ON c.id = a.class_id
+    WHERE st.id = ? AND st.student_id = ?
+  `).get(taskId, req.user!.id) as any;
+  if (!row) return res.status(404).json({ error: 'Task not found' });
+  const isPersonal = row.class_name === '__personal__' && Number(row.class_owner) === req.user!.id;
+  if (!isPersonal) return res.status(403).json({ error: 'Only personal tasks can be deleted here.' });
+  db.prepare('DELETE FROM dependencies WHERE assignment_id = ? OR depends_on_assignment_id = ?').run(row.assignment_id, row.assignment_id);
+  db.prepare('DELETE FROM student_tasks WHERE assignment_id = ?').run(row.assignment_id);
+  db.prepare('DELETE FROM assignments WHERE id = ?').run(row.assignment_id);
+  const { result, changes } = refreshAnalysis(req.user!.id, 'personal-task-deleted');
+  res.json({ ok: true, analysis: result, changes });
+});
+
 api.post('/student/tasks/:taskId/unsubmit', requireRole('student'), (req, res) => {
   const taskId = asInt(req.params.taskId);
   if (!Number.isInteger(taskId)) return res.status(400).json({ error: 'Invalid task id' });

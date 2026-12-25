@@ -52,7 +52,8 @@ export const api = {
   coach: (question: string) => request<{ answer: string; model: string; source: string; contextUsed?: { tasks: number; bottlenecks?: number } }>('/api/student/coach', { method: 'POST', body: JSON.stringify({ question }) }),
   updateTask: (taskId: number, body: { progress?: number; remainingHours?: number; status?: 'not_started' | 'in_progress' | 'completed' }) =>
     request<{ analysis: AnalysisResult; changes: any }>(`/api/student/tasks/${taskId}`, { method: 'PATCH', body: JSON.stringify(body) }),
-  submitTask: (taskId: number, body: { submissionText?: string; submissionLink?: string }) =>
+  deletePersonalTask: (taskId: number) => request(`/api/student/tasks/${taskId}`, { method: 'DELETE' }),
+    submitTask: (taskId: number, body: { submissionText?: string; submissionLink?: string }) =>
     request<{ ok: boolean; analysis: AnalysisResult }>(`/api/student/tasks/${taskId}/submit`, { method: 'POST', body: JSON.stringify(body) }),
   unsubmitTask: (taskId: number) =>
     request<{ ok: boolean; analysis: AnalysisResult }>(`/api/student/tasks/${taskId}/unsubmit`, { method: 'POST' }),

@@ -43,6 +43,11 @@ export function StudentAssignments() {
     onSuccess: () => { setMsg('Personal task added.'); setPTitle(''); setPDesc(''); setPDue(''); setPHours(1); setShowPersonal(false); qc.invalidateQueries({ queryKey: ['student-bootstrap'] }); },
     onError: (e:any) => setMsg(e.message),
   });
+  const deletePersonal = useMutation({
+    mutationFn: (taskId: number) => api.deletePersonalTask(taskId),
+    onSuccess: () => { setMsg('Personal task deleted.'); qc.invalidateQueries({ queryKey: ['student-bootstrap'] }); },
+    onError: (e:any) => setMsg(e.message),
+  });
   const [submitDrafts, setSubmitDrafts] = useState<Record<number, { text: string; link: string }>>({});
   const [progressDrafts, setProgressDrafts] = useState<Record<number, Draft>>({});
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -288,6 +293,11 @@ export function StudentAssignments() {
                       <button className={`ghost-btn small ${open ? 'active' : ''}`} onClick={() => setOpenId(open ? null : t.task_id)} aria-expanded={open}>
                         <i className={`bi ${open ? 'bi-chevron-up' : 'bi-send'}`} /> {submitted ? (open ? 'Hide submission' : 'View submission') : (open ? 'Hide turn-in' : 'Turn in work')}
                       </button>
+                      {t.class_name === 'Personal tasks' && (
+                        <button className="ghost-btn small" onClick={() => { if (confirm('Delete this personal task?')) deletePersonal.mutate(t.task_id); }} disabled={deletePersonal.isPending}>
+                          <i className="bi bi-trash3" /> Delete
+                        </button>
+                      )}
                       {submitted && <span className="muted small"><i className="bi bi-check2" /> {fmtDate(t.submitted_at)}</span>}
                     </div>
 

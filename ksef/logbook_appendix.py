@@ -381,7 +381,8 @@ WEEK_15 = {
         "Added text-wrap/overflow safety rules, account workspace-mode card, and clearer login message when a school join request is still pending/rejected.",
         "Improved chat stream layout for mobile (stacked class list + stream, readable composer/posts).",
         "Added a mobile-friendly calendar agenda list (upcoming deadlines/sessions) alongside the month grid.",
-        "Enriched teacher submission review with progress/remaining-hours and real plan notes for data-backed feedback."
+        "Enriched teacher submission review with progress/remaining-hours and real plan notes for data-backed feedback.",
+        "Added personal-task delete flow (personal mode only) with plan refresh and mobile-friendly controls."
     ],
     "observation": "The two-mode split made the product easier to explain: personal mode is a simple private planner, while school mode keeps the managed class workflow. The local AI coach is useful even without a model because the fallback is grounded in the real plan data rather than generic advice.",
     "challenge": "Email approval had to respect the local-first constraint. We kept approval inside the web app and recorded every message in a local outbox; real SMTP is supported only when configured, so the system still works fully offline.",
@@ -420,6 +421,7 @@ def _dev_stages(doc, base: Path):
         ("stage23_mobile_chat.png", "Stage 23 - Mobile chat/stream layout stacked for phone screens."),
         ("stage24_mobile_calendar_agenda.png", "Stage 24 - Mobile calendar with upcoming agenda list for easy phone reading."),
         ("stage25_submission_plan_notes.png", "Stage 25 - Teacher submissions with plan-data note and AI feedback suggestion."),
+        ("stage26_personal_task_delete.png", "Stage 26 - Personal mode task management with delete action."),
     ]
     for i, (name, cap) in enumerate(stages, start=1):
         img = base / "assets" / "dev_stages" / name
