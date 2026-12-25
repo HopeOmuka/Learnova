@@ -95,6 +95,12 @@ After seeding:
 - Student: `hope@learnova.local` / `password123`
 - Student: `emmanuel@learnova.local` / `password123`
 
+## Local AI coach (optional)
+
+The student Overview includes a **Study coach** panel.
+- If a local Ollama server is running, Learnova uses it (OLLAMA_URL, default http://127.0.0.1:11434; LEARNOVA_AI_MODEL, default qwen2.5:0.5b-instruct).
+- If no local model is available, it falls back to a built-in rule-based explanation using the student's real plan (still works offline).
+
 ## Modes
 
 Learnova now has two modes (chosen at sign-in/setup):

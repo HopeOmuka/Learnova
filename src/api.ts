@@ -48,6 +48,7 @@ export const api = {
     request<{ ok: boolean }>('/api/auth/password', { method: 'POST', body: JSON.stringify(body) }),
   studentBootstrap: () => request<{ classes: any[]; availability: AvailabilitySlot[]; analysis: AnalysisResult; history: any[]; taskDetails: any[] }>('/api/student/bootstrap'),
   refreshAnalysis: (trigger: string) => request<{ analysis: AnalysisResult; changes: any }>('/api/student/analysis/refresh', { method: 'POST', body: JSON.stringify({ trigger }) }),
+  coach: (question: string) => request<{ answer: string; model: string; source: string }>('/api/student/coach', { method: 'POST', body: JSON.stringify({ question }) }),
   updateTask: (taskId: number, body: { progress?: number; remainingHours?: number; status?: 'not_started' | 'in_progress' | 'completed' }) =>
     request<{ analysis: AnalysisResult; changes: any }>(`/api/student/tasks/${taskId}`, { method: 'PATCH', body: JSON.stringify(body) }),
   submitTask: (taskId: number, body: { submissionText?: string; submissionLink?: string }) =>

@@ -48,6 +48,9 @@ export function StudentOverview() {
   const qc = useQueryClient();
   const { technical } = useSettings();
   const [selectedTaskId, setSelectedTaskId] = useState<number | null>(null);
+  const [coachQ, setCoachQ] = useState('');
+  const [coachA, setCoachA] = useState<{answer:string;model:string;source:string}|null>(null);
+  const coach = useMutation({ mutationFn: () => api.coach(coachQ), onSuccess: (d:any)=>setCoachA(d) });
   const q = useQuery({ queryKey: ['student-bootstrap'], queryFn: api.studentBootstrap });
   const refresh = useMutation({
     mutationFn: () => api.refreshAnalysis('manual-refresh'),
@@ -537,6 +540,16 @@ export function StudentOverview() {
         </div>
       </section>
 
+
+      <section className="panel-card">
+        <div className="panel-head"><h2><i className="bi bi-robot" /> Study coach (local)</h2><span className="muted">A small local helper. Uses a local AI model if available, otherwise a clear rule-based answer.</span></div>
+        <div className="form-stack">
+          <label>Ask a question<input value={coachQ} onChange={e=>setCoachQ(e.target.value)} placeholder="What should I do now? / Am I on track?" /></label>
+          <div className="btn-row"><button className="primary-btn small" disabled={coach.isPending} onClick={()=>coach.mutate()}><i className="bi bi-send" /> {coach.isPending ? 'Thinking…' : 'Ask coach'}</button>{coachA && <span className="muted small">Source: {coachA.source} ({coachA.model})</span>}</div>
+          {coachA && <div className="notice-box" style={{whiteSpace:'pre-wrap'}}>{coachA.answer}</div>}
+          {coach.isError && <div className="error-box">Could not get a coach answer.</div>}
+        </div>
+      </section>
       <details className="glossary">
         <summary><i className="bi bi-question-circle" /> What the numbers mean <i className="bi bi-chevron-down glossary-chevron" /></summary>
         <dl className="glossary-grid">

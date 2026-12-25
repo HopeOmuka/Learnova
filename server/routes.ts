@@ -8,6 +8,7 @@ import { runEvaluationSuite, runScalability, runWeightSensitivity } from '../sha
 import { dataDir } from './db.js';
 import { makeRateLimiterKey, rateLimit } from './security.js';
 import { queueEmail } from './email.js';
+import { coachReply } from './coach.js';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -317,6 +318,16 @@ api.post('/student/analysis/refresh', requireRole('student'), (req, res) => {
   const trigger = typeof req.body?.trigger === 'string' ? req.body.trigger.slice(0, 80) : 'manual-refresh';
   const { result, changes } = refreshAnalysis(req.user!.id, trigger);
   res.json({ analysis: result, changes });
+});
+
+api.post('/student/coach', requireRole('student'), async (req, res) => {
+  const schema = z.object({ question: z.string().max(500).optional().default('') });
+  const parsed = schema.safeParse(req.body ?? {});
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() });
+  const latest = getLatestRun(req.user!.id);
+  const result = latest?.result ?? refreshAnalysis(req.user!.id, 'coach').result;
+  const reply = await coachReply(result, parsed.data.question || '');
+  res.json(reply);
 });
 
 api.get('/student/availability', requireRole('student'), (req, res) => {
