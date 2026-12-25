@@ -383,7 +383,8 @@ WEEK_15 = {
         "Added a mobile-friendly calendar agenda list (upcoming deadlines/sessions) alongside the month grid.",
         "Enriched teacher submission review with progress/remaining-hours and real plan notes for data-backed feedback.",
         "Added personal-task delete flow (personal mode only) with plan refresh and mobile-friendly controls.",
-        "Set principal name (Fred Okono) in KSEF documents and added print-plan action/print-friendly styles."
+        "Set principal name (Fred Okono) in KSEF documents and added print-plan action/print-friendly styles.",
+        "Added export-plan JSON, copy-join-instructions for schools, and small management UX improvements."
     ],
     "observation": "The two-mode split made the product easier to explain: personal mode is a simple private planner, while school mode keeps the managed class workflow. The local AI coach is useful even without a model because the fallback is grounded in the real plan data rather than generic advice.",
     "challenge": "Email approval had to respect the local-first constraint. We kept approval inside the web app and recorded every message in a local outbox; real SMTP is supported only when configured, so the system still works fully offline.",
@@ -424,6 +425,7 @@ def _dev_stages(doc, base: Path):
         ("stage25_submission_plan_notes.png", "Stage 25 - Teacher submissions with plan-data note and AI feedback suggestion."),
         ("stage26_personal_task_delete.png", "Stage 26 - Personal mode task management with delete action."),
         ("stage27_print_plan_button.png", "Stage 27 - Student overview with print-plan action and print-friendly styling."),
+        ("stage28_school_share_instructions.png", "Stage 28 - School management with copyable join instructions and share actions."),
     ]
     for i, (name, cap) in enumerate(stages, start=1):
         img = base / "assets" / "dev_stages" / name

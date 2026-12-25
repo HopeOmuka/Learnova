@@ -73,7 +73,10 @@ export function TeacherManage() {
             <div className="stat-card"><span className="muted small">Admin contact</span><strong style={{fontSize:'1rem'}}>{school.data.school.contactEmail}</strong></div>
             <div className="stat-card"><span className="muted small">Members</span><strong>{(school.data.members || []).length}</strong></div>
           </div>
-          <p className="muted small" style={{marginTop:'.75rem'}}><i className="bi bi-info-circle" /> Students/teachers use "Join school" on the sign-in page. You approve them here. Approval is handled inside the web app.</p>
+          <div className="btn-row" style={{marginTop:'.75rem'}}>
+            <button className="ghost-btn small" onClick={() => { const text = `Join ${school.data.school.name} on Learnova: open the app, choose "Join school", enter your details and school code ${school.data.school.code}. The admin will approve your request.`; navigator.clipboard?.writeText(text); setMsg('Join instructions copied.'); }}><i className="bi bi-clipboard" /> Copy join instructions</button>
+            <span className="muted small"><i className="bi bi-info-circle" /> Students/teachers use "Join school" on the sign-in page. You approve them here.</span>
+          </div>
         </section>
       )}
       <section className="panel-card">

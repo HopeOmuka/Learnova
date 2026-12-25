@@ -140,6 +140,7 @@ export function StudentOverview() {
         </div>
         <div className="btn-row">
           <Link to="/student/assignments" className="primary-btn" style={{ textDecoration: 'none' }}><i className="bi bi-journal-check" /> Open assignments</Link>
+          <button className="ghost-btn" onClick={() => { const blob = new Blob([JSON.stringify(analysis, null, 2)], {type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='learnova-plan.json'; a.click(); URL.revokeObjectURL(a.href); }}><i className="bi bi-download" /> Export plan</button>
           <button className="ghost-btn" onClick={() => window.print()}><i className="bi bi-printer" /> Print plan</button>
           <button className="ghost-btn" onClick={() => refresh.mutate()} disabled={refresh.isPending}><i className="bi bi-arrow-repeat" /> {refresh.isPending ? 'Refreshing…' : 'Refresh plan'}</button>
         </div>
