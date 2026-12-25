@@ -1835,3 +1835,83 @@ html[data-theme="dark"] .negative-text { color: #FF9A80; }
 .hero-mascot svg { max-width: 100%; height: auto; }
 @keyframes fadeSlide { from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
 .notice-box, .error-box { animation: fadeSlide .25s ease; }
+
+
+/* ===== Mobile / small-screen pass ===== */
+@media (max-width: 900px) {
+  .login-shell { grid-template-columns: 1fr; min-height: auto; }
+  .login-hero { padding: 2rem 1.25rem; min-height: auto; }
+  .login-panel { padding: 1rem; }
+  .login-hero-top { flex-direction: column; align-items: flex-start; }
+  .hero-mascot { align-self: center; }
+  .hero-mascot svg { width: 140px !important; height: 140px !important; }
+}
+@media (max-width: 720px) {
+  html { font-size: 15px; }
+  .topbar { padding: .75rem 1rem; gap: .75rem; }
+  .brand-inline { font-size: 1.1rem; }
+  .topbar-actions { width: 100%; gap: .5rem; }
+  .topnav { width: 100%; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: thin; flex-wrap: nowrap; padding: 4px; }
+  .topnav-link { white-space: nowrap; font-size: .8rem; padding: .55rem .7rem; flex: 0 0 auto; }
+  .user-chip { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .page-intro { flex-direction: column; align-items: flex-start; }
+  .intro-with-mascot { align-items: flex-start; }
+  .intro-mascot svg { width: 72px !important; height: 72px !important; }
+  .panel-card { padding: 1rem; border-radius: 18px; }
+  .panel-head { flex-direction: column; align-items: flex-start; }
+  .task-row { flex-wrap: wrap; gap: .75rem; }
+  .task-score { min-width: auto; margin-left: auto; font-size: 1.25rem; }
+  .schedule-time { min-width: 0; }
+  .schedule-row, .bottleneck-row, .completed-row, .list-row { flex-direction: column; align-items: flex-start; }
+  .submission-head { flex-direction: column; align-items: flex-start; }
+  .review-grid { grid-template-columns: 1fr; }
+  .toolbar { flex-direction: column; align-items: stretch; }
+  .search-field { min-width: 0; width: 100%; }
+  .segmented { overflow-x: auto; flex-wrap: nowrap; }
+  .segmented button { white-space: nowrap; }
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { min-width: 640px; }
+  .matrix-wrap { overflow-x: auto; }
+  .calendar-grid { gap: .35rem; }
+  .calendar-cell { min-height: 64px; padding: .35rem; }
+  .chat-layout { grid-template-columns: 1fr; }
+  .chat-sidebar { max-height: 220px; }
+  .message-row { max-width: 100%; }
+  .modal-card { width: min(100% - 1rem, 720px); margin: .5rem; padding: 1rem; }
+  .login-hero h1, .login-hero .hero-copy { max-width: 100%; }
+  .login-brand-wordmark { font-size: 2rem; }
+  .stats-grid { grid-template-columns: 1fr 1fr; gap: .75rem; }
+  .stat-card { padding: 1rem; }
+  .stat-value { font-size: 1.7rem; }
+}
+@media (max-width: 480px) {
+  .stats-grid { grid-template-columns: 1fr; }
+  .topbar-actions { align-items: stretch; }
+  .topbar-actions > .ghost-btn, .topbar-actions > .icon-btn, .topbar-actions > .user-chip { align-self: flex-start; }
+  .brand-logo { width: 28px; height: 28px; }
+  .hero-mascot svg { width: 120px !important; height: 120px !important; }
+  .task-rank { width: 38px; height: 38px; }
+  .btn-row { flex-direction: column; align-items: stretch; }
+  .btn-row > * { width: 100%; justify-content: center; }
+  .modal-head { flex-direction: column; align-items: flex-start; }
+}
+/* make wide content safe */
+.panel-card, .stat-card, .task-row, .submission-card, .notice-box, .error-box { min-width: 0; }
+.task-main, .submission-body, .detail-stack { min-width: 0; overflow-wrap: anywhere; }
+.topnav { max-width: 100%; }
+
+@media (max-width: 720px) {
+  .calendar-grid { grid-template-columns: repeat(7, minmax(74px, 1fr)); overflow-x: auto; display: grid; }
+  .calendar-wrap, .calendar-shell { overflow-x: auto; }
+  .day-detail { margin-top: .75rem; }
+  .chat-layout { grid-template-columns: 1fr !important; }
+  .assignment-card, .submission-card { padding: 1rem; }
+  .assignment-head, .submission-head { flex-direction: column; align-items: flex-start; }
+  .assignment-footer { flex-direction: column; align-items: flex-start; }
+  .modal-grid { grid-template-columns: 1fr; }
+  .brand-logo { width: 30px; height: 30px; }
+}
+@media (max-width: 480px) {
+  .calendar-grid { grid-template-columns: repeat(7, 64px); }
+  .topnav-link span.nav-badge { margin-left: .25rem; }
+}

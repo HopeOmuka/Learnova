@@ -374,7 +374,8 @@ WEEK_15 = {
         "Added a local Nova study coach on the student Overview. It reads real plan data (top tasks, risk reasons, next step, on-time chance, bottlenecks, what-would-change) and uses a local Ollama model when available (OLLAMA_URL, LEARNOVA_AI_MODEL, default qwen2.5:0.5b-instruct); if no model is running it falls back to a rule-based explanation using the same real data.",
         "Added teacher 'Suggest feedback note' in Submissions. The suggestion uses the real submission, progress, remaining time and plan risk/reason; teacher can edit before saving.",
         "Polished the UI with Nova mascot character art, stronger motion/enterprise styling, mode-aware navigation labels, school code display, and plan-note context in submission review.",
-        "Updated README/KSEF docs and rebuilt the user guide and logbook; rebuilt report/slides/board outputs to keep the package consistent."
+        "Updated README/KSEF docs and rebuilt the user guide and logbook; rebuilt report/slides/board outputs to keep the package consistent.",
+        "Added a mobile responsiveness pass (stacked topbar/nav, scrollable calendar/tables, single-column cards, touch-friendly controls) and captured before/after phone screenshots."
     ],
     "observation": "The two-mode split made the product easier to explain: personal mode is a simple private planner, while school mode keeps the managed class workflow. The local AI coach is useful even without a model because the fallback is grounded in the real plan data rather than generic advice.",
     "challenge": "Email approval had to respect the local-first constraint. We kept approval inside the web app and recorded every message in a local outbox; real SMTP is supported only when configured, so the system still works fully offline.",
@@ -396,6 +397,11 @@ def _dev_stages(doc, base: Path):
         ("stage8_teacher_overview.png", "Stage 8 - Teacher overview with reports and pending join approvals."),
         ("stage9_submissions_ai_note.png", "Stage 9 - Submission review with plan note and AI feedback suggestion."),
         ("stage10_school_manage.png", "Stage 10 - School management: school code and join-request approvals."),
+        ("stage11_mobile_login.png", "Stage 11 - Mobile adaptation: login/mode selection on phone screen."),
+        ("stage12_mobile_overview.png", "Stage 12 - Mobile adaptation: student overview and plan cards on phone."),
+        ("stage13_mobile_assignments.png", "Stage 13 - Mobile adaptation: assignments workspace on phone."),
+        ("stage14_mobile_teacher.png", "Stage 14 - Mobile adaptation: teacher overview on phone."),
+        ("stage15_mobile_school_manage.png", "Stage 15 - Mobile adaptation: school management on phone."),
     ]
     for i, (name, cap) in enumerate(stages, start=1):
         img = base / "assets" / "dev_stages" / name
