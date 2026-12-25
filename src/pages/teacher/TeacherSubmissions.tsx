@@ -92,6 +92,7 @@ export function TeacherSubmissions() {
                 </div>
                 <div className="submission-body">
                   <div><span className="muted small">Submitted:</span> {fmtDate(s.submitted_at)}</div>
+                  {s.plan_note && <div className="notice-box" style={{display:'block', background:'rgba(5,191,219,.06)'}}><strong><i className="bi bi-robot" /> Plan note:</strong> {s.plan_note}{s.plan_risk ? <span className="muted"> (Risk: {s.plan_risk})</span> : ''}{s.plan_next_step ? <div className="muted small" style={{marginTop:'.25rem'}}>Suggested next step: {s.plan_next_step}</div> : ''}</div>}
                   {s.submission_text && <div className="submission-text"><span className="muted small">Student note:</span><p>{s.submission_text}</p></div>}
                   {s.submission_link && <div><span className="muted small">Link: </span><a href={s.submission_link} target="_blank" rel="noreferrer"><i className="bi bi-box-arrow-up-right" /> {s.submission_link}</a></div>}
                   {s.teacher_feedback && <div className="notice-box" style={{ display: 'block' }}><strong><i className="bi bi-chat-left-text" /> Feedback:</strong> {s.teacher_feedback}</div>}

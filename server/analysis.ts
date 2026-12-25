@@ -53,7 +53,7 @@ export function getStudentTasks(studentId: number): EngineTask[] {
       // The engine works with student-task ids, not assignment ids.
       taskId: dep.dep_task_id ?? dep.depends_on_assignment_id,
       title: dep.title,
-      courseName: dep.course_name,
+      courseName: dep.course_name === '__personal__' ? 'Personal tasks' : dep.course_name,
       completed: dep.status === 'completed' || Number(dep.progress) >= 100,
       progress: Number(dep.progress ?? 0),
       remainingHours: Number(dep.remaining_hours ?? 0),
@@ -65,7 +65,7 @@ export function getStudentTasks(studentId: number): EngineTask[] {
       classId: row.class_id,
       title: row.title,
       description: row.description || '',
-      courseName: row.course_name,
+      courseName: row.course_name === '__personal__' ? 'Personal tasks' : row.course_name,
       dueAt: row.due_at,
       estimatedHours: Number(row.estimated_hours),
       remainingHours: Number(row.remaining_hours),

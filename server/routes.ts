@@ -150,6 +150,14 @@ api.post('/school/join-request', registerLimiter, (req, res) => {
   res.status(202).json({ ok: true, pending: true, message: `Your request to join ${school.name} was sent to the school admin for approval.` });
 });
 
+api.get('/school/info', requireRole('teacher'), (req, res) => {
+  const school = getSchool();
+  if (!school || !req.user || Number(req.user.schoolId) !== Number(school.id)) return res.json({ school: null });
+  const members = (db.prepare('SELECT id, name, email, role FROM users WHERE school_id = ? ORDER BY role, name').all(school.id) as any[])
+    .map(u => ({ id: u.id, name: u.name, email: u.email, role: u.role }));
+  res.json({ school: { id: school.id, name: school.name, code: school.code, contactEmail: school.contact_email }, members });
+});
+
 api.get('/school/join-requests', requireRole('teacher'), (req, res) => {
   const school = getSchool();
   if (!school || !req.user || Number(req.user.schoolId) !== Number(school.id)) return res.json({ requests: [] });
@@ -286,14 +294,14 @@ api.post('/auth/password', requireAuth, (req, res) => {
 api.get('/student/bootstrap', requireRole('student'), (req, res) => {
   const user = req.user!;
   ensureDefaultAvailability(user.id);
-  const classes = db.prepare(`
+  const classes = (db.prepare(`
     SELECT c.id, c.name, c.description, u.name as teacher_name
     FROM enrollments e
     JOIN classes c ON c.id = e.class_id
     JOIN users u ON u.id = c.teacher_id
     WHERE e.student_id = ?
     ORDER BY c.name
-  `).all(user.id);
+  `).all(user.id) as any[]).map(c => ({ ...c, name: c.name === '__personal__' ? 'Personal tasks' : c.name, isPersonal: c.name === '__personal__' }));
   const availability = getAvailability(user.id);
   const latest = getLatestRun(user.id);
   const result = latest?.result ?? refreshAnalysis(user.id, 'bootstrap').result;
@@ -304,7 +312,8 @@ api.get('/student/bootstrap', requireRole('student'), (req, res) => {
   const taskDetails = db.prepare(`
     SELECT st.id as task_id, st.assignment_id, st.submitted_at, st.submission_text, st.submission_link,
            st.teacher_feedback, st.grade, st.submission_status, st.status, st.progress, st.remaining_hours,
-           a.title, a.description, a.due_at, a.estimated_hours, c.name as class_name
+           a.title, a.description, a.due_at, a.estimated_hours,
+           CASE WHEN c.name = '__personal__' THEN 'Personal tasks' ELSE c.name END as class_name
     FROM student_tasks st
     JOIN assignments a ON a.id = st.assignment_id
     JOIN classes c ON c.id = a.class_id
@@ -533,9 +542,9 @@ api.get('/teacher/bootstrap', requireRole('teacher'), (req, res) => {
     ORDER BY overdue_tasks DESC, remaining_hours DESC
   `).all(teacherId);
 
-  const submissions = db.prepare(`
+  const submissionsRaw = db.prepare(`
     SELECT st.id as task_id, st.assignment_id, st.student_id, u.name as student_name, u.email as student_email,
-           a.title as assignment_title, c.name as class_name, a.due_at, st.status, st.progress,
+           a.title as assignment_title, c.name as class_name, a.due_at, st.status, st.progress, st.remaining_hours,
            st.submitted_at, st.submission_text, st.submission_link, st.teacher_feedback, st.grade, st.submission_status
     FROM student_tasks st
     JOIN users u ON u.id = st.student_id
@@ -544,6 +553,26 @@ api.get('/teacher/bootstrap', requireRole('teacher'), (req, res) => {
     WHERE c.teacher_id = ?
     ORDER BY st.submitted_at DESC, a.due_at ASC
   `).all(teacherId) as any[];
+
+  // Attach real plan notes (risk/why) so teachers see data-backed context.
+  const latestByStudent = new Map<number, any>();
+  for (const s of submissionsRaw) {
+    if (latestByStudent.has(s.student_id)) continue;
+    const run = db.prepare('SELECT result_json FROM schedule_runs WHERE student_id = ? ORDER BY generated_at DESC, id DESC LIMIT 1').get(s.student_id) as any;
+    if (run?.result_json) {
+      try { latestByStudent.set(s.student_id, JSON.parse(run.result_json)); } catch {}
+    }
+  }
+  const submissions = submissionsRaw.map((s: any) => {
+    const result = latestByStudent.get(s.student_id);
+    const task = result?.tasks?.find((x: any) => Number(x.task?.id) === Number(s.task_id));
+    return {
+      ...s,
+      plan_risk: task?.risk?.label || null,
+      plan_note: task?.explanation?.headline || task?.priority?.summary || null,
+      plan_next_step: task?.explanation?.nextStep || null,
+    };
+  });
 
   const now = Date.now();
   const report = {

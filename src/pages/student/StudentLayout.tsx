@@ -15,14 +15,14 @@ export function StudentLayout() {
       <header className="topbar">
         <div>
           <div className="brand-inline"><img className="brand-logo" src={mark} alt="" /><span>Learnova</span></div>
-          <div className="muted">Student workspace</div>
+          <div className="muted">{user?.accountMode === 'personal' ? 'Personal workspace' : 'Student workspace'}{user?.schoolName ? ` · ${user.schoolName}` : ''}</div>
         </div>
         <div className="topbar-actions">
           <nav className="topnav" data-tour="nav">
             <NavLink to="/student/overview" className={({ isActive }) => isActive ? 'topnav-link active' : 'topnav-link'}><i className="bi bi-grid-1x2" /> Overview</NavLink>
             <NavLink to="/student/assignments" className={({ isActive }) => isActive ? 'topnav-link active' : 'topnav-link'}><i className="bi bi-journal-check" /> Assignments</NavLink>
             <NavLink to="/student/calendar" className={({ isActive }) => isActive ? 'topnav-link active' : 'topnav-link'}><i className="bi bi-calendar3" /> Calendar</NavLink>
-            <NavLink to="/student/chat" className={({ isActive }) => isActive ? 'topnav-link active' : 'topnav-link'}><i className="bi bi-chat-dots" /> Chat{unread > 0 && <span className="nav-badge" aria-label={`${unread} unread`}>{unread > 99 ? '99+' : unread}</span>}</NavLink>
+            {user?.accountMode !== 'personal' && <NavLink to="/student/chat" className={({ isActive }) => isActive ? 'topnav-link active' : 'topnav-link'}><i className="bi bi-chat-dots" /> Chat{unread > 0 && <span className="nav-badge" aria-label={`${unread} unread`}>{unread > 99 ? '99+' : unread}</span>}</NavLink>}
             <NavLink to="/student/availability" className={({ isActive }) => isActive ? 'topnav-link active' : 'topnav-link'}><i className="bi bi-clock" /> Availability</NavLink>
           </nav>
           <Link to={`/${user?.role}/settings`} className="icon-btn" title="Settings" aria-label="Settings"><i className="bi bi-gear" /></Link>

@@ -19,6 +19,7 @@ export function TeacherManage() {
   const [enrollFor, setEnrollFor] = useState<number | null>(null);
   const q = useQuery({ queryKey: ['teacher-bootstrap'], queryFn: api.teacherBootstrap });
   const jr = useQuery({ queryKey: ['school-join-requests'], queryFn: api.schoolJoinRequests });
+  const school = useQuery({ queryKey: ['school-info'], queryFn: api.schoolInfo });
   const refresh = () => { qc.invalidateQueries({ queryKey: ['teacher-bootstrap'] }); qc.invalidateQueries({ queryKey: ['school-join-requests'] }); };
 
   const createClass = useMutation({
@@ -64,6 +65,17 @@ export function TeacherManage() {
       </section>
       {msg && <div className="notice-box"><span><i className="bi bi-info-circle" /> {msg}</span> <button className="ghost-btn small" onClick={() => setMsg('')}><i className="bi bi-x-lg" /> Dismiss</button></div>}
 
+      {school.data?.school && (
+        <section className="panel-card" style={{background:'linear-gradient(135deg, rgba(5,191,219,.08), rgba(10,77,104,.03))'}}>
+          <div className="panel-head"><h2><i className="bi bi-building" /> {school.data.school.name}</h2><span className="muted">School workspace</span></div>
+          <div className="stats-grid" style={{marginTop:'.5rem'}}>
+            <div className="stat-card"><span className="muted small">School code (share for join requests)</span><strong>{school.data.school.code}</strong></div>
+            <div className="stat-card"><span className="muted small">Admin contact</span><strong style={{fontSize:'1rem'}}>{school.data.school.contactEmail}</strong></div>
+            <div className="stat-card"><span className="muted small">Members</span><strong>{(school.data.members || []).length}</strong></div>
+          </div>
+          <p className="muted small" style={{marginTop:'.75rem'}}><i className="bi bi-info-circle" /> Students/teachers use "Join school" on the sign-in page. You approve them here. Approval is handled inside the web app.</p>
+        </section>
+      )}
       <section className="panel-card">
         <div className="panel-head"><h2><i className="bi bi-person-check" /> School join requests</h2><span className="muted">Approve people who asked to join this school.</span></div>
         {(jr.data?.requests || []).length === 0 ? <div className="empty">No join requests.</div> : (

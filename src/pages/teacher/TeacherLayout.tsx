@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../../AuthContext';
 import { OnboardingTour, TEACHER_TOUR } from '../../components/OnboardingTour';
 import { useChatUnread } from '../../chat';
+import { api } from '../../api';
 import mark from '../../assets/brand/learnova-mark.png';
 
 export function TeacherLayout() {
@@ -10,17 +12,19 @@ export function TeacherLayout() {
   const unread = useChatUnread();
   const [tourSignal, setTourSignal] = useState(0);
   const location = useLocation();
+  const jr = useQuery({ queryKey: ['school-join-requests'], queryFn: api.schoolJoinRequests, staleTime: 30000 });
+  const pendingJoins = (jr.data?.requests || []).filter((r: any) => r.status === 'pending').length;
   return (
     <div className="app-shell">
       <header className="topbar">
         <div>
           <div className="brand-inline"><img className="brand-logo" src={mark} alt="" /><span>Learnova</span></div>
-          <div className="muted">Teacher workspace</div>
+          <div className="muted">School workspace{user?.schoolName ? ` · ${user.schoolName}` : ''}</div>
         </div>
         <div className="topbar-actions">
           <nav className="topnav">
             <NavLink to="/teacher/overview" data-tour="teacher-overview" className={({ isActive }) => isActive ? 'topnav-link active' : 'topnav-link'}><i className="bi bi-bar-chart-line" /> Reports</NavLink>
-            <NavLink to="/teacher/manage" data-tour="teacher-manage" className={({ isActive }) => isActive ? 'topnav-link active' : 'topnav-link'}><i className="bi bi-people" /> Classes & Assignments</NavLink>
+            <NavLink to="/teacher/manage" data-tour="teacher-manage" className={({ isActive }) => isActive ? 'topnav-link active' : 'topnav-link'}><i className="bi bi-people" /> Classes & Assignments{pendingJoins > 0 && <span className="nav-badge" aria-label={`${pendingJoins} pending join requests`}>{pendingJoins}</span>}</NavLink>
             <NavLink to="/teacher/submissions" data-tour="teacher-submissions" className={({ isActive }) => isActive ? 'topnav-link active' : 'topnav-link'}><i className="bi bi-inbox" /> Submissions</NavLink>
             <NavLink to="/teacher/chat" className={({ isActive }) => isActive ? 'topnav-link active' : 'topnav-link'}><i className="bi bi-chat-dots" /> Class chat{unread > 0 && <span className="nav-badge" aria-label={`${unread} unread`}>{unread > 99 ? '99+' : unread}</span>}</NavLink>
             <NavLink to="/teacher/evaluation" data-tour="teacher-evaluation" className={({ isActive }) => isActive ? 'topnav-link active' : 'topnav-link'}><i className="bi bi-clipboard-data" /> Evaluation</NavLink>

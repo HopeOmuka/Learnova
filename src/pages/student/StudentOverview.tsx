@@ -546,7 +546,12 @@ export function StudentOverview() {
 
 
       <section className="panel-card">
-        <div className="panel-head"><h2><i className="bi bi-robot" /> Study coach (local)</h2><span className="muted">A small local helper. Uses a local AI model if available, otherwise a clear rule-based answer.</span></div>
+        <div className="panel-head">
+          <div style={{display:'flex',alignItems:'center',gap:'.75rem'}}>
+            <LearnovaMascot size={56} mood="think" />
+            <div><h2 style={{margin:0}}><i className="bi bi-robot" /> Nova study coach</h2><span className="muted">Uses your real plan data. Runs on a local AI model when available, or a built-in local helper.</span></div>
+          </div>
+        </div>
         <div className="form-stack">
           <label>Ask a question<input value={coachQ} onChange={e=>setCoachQ(e.target.value)} placeholder="What should I do now? / Am I on track?" /></label>
           <div className="btn-row"><button className="primary-btn small" disabled={coach.isPending} onClick={()=>coach.mutate()}><i className="bi bi-send" /> {coach.isPending ? 'Thinking…' : 'Ask coach'}</button>{coachA && <span className="muted small">Source: {coachA.source} ({coachA.model})</span>}</div>
