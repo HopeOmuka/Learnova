@@ -112,6 +112,10 @@ WEEK_14 = {
         "their own image.",
         "Added a Settings page and a full dark theme (light, dark or system; animation level; background "
         "on or off), and a class chat stream shared by students and teachers.",
+        "Upgraded the class chat into a complete class stream: class cards with the last message and unread "
+        "counts, a class banner, pinned announcements that stay at the top, comments under posts, author-only "
+        "editing, teacher pinning and moderation, read markers that clear the navigation badge, an "
+        "upcoming-work sidebar and a plain-language rules card, in light and dark themes.",
         "Modernised the Assignments workspace (assignments grouped by urgency, progress editing and turn-in "
         "inside one card) and added an Account page for both roles with profile editing, password change, "
         "workspace statistics and shortcuts.",

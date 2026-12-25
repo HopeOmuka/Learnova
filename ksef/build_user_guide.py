@@ -87,8 +87,9 @@ def build():
     page_break(doc)
 
     heading(doc, "3. The Student Workspace", 1)
-    body(doc, "A student sees four links at the top of the page: Overview, Assignments, Calendar and "
-              "Availability. The first page is the one to open after school.")
+    body(doc, "A student sees five links at the top of the page: Overview, Assignments, Calendar, Chat and "
+              "Availability. A gear icon opens Settings, the name opens the Account page, and Tour replays "
+              "the guided tour. The first page to open after school is Overview.")
     heading(doc, "3.1 Overview: what should I do now?", 2)
     body(doc, "The overview begins with a short summary: how many tasks are active, how many hours remain, "
               "how many deadlines fall in the next two days and whether any week is overloaded. Below the "
@@ -142,11 +143,29 @@ def build():
         "Save, then open Overview or Calendar to see the new plan.",
         "Update the grid when games, clubs or examinations change the week.",
     ], numbered=True)
+
+    heading(doc, "3.5 Chat: the class stream", 2)
+    body(doc, "Chat is a stream for each class the student belongs to. The class cards on the left show the "
+              "teacher, the student count, the latest message and an unread badge. The same unread count "
+              "appears beside Chat in the top bar and clears once the class is opened.")
+    body(doc, "Pinned announcements from the teacher stay at the top of the stream. Under every post is a "
+              "comment thread for questions and answers. A student can write a post, edit or delete their "
+              "own post, comment on any post and delete their own comments. The teacher can pin or remove "
+              "any post in the class and remove any comment. Students cannot pin posts or edit anyone "
+              "else's writing. A short card on the right lists the next pieces of work for the class and "
+              "explains these rules in plain language.")
+
+    heading(doc, "3.6 Account and appearance", 2)
+    body(doc, "The Account page shows the student's profile details, lets them change their password and "
+              "summarises their workspace: classes, tasks, submitted work and average progress. Settings "
+              "(the gear icon) controls the theme (light, dark or follow the computer), motion (full or "
+              "reduced animation) and the decorative page background. The choices are stored in the browser "
+              "and apply immediately to both workspaces.")
     page_break(doc)
 
     heading(doc, "4. The Teacher Workspace", 1)
-    body(doc, "A teacher sees five links: Reports, Classes & Assignments, Submissions, Evaluation and the "
-              "account menu. Each page has one job.")
+    body(doc, "A teacher sees five links: Reports, Classes & Assignments, Submissions, Class chat and "
+              "Evaluation. Settings, Account, Tour and Sign out sit on the right. Each page has one job.")
     heading(doc, "4.1 Reports: the class at a glance", 2)
     body(doc, "Reports opens with summary cards: the number of classes, students, assignments and "
               "submissions waiting for review. The completion matrix lists every student in the selected "
@@ -194,6 +213,21 @@ def build():
               "timestamp are fixed, the numbers should be identical.")
     note(doc, "The evaluation is a simulation of synthetic workloads. It measures the scheduling rule, not "
               "changes in real academic achievement. The report states this limitation explicitly.")
+
+    heading(doc, "4.5 Class chat: announcements and questions", 2)
+    body(doc, "The teacher's class chat lists only the classes the teacher manages, with a card for each class "
+              "showing its unread count and latest message. Choosing a class opens its stream. The teacher's "
+              "post box has a Pin announcement switch; a pinned post stays at the top of every student's "
+              "stream for that class.")
+    bullets(doc, [
+        "Write a reminder or instruction, turn on Pin announcement when it should stay at the top, and post it.",
+        "Open the actions on any post to pin or unpin it, or to delete it with confirmation.",
+        "Use the comment thread under a post to answer a question publicly so the whole class can read it.",
+        "Edit or delete your own posts; delete any comment that is off-topic or unkind.",
+    ])
+    body(doc, "Access is checked on the server for every action: a student or teacher who is not a member of the "
+              "class can neither read nor write its stream, and students cannot pin, delete other people's "
+              "posts or edit anyone but themselves.")
     page_break(doc)
 
     heading(doc, "5. A Ten-Minute Demonstration", 1)
@@ -212,11 +246,12 @@ def build():
         "Minute 6. Update the progress on the top task and watch the plan change. This is the replanning "
         "loop.",
         "Minute 7. Open Calendar and show that no session starts before its prerequisite finishes.",
-        "Minute 8. Sign back in as the teacher and open Evaluation. Run the suite and point out the "
+        "Minute 8. Open Class chat, pin an announcement and answer a student question in its comments.",
+        "Minute 9. Sign back in as the teacher and open Evaluation. Run the suite and point out the "
         "headline: 0 percent blocked first recommendations against 47.7 percent for EDF.",
-        "Minute 9. Open the comparison table and explain the honest result: on-time completion is "
-        "comparable, so the contribution is decision quality, not a miracle.",
-        "Minute 10. Close with the limitation and the next step: a term-long pilot in one class.",
+        "Minute 10. Open the comparison table and explain the honest result: on-time completion is "
+        "comparable, so the contribution is decision quality, not a miracle. Close with the limitation and "
+        "the next step: a term-long pilot in one class.",
     ], numbered=True)
 
     heading(doc, "6. Troubleshooting", 1)

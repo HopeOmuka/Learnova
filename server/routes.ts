@@ -476,19 +476,100 @@ function canAccessClass(userId: number, role: string, classId: number) {
   return !!db.prepare('SELECT 1 FROM enrollments WHERE class_id = ? AND student_id = ?').get(classId, userId);
 }
 
+function canManageClass(userId: number, classId: number) {
+  return !!db.prepare('SELECT 1 FROM classes WHERE id = ? AND teacher_id = ?').get(classId, userId);
+}
+
+function classDetails(classId: number) {
+  return db.prepare(`
+    SELECT c.id, c.name, c.description, c.teacher_id, u.name as teacher_name,
+      (SELECT COUNT(*) FROM enrollments e WHERE e.class_id = c.id) as student_count
+    FROM classes c JOIN users u ON u.id = c.teacher_id
+    WHERE c.id = ?
+  `).get(classId) as any;
+}
+
+function loadMessage(messageId: number) {
+  const message = db.prepare(`
+    SELECT m.id, m.class_id, m.body, m.created_at, m.edited_at, m.pinned,
+           u.id as user_id, u.name, u.role
+    FROM class_messages m JOIN users u ON u.id = m.user_id
+    WHERE m.id = ?
+  `).get(messageId) as any;
+  if (!message) return null;
+  message.pinned = !!message.pinned;
+  message.comments = db.prepare(`
+    SELECT c.id, c.message_id, c.body, c.created_at, u.id as user_id, u.name, u.role
+    FROM class_message_comments c JOIN users u ON u.id = c.user_id
+    WHERE c.message_id = ? ORDER BY c.created_at ASC, c.id ASC
+  `).all(messageId);
+  return message;
+}
+
+function loadClassMessages(classId: number) {
+  const rows = db.prepare(`
+    SELECT m.id, m.class_id, m.body, m.created_at, m.edited_at, m.pinned,
+           u.id as user_id, u.name, u.role
+    FROM class_messages m JOIN users u ON u.id = m.user_id
+    WHERE m.class_id = ?
+    ORDER BY m.pinned DESC,
+      CASE WHEN m.pinned = 1 THEN m.created_at END DESC,
+      m.created_at DESC, m.id DESC
+    LIMIT 200
+  `).all(classId) as any[];
+  const comments = db.prepare(`
+    SELECT c.id, c.message_id, c.body, c.created_at, u.id as user_id, u.name, u.role
+    FROM class_message_comments c
+    JOIN users u ON u.id = c.user_id
+    JOIN class_messages m ON m.id = c.message_id
+    WHERE m.class_id = ?
+    ORDER BY c.created_at ASC, c.id ASC
+  `).all(classId) as any[];
+  const grouped = new Map<number, any[]>();
+  for (const comment of comments) {
+    const list = grouped.get(comment.message_id);
+    if (list) list.push(comment);
+    else grouped.set(comment.message_id, [comment]);
+  }
+  return rows.map((row) => ({ ...row, pinned: !!row.pinned, comments: grouped.get(row.id) ?? [] }));
+}
+
+// Unread counts and class cards for the navigation badge and the chat sidebar.
+api.get('/chat/summary', requireAuth, (req, res) => {
+  const userId = req.user!.id;
+  const teacher = req.user!.role === 'teacher';
+  const classes = db.prepare(`
+    SELECT c.id, c.name, c.description, u.name as teacher_name,
+      (SELECT COUNT(*) FROM enrollments e WHERE e.class_id = c.id) as student_count,
+      (SELECT COUNT(*) FROM class_messages m
+        WHERE m.class_id = c.id AND m.user_id != ?
+          AND m.id > COALESCE((SELECT r.last_read_id FROM class_reads r WHERE r.class_id = c.id AND r.user_id = ?), 0)
+      ) as unread_count,
+      (SELECT m.body FROM class_messages m WHERE m.class_id = c.id ORDER BY m.created_at DESC, m.id DESC LIMIT 1) as last_message,
+      (SELECT m.created_at FROM class_messages m WHERE m.class_id = c.id ORDER BY m.created_at DESC, m.id DESC LIMIT 1) as last_message_at
+    FROM classes c JOIN users u ON u.id = c.teacher_id
+    WHERE ${teacher ? 'c.teacher_id = ?' : 'c.id IN (SELECT class_id FROM enrollments WHERE student_id = ?)'}
+    ORDER BY c.name
+  `).all(userId, userId, userId) as any[];
+  const totalUnread = classes.reduce((sum, cls) => sum + Number(cls.unread_count || 0), 0);
+  res.json({ classes, totalUnread });
+});
+
 api.get('/classes/:classId/messages', requireAuth, (req, res) => {
   const classId = asInt(req.params.classId);
   if (!Number.isInteger(classId)) return res.status(400).json({ error: 'Invalid class id' });
   if (!canAccessClass(req.user!.id, req.user!.role, classId)) {
     return res.status(404).json({ error: 'Class not found' });
   }
-  const cls = db.prepare('SELECT id, name FROM classes WHERE id = ?').get(classId);
-  const messages = db.prepare(`
-    SELECT m.id, m.body, m.created_at, u.id as user_id, u.name, u.role
-    FROM class_messages m JOIN users u ON u.id = m.user_id
-    WHERE m.class_id = ? ORDER BY m.created_at ASC, m.id ASC LIMIT 200
-  `).all(classId);
-  res.json({ class: cls, messages });
+  const cls = classDetails(classId);
+  const read = db.prepare('SELECT last_read_id FROM class_reads WHERE user_id = ? AND class_id = ?')
+    .get(req.user!.id, classId) as any;
+  res.json({
+    class: cls,
+    canManage: req.user!.role === 'teacher' && cls.teacher_id === req.user!.id,
+    lastReadId: Number(read?.last_read_id ?? 0),
+    messages: loadClassMessages(classId),
+  });
 });
 
 api.post('/classes/:classId/messages', requireAuth, (req, res) => {
@@ -497,16 +578,115 @@ api.post('/classes/:classId/messages', requireAuth, (req, res) => {
   if (!canAccessClass(req.user!.id, req.user!.role, classId)) {
     return res.status(404).json({ error: 'Class not found' });
   }
-  const schema = z.object({ body: z.string().trim().min(1).max(2000) });
+  const schema = z.object({
+    body: z.string().trim().min(1).max(2000),
+    pinned: z.boolean().optional(),
+  });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() });
-  const info = db.prepare('INSERT INTO class_messages (class_id, user_id, body) VALUES (?, ?, ?)')
-    .run(classId, req.user!.id, parsed.data.body);
-  const message = db.prepare(`
-    SELECT m.id, m.body, m.created_at, u.id as user_id, u.name, u.role
-    FROM class_messages m JOIN users u ON u.id = m.user_id WHERE m.id = ?
+  const pinned = parsed.data.pinned === true && canManageClass(req.user!.id, classId) ? 1 : 0;
+  const info = db.prepare('INSERT INTO class_messages (class_id, user_id, body, pinned) VALUES (?, ?, ?, ?)')
+    .run(classId, req.user!.id, parsed.data.body, pinned);
+  res.status(201).json({ message: loadMessage(Number(info.lastInsertRowid)) });
+});
+
+api.patch('/messages/:messageId', requireAuth, (req, res) => {
+  const messageId = asInt(req.params.messageId);
+  if (!Number.isInteger(messageId)) return res.status(400).json({ error: 'Invalid message id' });
+  const schema = z.object({
+    body: z.string().trim().min(1).max(2000).optional(),
+    pinned: z.boolean().optional(),
+  }).refine((value) => value.body !== undefined || value.pinned !== undefined, { message: 'Nothing to update' });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() });
+  const row = db.prepare('SELECT id, class_id, user_id FROM class_messages WHERE id = ?').get(messageId) as any;
+  if (!row || !canAccessClass(req.user!.id, req.user!.role, row.class_id)) {
+    return res.status(404).json({ error: 'Message not found' });
+  }
+  if (parsed.data.body !== undefined && row.user_id !== req.user!.id) {
+    return res.status(403).json({ error: 'You can only edit your own messages' });
+  }
+  if (parsed.data.pinned !== undefined && !canManageClass(req.user!.id, row.class_id)) {
+    return res.status(403).json({ error: 'Only the class teacher can pin announcements' });
+  }
+  if (parsed.data.body !== undefined) {
+    db.prepare("UPDATE class_messages SET body = ?, edited_at = datetime('now') WHERE id = ?").run(parsed.data.body, messageId);
+  }
+  if (parsed.data.pinned !== undefined) {
+    db.prepare('UPDATE class_messages SET pinned = ? WHERE id = ?').run(parsed.data.pinned ? 1 : 0, messageId);
+  }
+  res.json({ message: loadMessage(messageId) });
+});
+
+api.delete('/messages/:messageId', requireAuth, (req, res) => {
+  const messageId = asInt(req.params.messageId);
+  if (!Number.isInteger(messageId)) return res.status(400).json({ error: 'Invalid message id' });
+  const row = db.prepare('SELECT id, class_id, user_id FROM class_messages WHERE id = ?').get(messageId) as any;
+  if (!row || !canAccessClass(req.user!.id, req.user!.role, row.class_id)) {
+    return res.status(404).json({ error: 'Message not found' });
+  }
+  if (row.user_id !== req.user!.id && !canManageClass(req.user!.id, row.class_id)) {
+    return res.status(403).json({ error: 'You can only delete your own messages' });
+  }
+  db.prepare('DELETE FROM class_messages WHERE id = ?').run(messageId);
+  res.json({ ok: true });
+});
+
+api.post('/messages/:messageId/comments', requireAuth, (req, res) => {
+  const messageId = asInt(req.params.messageId);
+  if (!Number.isInteger(messageId)) return res.status(400).json({ error: 'Invalid message id' });
+  const schema = z.object({ body: z.string().trim().min(1).max(1000) });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() });
+  const row = db.prepare('SELECT id, class_id FROM class_messages WHERE id = ?').get(messageId) as any;
+  if (!row || !canAccessClass(req.user!.id, req.user!.role, row.class_id)) {
+    return res.status(404).json({ error: 'Message not found' });
+  }
+  const info = db.prepare('INSERT INTO class_message_comments (message_id, user_id, body) VALUES (?, ?, ?)')
+    .run(messageId, req.user!.id, parsed.data.body);
+  const comment = db.prepare(`
+    SELECT c.id, c.message_id, c.body, c.created_at, u.id as user_id, u.name, u.role
+    FROM class_message_comments c JOIN users u ON u.id = c.user_id WHERE c.id = ?
   `).get(Number(info.lastInsertRowid));
-  res.status(201).json({ message });
+  res.status(201).json({ comment });
+});
+
+api.delete('/comments/:commentId', requireAuth, (req, res) => {
+  const commentId = asInt(req.params.commentId);
+  if (!Number.isInteger(commentId)) return res.status(400).json({ error: 'Invalid comment id' });
+  const row = db.prepare(`
+    SELECT c.id, c.user_id, m.class_id
+    FROM class_message_comments c JOIN class_messages m ON m.id = c.message_id
+    WHERE c.id = ?
+  `).get(commentId) as any;
+  if (!row || !canAccessClass(req.user!.id, req.user!.role, row.class_id)) {
+    return res.status(404).json({ error: 'Comment not found' });
+  }
+  const allowed = row.user_id === req.user!.id || canManageClass(req.user!.id, row.class_id);
+  if (!allowed) return res.status(403).json({ error: 'You cannot delete this comment' });
+  db.prepare('DELETE FROM class_message_comments WHERE id = ?').run(commentId);
+  res.json({ ok: true });
+});
+
+api.post('/classes/:classId/read', requireAuth, (req, res) => {
+  const classId = asInt(req.params.classId);
+  if (!Number.isInteger(classId)) return res.status(400).json({ error: 'Invalid class id' });
+  if (!canAccessClass(req.user!.id, req.user!.role, classId)) {
+    return res.status(404).json({ error: 'Class not found' });
+  }
+  const schema = z.object({ lastMessageId: z.number().int().min(0) });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() });
+  const maxRow = db.prepare('SELECT COALESCE(MAX(id), 0) as max_id FROM class_messages WHERE class_id = ?').get(classId) as any;
+  const lastReadId = Math.min(parsed.data.lastMessageId, Number(maxRow.max_id));
+  db.prepare(`
+    INSERT INTO class_reads (user_id, class_id, last_read_id, updated_at)
+    VALUES (?, ?, ?, datetime('now'))
+    ON CONFLICT(user_id, class_id) DO UPDATE SET
+      last_read_id = MAX(last_read_id, excluded.last_read_id),
+      updated_at = excluded.updated_at
+  `).run(req.user!.id, classId, lastReadId);
+  res.json({ ok: true, lastReadId });
 });
 
 api.get('/evaluation/deep', requireAuth, (_req, res) => {

@@ -2,10 +2,12 @@ import { useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../../AuthContext';
 import { OnboardingTour, TEACHER_TOUR } from '../../components/OnboardingTour';
+import { useChatUnread } from '../../chat';
 import mark from '../../assets/brand/learnova-mark.png';
 
 export function TeacherLayout() {
   const { user, logout } = useAuth();
+  const unread = useChatUnread();
   const [tourSignal, setTourSignal] = useState(0);
   const location = useLocation();
   return (
@@ -20,7 +22,7 @@ export function TeacherLayout() {
             <NavLink to="/teacher/overview" data-tour="teacher-overview" className={({ isActive }) => isActive ? 'topnav-link active' : 'topnav-link'}><i className="bi bi-bar-chart-line" /> Reports</NavLink>
             <NavLink to="/teacher/manage" data-tour="teacher-manage" className={({ isActive }) => isActive ? 'topnav-link active' : 'topnav-link'}><i className="bi bi-people" /> Classes & Assignments</NavLink>
             <NavLink to="/teacher/submissions" data-tour="teacher-submissions" className={({ isActive }) => isActive ? 'topnav-link active' : 'topnav-link'}><i className="bi bi-inbox" /> Submissions</NavLink>
-            <NavLink to="/teacher/chat" className={({ isActive }) => isActive ? 'topnav-link active' : 'topnav-link'}><i className="bi bi-chat-dots" /> Class chat</NavLink>
+            <NavLink to="/teacher/chat" className={({ isActive }) => isActive ? 'topnav-link active' : 'topnav-link'}><i className="bi bi-chat-dots" /> Class chat{unread > 0 && <span className="nav-badge" aria-label={`${unread} unread`}>{unread > 99 ? '99+' : unread}</span>}</NavLink>
             <NavLink to="/teacher/evaluation" data-tour="teacher-evaluation" className={({ isActive }) => isActive ? 'topnav-link active' : 'topnav-link'}><i className="bi bi-clipboard-data" /> Evaluation</NavLink>
           </nav>
           <Link to={`/${user?.role}/settings`} className="icon-btn" title="Settings" aria-label="Settings"><i className="bi bi-gear" /></Link>

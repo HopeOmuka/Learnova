@@ -93,10 +93,11 @@ def chapter_one(doc):
 
     heading(doc, "1.6 Scope and Limitations", 2)
     body(doc, "The system covers accounts, classes, assignments, per-student progress, submission, teacher "
-              "feedback and grading, a weekly availability template, the workload engine, study schedules and "
-              "class reports. It runs on one computer or a school local-area network and stores data in an "
-              "embedded SQLite database.")
-    body(doc, "It is not a full learning management system. It has no live chat, video lessons, parent "
+              "feedback and grading, a weekly availability template, a class discussion stream with pinned "
+              "announcements and comments, a light/dark appearance setting, the workload engine, study "
+              "schedules and class reports. It runs on one computer or a school local-area network and stores "
+              "data in an embedded SQLite database.")
+    body(doc, "It is not a full learning management system. It has no private messaging, video lessons, parent "
               "accounts, cloud synchronisation or native mobile app. The engine is rule-based, not "
               "machine-learned: it does not predict grades or diagnose difficulties. Evaluation uses "
               "synthetic workloads rather than a classroom trial, so results describe the algorithm, not "
@@ -269,6 +270,8 @@ def chapter_three(doc):
               ["availability", "Weekly study slots for each student."],
               ["schedule_runs / sessions", "Stored analysis results and the study sessions they produced."],
               ["analysis_history", "Changes between runs, used for replanning summaries."],
+              ["class_messages / comments", "Class stream posts with pinning and editing, and their comments."],
+              ["class_reads", "Last message each user has read in each class, for unread badges."],
           ],
           widths=[4.2, 11.4], align_right_from=99, font_size=8.5)
     caption(doc, "Table 3.2", "Main database tables")
@@ -426,9 +429,11 @@ def chapter_three(doc):
     heading(doc, "3.8 Testing and Ethics", 2)
     body(doc, "Automated tests cover deadline inheritance, ranking, scheduling and the evaluation suite. The "
               "TypeScript compiler checks the codebase and the production build is run before packaging. The "
-              "API was tested manually with seeded accounts: sign in, create a class, enroll a student, create "
-              "an assignment with a prerequisite, submit work, give feedback and confirm that the student's "
-              "plan updates. The demo database is recreated by a seed script so the test can be repeated.")
+              "API was tested with scripted requests using seeded student and teacher accounts: sign in, "
+              "create a class, enroll a student, create an assignment with a prerequisite, submit work, give "
+              "feedback, post and pin stream messages, comment, mark a class read, and confirm that outsider "
+              "accounts receive 403 or 404 responses and that the student's plan updates. The demo database is "
+              "recreated by a seed script so the test can be repeated.")
     body(doc, "The system stores names, email addresses, progress and submission text. It does not collect "
               "grades from other systems, location or biometric data. The demo accounts are fictional. A real "
               "deployment would require the school to inform students and parents, restrict access to the "

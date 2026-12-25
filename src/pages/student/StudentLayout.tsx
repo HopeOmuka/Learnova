@@ -2,10 +2,12 @@ import { useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../../AuthContext';
 import { OnboardingTour, STUDENT_TOUR } from '../../components/OnboardingTour';
+import { useChatUnread } from '../../chat';
 import mark from '../../assets/brand/learnova-mark.png';
 
 export function StudentLayout() {
   const { user, logout } = useAuth();
+  const unread = useChatUnread();
   const [tourSignal, setTourSignal] = useState(0);
   const location = useLocation();
   return (
@@ -20,7 +22,7 @@ export function StudentLayout() {
             <NavLink to="/student/overview" className={({ isActive }) => isActive ? 'topnav-link active' : 'topnav-link'}><i className="bi bi-grid-1x2" /> Overview</NavLink>
             <NavLink to="/student/assignments" className={({ isActive }) => isActive ? 'topnav-link active' : 'topnav-link'}><i className="bi bi-journal-check" /> Assignments</NavLink>
             <NavLink to="/student/calendar" className={({ isActive }) => isActive ? 'topnav-link active' : 'topnav-link'}><i className="bi bi-calendar3" /> Calendar</NavLink>
-            <NavLink to="/student/chat" className={({ isActive }) => isActive ? 'topnav-link active' : 'topnav-link'}><i className="bi bi-chat-dots" /> Chat</NavLink>
+            <NavLink to="/student/chat" className={({ isActive }) => isActive ? 'topnav-link active' : 'topnav-link'}><i className="bi bi-chat-dots" /> Chat{unread > 0 && <span className="nav-badge" aria-label={`${unread} unread`}>{unread > 99 ? '99+' : unread}</span>}</NavLink>
             <NavLink to="/student/availability" className={({ isActive }) => isActive ? 'topnav-link active' : 'topnav-link'}><i className="bi bi-clock" /> Availability</NavLink>
           </nav>
           <Link to={`/${user?.role}/settings`} className="icon-btn" title="Settings" aria-label="Settings"><i className="bi bi-gear" /></Link>

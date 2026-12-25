@@ -64,9 +64,15 @@ function setAvailability(studentId: number, slots: Array<[number, number, number
   for (const [weekday, start, end] of slots) insert.run(studentId, weekday, start, end);
 }
 
-function postMessage(classId: number, userId: number, body: string, minutesAgo: number) {
-  db.prepare("INSERT INTO class_messages (class_id, user_id, body, created_at) VALUES (?, ?, ?, datetime('now', ?))")
-    .run(classId, userId, body, `-${minutesAgo} minutes`);
+function postMessage(classId: number, userId: number, body: string, minutesAgo: number, pinned = false) {
+  const info = db.prepare("INSERT INTO class_messages (class_id, user_id, body, pinned, created_at) VALUES (?, ?, ?, ?, datetime('now', ?))")
+    .run(classId, userId, body, pinned ? 1 : 0, `-${minutesAgo} minutes`);
+  return Number(info.lastInsertRowid);
+}
+
+function postComment(messageId: number, userId: number, body: string, minutesAgo: number) {
+  db.prepare("INSERT INTO class_message_comments (message_id, user_id, body, created_at) VALUES (?, ?, ?, datetime('now', ?))")
+    .run(messageId, userId, body, `-${minutesAgo} minutes`);
 }
 
 interface CreatedAssignment { id: number; classId: number; subject: string; title: string }
@@ -324,10 +330,12 @@ const memberOf = (classId: number) =>
 const csClass = classByName('Computer Science');
 const mathClass = classByName('Mathematics');
 const englishClass = classByName('English');
-postMessage(csClass.id, teacherIds[0], 'Welcome to the class stream. I will post reminders and answer questions here.', 60 * 40);
-postMessage(csClass.id, studentIds[0], 'Is the debugging exercise due on Friday or Saturday?', 60 * 26);
+const welcome = postMessage(csClass.id, teacherIds[0], 'Welcome to the class stream. I post reminders and answer questions here — ask anything, no question is too small.', 60 * 40, true);
+const debugQuestion = postMessage(csClass.id, studentIds[0], 'Is the debugging exercise due on Friday or Saturday?', 60 * 26);
 postMessage(csClass.id, teacherIds[0], 'Friday before midnight. Bring your questions to class.', 60 * 25);
-postMessage(mathClass.id, teacherIds[0], 'Statistics revision is due tonight. Ask here if something is unclear.', 60 * 5);
+postComment(debugQuestion, teacherIds[0], 'Good question — several people asked the same thing.', 60 * 25 + 8);
+postComment(welcome, memberOf(csClass.id), 'Thank you! I will check here before I start each assignment.', 60 * 38);
+postMessage(mathClass.id, teacherIds[0], 'Statistics revision is due tonight. Ask here if something is unclear.', 60 * 5, true);
 postMessage(mathClass.id, memberOf(mathClass.id), 'Could we get one more example of conditional probability?', 60 * 3);
 postMessage(englishClass.id, teacherIds[0], 'Peer review pairs are posted. Be kind and specific in your feedback.', 60 * 20);
 

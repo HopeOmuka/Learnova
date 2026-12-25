@@ -105,6 +105,7 @@ After seeding:
 5. Update progress/remaining hours; the plan recalculates.
 6. Edit study availability and save; schedule replans.
 7. Check the month calendar, bottlenecks, conflicts, and schedule sessions.
+8. Open **Chat**: pick a class, read the pinned announcement, comment on a post, edit or delete your own post, and watch the unread badge in the top bar clear once you read the class.
 
 ### Teacher
 1. Sign in as teacher.
@@ -112,7 +113,12 @@ After seeding:
 3. **Reports**: see plain-language attention items and the colour-coded completion matrix.
 4. Click a student to inspect their current plan.
 5. **Submissions**: see turned-in/missing work, open links, leave feedback, and grade.
-6. Run the synthetic evaluation (Learnova vs EDF) from Reports.
+6. **Class chat**: choose a class, post a pinned announcement (use the Pin toggle), pin or delete any post, answer in the comments, and see unread counts on the class cards.
+7. Run the synthetic evaluation (Learnova vs EDF) from Reports.
+
+### Appearance and account
+- The gear icon opens **Settings**: light, dark or system theme; full or reduced motion; page background on or off. Everything is stored in the browser and survives a reload.
+- Click your name for **Account**: profile details, password change, workspace statistics and shortcuts.
 
 ## Tests
 

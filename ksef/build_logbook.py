@@ -360,8 +360,9 @@ def build():
               "but it gives a student a recommendation that can actually be started, and it protects "
               "prerequisite work when a chain is under pressure.")
     body(doc, "The second lesson is about scope. Two students cannot build a full learning management system "
-              "and a serious scheduling engine in one term. Removing chat, video and parent accounts left "
-              "enough time to test the part that makes the project original. The third lesson is about "
+              "and a serious scheduling engine in one term. Removing video and parent accounts, and leaving "
+              "chat out until the engine was measured and proven, left enough time to test the part that "
+              "makes the project original. The third lesson is about "
               "language. Teachers and students responded better to sentences such as needs review and "
               "workload is high this week than to risk labels. That changed the interface and, in the end, "
               "changed the way we described the project.")

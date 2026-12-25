@@ -79,23 +79,20 @@ clock, so the numbers reproduce). The deep part of the run also writes
 
 ## Before submitting: replace the placeholders
 
-The following details were not available when the package was built. Search
-each file for the bracketed text and replace it:
+Most school details are filled in (Starehe Boys Centre, Starehe, Nairobi). Three
+fields still need the school's own information before printing:
 
 | Placeholder | Appears in |
 | --- | --- |
-| `Starehe Boys Centre` | report cover, abstract, logbook, board, slide 1 |
-| `Starehe` | report cover, abstract, logbook, board, slide 1 |
-| `Nairobi` | report cover, abstract, logbook, board, slide 1 |
 | `[Venue]` | report cover |
 | `[Patron Name]` | report cover, logbook |
 | `[Principal Name]` | report cover |
 
 Checklist:
 
-- [ ] School, district and region replaced everywhere (report, abstract, logbook, board, slides)
-- [ ] Venue, patron and principal names on the report cover
-- [ ] Cover year confirmed (2026)
+- [x] School, district and region replaced everywhere (report, abstract, logbook, board, slides)
+- [ ] Venue, patron and principal names on the report cover (and patron in the logbook)
+- [x] Cover year confirmed (2026)
 - [ ] Board printed at 100% and mounted on 40 + 80 + 40 x 100 cm panels
 - [ ] `06_display_board_pages.pptx` printed (ten pages) if the topics are mounted separately
 - [ ] `01_project_report.pdf` matches the final DOCX after edits

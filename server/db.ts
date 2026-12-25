@@ -132,7 +132,25 @@ export function initDb() {
       class_id INTEGER NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
       user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       body TEXT NOT NULL,
+      edited_at TEXT,
+      pinned INTEGER NOT NULL DEFAULT 0,
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS class_message_comments (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      message_id INTEGER NOT NULL REFERENCES class_messages(id) ON DELETE CASCADE,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      body TEXT NOT NULL,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS class_reads (
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      class_id INTEGER NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
+      last_read_id INTEGER NOT NULL DEFAULT 0,
+      updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+      PRIMARY KEY (user_id, class_id)
     );
 
     CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
@@ -157,8 +175,11 @@ export function initDb() {
     CREATE INDEX IF NOT EXISTS idx_schedule_sessions_run ON schedule_sessions(run_id);
     CREATE INDEX IF NOT EXISTS idx_analysis_history_run ON analysis_history(run_id);
     CREATE INDEX IF NOT EXISTS idx_class_messages_class ON class_messages(class_id, created_at);
+    CREATE INDEX IF NOT EXISTS idx_class_comments_message ON class_message_comments(message_id);
   `);
 
+  ensureColumn('class_messages', 'edited_at', 'TEXT');
+  ensureColumn('class_messages', 'pinned', 'INTEGER NOT NULL DEFAULT 0');
   ensureColumn('student_tasks', 'submitted_at', 'TEXT');
   ensureColumn('student_tasks', 'submission_text', "TEXT NOT NULL DEFAULT ''");
   ensureColumn('student_tasks', 'submission_link', "TEXT NOT NULL DEFAULT ''");
@@ -182,6 +203,8 @@ export function resetDb() {
     DELETE FROM analysis_history;
     DELETE FROM schedule_sessions;
     DELETE FROM schedule_runs;
+    DELETE FROM class_message_comments;
+    DELETE FROM class_reads;
     DELETE FROM class_messages;
     DELETE FROM availability;
     DELETE FROM dependencies;

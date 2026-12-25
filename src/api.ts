@@ -56,7 +56,21 @@ export const api = {
   evaluation: () => request('/api/evaluation'),
   deepEvaluation: () => request('/api/evaluation/deep'),
   classMessages: (classId: number) =>
-    request<{ class: { id: number; name: string }; messages: any[] }>(`/api/classes/${classId}/messages`),
-  postClassMessage: (classId: number, body: string) =>
-    request<{ message: any }>(`/api/classes/${classId}/messages`, { method: 'POST', body: JSON.stringify({ body }) }),
+    request<{ class: any; canManage: boolean; lastReadId: number; messages: any[] }>(`/api/classes/${classId}/messages`),
+  postClassMessage: (classId: number, body: string, pinned = false) =>
+    request<{ message: any }>(`/api/classes/${classId}/messages`, { method: 'POST', body: JSON.stringify({ body, pinned }) }),
+  editClassMessage: (messageId: number, body: string) =>
+    request<{ message: any }>(`/api/messages/${messageId}`, { method: 'PATCH', body: JSON.stringify({ body }) }),
+  pinClassMessage: (messageId: number, pinned: boolean) =>
+    request<{ message: any }>(`/api/messages/${messageId}`, { method: 'PATCH', body: JSON.stringify({ pinned }) }),
+  deleteClassMessage: (messageId: number) =>
+    request<{ ok: boolean }>(`/api/messages/${messageId}`, { method: 'DELETE' }),
+  postClassComment: (messageId: number, body: string) =>
+    request<{ comment: any }>(`/api/messages/${messageId}/comments`, { method: 'POST', body: JSON.stringify({ body }) }),
+  deleteClassComment: (commentId: number) =>
+    request<{ ok: boolean }>(`/api/comments/${commentId}`, { method: 'DELETE' }),
+  markClassRead: (classId: number, lastMessageId: number) =>
+    request<{ ok: boolean; lastReadId: number }>(`/api/classes/${classId}/read`, { method: 'POST', body: JSON.stringify({ lastMessageId }) }),
+  chatSummary: () =>
+    request<{ classes: any[]; totalUnread: number }>('/api/chat/summary'),
 };
