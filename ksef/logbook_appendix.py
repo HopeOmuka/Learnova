@@ -379,7 +379,8 @@ WEEK_15 = {
         "Added a visual beauty pass (gradients, polished cards, mascot accents, mode switch styling) and a mobile bottom navigation bar for app-like phone use; captured stage screenshots.",
         "Improved personal-mode empty states with a clear first-task action and clearer no-task guidance.",
         "Added text-wrap/overflow safety rules, account workspace-mode card, and clearer login message when a school join request is still pending/rejected.",
-        "Improved chat stream layout for mobile (stacked class list + stream, readable composer/posts)."
+        "Improved chat stream layout for mobile (stacked class list + stream, readable composer/posts).",
+        "Added a mobile-friendly calendar agenda list (upcoming deadlines/sessions) alongside the month grid."
     ],
     "observation": "The two-mode split made the product easier to explain: personal mode is a simple private planner, while school mode keeps the managed class workflow. The local AI coach is useful even without a model because the fallback is grounded in the real plan data rather than generic advice.",
     "challenge": "Email approval had to respect the local-first constraint. We kept approval inside the web app and recorded every message in a local outbox; real SMTP is supported only when configured, so the system still works fully offline.",
@@ -416,6 +417,7 @@ def _dev_stages(doc, base: Path):
         ("stage22b_wrap_overview_mobile.png", "Stage 22b - Text-wrap/overflow safety pass on mobile overview."),
         ("stage22c_wrap_login_desktop.png", "Stage 22c - Text-wrap/overflow safety pass on desktop login."),
         ("stage23_mobile_chat.png", "Stage 23 - Mobile chat/stream layout stacked for phone screens."),
+        ("stage24_mobile_calendar_agenda.png", "Stage 24 - Mobile calendar with upcoming agenda list for easy phone reading."),
     ]
     for i, (name, cap) in enumerate(stages, start=1):
         img = base / "assets" / "dev_stages" / name

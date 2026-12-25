@@ -153,6 +153,29 @@ export function StudyCalendar({ sessions, deadlines = [] }: Props) {
         <span><i className="bi bi-hand-index" /> Click or press Enter on a day</span>
       </div>
 
+      <div className="calendar-agenda">
+        <div className="panel-head" style={{marginTop:'.5rem'}}><h3 style={{margin:0,fontSize:'1rem'}}><i className="bi bi-list-ul" /> Upcoming agenda</h3><span className="muted small">Easy phone view</span></div>
+        <div className="agenda-list">
+          {(() => {
+            const items = [
+              ...deadlines.map(d => ({ kind:'deadline' as const, at:d.dueAt, title:d.title, sub:d.courseName, risk:d.riskLabel || (d.riskLevel ? riskFallbackLabel(d.riskLevel) : ''), riskLevel:d.riskLevel })),
+              ...sessions.map(s => ({ kind:'session' as const, at:s.startAt, title:s.title, sub:`${s.courseName || ''} · ${timeOf(s.startAt)}-${timeOf(s.endAt)} · ${durationLabel(s.minutes)}`.trim(), risk:'', riskLevel:'' }))
+            ].filter(i => new Date(i.at).getTime() >= Date.now() - 24*3600*1000).sort((a,b)=>new Date(a.at).getTime()-new Date(b.at).getTime()).slice(0,8);
+            if (items.length === 0) return <div className="empty"><i className="bi bi-calendar-check" /> No upcoming sessions or deadlines.</div>;
+            return items.map((it, idx) => (
+              <div key={idx} className={`agenda-item ${it.kind}`}>
+                <div className="agenda-kind"><i className={`bi ${it.kind==='deadline' ? 'bi-flag' : 'bi-book'}`} /> {it.kind === 'deadline' ? 'Deadline' : 'Study'}</div>
+                <div className="agenda-main">
+                  <strong>{it.title}</strong>
+                  <div className="muted small">{new Date(it.at).toLocaleDateString('en-GB',{weekday:'short', day:'numeric', month:'short'})} · {it.sub}</div>
+                </div>
+                {it.risk ? <span className={`risk risk-${it.riskLevel || 'medium'}`}>{it.risk}</span> : null}
+              </div>
+            ));
+          })()}
+        </div>
+      </div>
+
       {selectedDay && (
         <div className="calendar-day-detail" key={selectedDay}>
           <div className="day-detail-head">

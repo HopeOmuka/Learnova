@@ -1997,3 +1997,19 @@ pre, code { white-space: pre-wrap; overflow-wrap: anywhere; }
   .post-head { flex-wrap: wrap; }
   .reply { padding: .75rem; }
 }
+
+/* Calendar agenda (mobile-friendly) */
+.calendar-agenda { margin-top: 1rem; border-top: 1px solid var(--line); padding-top: .75rem; }
+.agenda-list { display:flex; flex-direction:column; }
+.agenda-item { display:flex; gap:.75rem; align-items:flex-start; padding:.8rem 0; border-bottom:1px solid var(--line); }
+.agenda-item:last-child { border-bottom:0; }
+.agenda-kind { min-width:84px; font-size:.76rem; font-weight:700; color: var(--muted); display:flex; gap:.35rem; align-items:center; padding-top:.15rem; }
+.agenda-item.deadline .agenda-kind { color:#b45309; }
+.agenda-item.session .agenda-kind { color:#0A4D68; }
+.agenda-main { flex:1; }
+@media (max-width: 720px) {
+  .agenda-item { flex-direction:column; gap:.35rem; }
+  .agenda-kind { min-width:0; }
+}
+html[data-theme="dark"] .calendar-agenda { border-top-color:#243244; }
+html[data-theme="dark"] .agenda-item { border-bottom-color:#243244; }
