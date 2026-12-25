@@ -1793,3 +1793,45 @@ html[data-theme="dark"] .flip-deadline .flip-kind { color: #FBBF24; }
 html[data-theme="dark"] .flip-dependency .flip-kind { color: #C4B5FD; }
 html[data-theme="dark"] .positive-text { color: #7EE2A8; }
 html[data-theme="dark"] .negative-text { color: #FF9A80; }
+
+/* Mascot / signature art */
+.login-hero-top { display:flex; align-items:flex-start; justify-content:space-between; gap:1rem; }
+.hero-mascot { filter: drop-shadow(0 18px 30px rgba(0,0,0,.18)); animation: floatY 5s ease-in-out infinite; }
+.intro-with-mascot { display:flex; align-items:center; gap:1rem; }
+.intro-mascot { flex:0 0 auto; filter: drop-shadow(0 10px 18px rgba(10,77,104,.12)); }
+.mascot { overflow: visible; }
+.mascot-sparkles { transform-origin: 110px 60px; animation: sparkle 4s ease-in-out infinite; }
+.mascot-arm { transform-origin: 52px 132px; animation: wave 2.4s ease-in-out infinite; }
+.mascot-badge { transform-origin: 152px 168px; animation: pulse 2.2s ease-in-out infinite; }
+@keyframes floatY { 0%,100% { transform: translateY(0px);} 50% { transform: translateY(-8px);} }
+@keyframes wave { 0%,100% { transform: rotate(0deg);} 50% { transform: rotate(-16deg);} }
+@keyframes sparkle { 0%,100% { transform: scale(1); opacity: .9;} 50% { transform: scale(1.08); opacity: 1;} }
+@keyframes pulse { 0%,100% { transform: scale(1);} 50% { transform: scale(1.12);} }
+.reveal, .panel-card, .stat-card { animation: riseIn .45s ease both; }
+@keyframes riseIn { from { opacity:0; transform: translateY(8px);} to { opacity:1; transform: translateY(0);} }
+.btn, .primary-btn, .ghost-btn { transition: transform .15s ease, box-shadow .2s ease, background .2s ease; }
+.btn:hover, .primary-btn:hover, .ghost-btn:hover { transform: translateY(-1px); }
+@media (prefers-reduced-motion: reduce) { .hero-mascot,.mascot-sparkles,.mascot-arm,.mascot-badge,.reveal,.panel-card,.stat-card { animation:none !important; transition:none !important; } }
+
+/* Enterprise polish */
+:root { --glow: 0 10px 40px rgba(5,191,219,.12); }
+.panel-card { border: 1px solid rgba(10,77,104,.08); box-shadow: 0 8px 28px rgba(15,23,42,.05); backdrop-filter: blur(6px); }
+.panel-card:hover { box-shadow: 0 14px 36px rgba(15,23,42,.08); }
+.primary-btn { background: linear-gradient(135deg, #0A4D68, #088395); border: none; box-shadow: 0 8px 20px rgba(10,77,104,.2); }
+.primary-btn:hover { filter: brightness(1.05); }
+.ghost-btn { border: 1px solid rgba(10,77,104,.16); background: rgba(255,255,255,.7); }
+.stat-card { position: relative; overflow: hidden; }
+.stat-card::after { content:''; position:absolute; right:-20px; top:-20px; width:90px; height:90px; border-radius:50%; background: radial-gradient(circle, rgba(5,191,219,.18), transparent 65%); pointer-events:none; }
+.page-intro h1 { letter-spacing: -0.02em; }
+.login-hero { position: relative; overflow: hidden; }
+.login-hero::before { content:''; position:absolute; width:320px; height:320px; right:-80px; top:-60px; border-radius:50%; background: radial-gradient(circle, rgba(5,191,219,.28), transparent 70%); filter: blur(2px); }
+.login-hero::after { content:''; position:absolute; width:220px; height:220px; left:10%; bottom:10%; border-radius:50%; background: radial-gradient(circle, rgba(255,107,74,.18), transparent 70%); }
+.notice-box { border-left: 4px solid #05BFDB; }
+.empty { padding: 1.25rem; border: 1px dashed rgba(10,77,104,.18); border-radius: 16px; background: linear-gradient(180deg, rgba(5,191,219,.04), rgba(255,255,255,0)); }
+.submission-card, .task-card, .assignment-card, .class-block { transition: transform .18s ease, box-shadow .2s ease; }
+.submission-card:hover, .task-card:hover, .assignment-card:hover, .class-block:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(15,23,42,.07); }
+.status-badge { font-weight: 600; letter-spacing: .01em; }
+.nav a.active { box-shadow: inset 3px 0 0 #05BFDB; }
+.hero-mascot svg { max-width: 100%; height: auto; }
+@keyframes fadeSlide { from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+.notice-box, .error-box { animation: fadeSlide .25s ease; }

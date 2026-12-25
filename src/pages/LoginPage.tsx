@@ -4,6 +4,7 @@ import { useAuth } from '../AuthContext';
 import { api } from '../api';
 import logo from '../assets/brand/learnova-logo-tight.png';
 import { PlanPreview } from '../components/PlanPreview';
+import { LearnovaMascot } from '../components/LearnovaMascot';
 
 const DEMO = [
   { label: 'Teacher (school)', email: 'teacher@learnova.local' },
@@ -59,8 +60,8 @@ export function LoginPage() {
       <div className="login-hero">
         <div className="hero-blob hero-blob-a" aria-hidden="true" />
         <div className="hero-blob hero-blob-b" aria-hidden="true" />
-        <div className="eyebrow">Academic Workload Intelligence</div>
-        <img className="login-logo" src={logo} alt="Learnova" />
+        <div className="login-hero-top"><div><div className="eyebrow">Academic Workload Intelligence</div>
+        <img className="login-logo" src={logo} alt="Learnova" /></div><div className="hero-mascot" aria-hidden="true"><LearnovaMascot size={170} mood="wave" /></div></div>
         <p className="hero-copy">Choose how you want to use Learnova: a private personal homework space, or a school workspace managed by a school admin.</p>
         <PlanPreview />
         <div className="demo-note">

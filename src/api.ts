@@ -48,7 +48,7 @@ export const api = {
     request<{ ok: boolean }>('/api/auth/password', { method: 'POST', body: JSON.stringify(body) }),
   studentBootstrap: () => request<{ classes: any[]; availability: AvailabilitySlot[]; analysis: AnalysisResult; history: any[]; taskDetails: any[] }>('/api/student/bootstrap'),
   refreshAnalysis: (trigger: string) => request<{ analysis: AnalysisResult; changes: any }>('/api/student/analysis/refresh', { method: 'POST', body: JSON.stringify({ trigger }) }),
-  coach: (question: string) => request<{ answer: string; model: string; source: string }>('/api/student/coach', { method: 'POST', body: JSON.stringify({ question }) }),
+  coach: (question: string) => request<{ answer: string; model: string; source: string; contextUsed?: { tasks: number; bottlenecks?: number } }>('/api/student/coach', { method: 'POST', body: JSON.stringify({ question }) }),
   updateTask: (taskId: number, body: { progress?: number; remainingHours?: number; status?: 'not_started' | 'in_progress' | 'completed' }) =>
     request<{ analysis: AnalysisResult; changes: any }>(`/api/student/tasks/${taskId}`, { method: 'PATCH', body: JSON.stringify(body) }),
   submitTask: (taskId: number, body: { submissionText?: string; submissionLink?: string }) =>
@@ -60,6 +60,7 @@ export const api = {
   teacherBootstrap: () => request<{ classes: any[]; assignments: any[]; students: any[]; enrollments: any[]; studentRisks: any[]; submissions: any[]; report: any }>('/api/teacher/bootstrap'),
   reviewSubmission: (taskId: number, body: { feedback?: string; grade?: string }) =>
     request(`/api/teacher/submissions/${taskId}/review`, { method: 'PATCH', body: JSON.stringify(body) }),
+  suggestFeedback: (taskId: number) => request<{ note: string; model: string; source: string }>(`/api/teacher/submissions/${taskId}/suggest-feedback`, { method: 'POST' }),
   createClass: (body: { name: string; description?: string }) => request('/api/teacher/classes', { method: 'POST', body: JSON.stringify(body) }),
   enroll: (classId: number, email: string) => request(`/api/teacher/classes/${classId}/enroll`, { method: 'POST', body: JSON.stringify({ email }) }),
   createAssignment: (body: any) => request('/api/teacher/assignments', { method: 'POST', body: JSON.stringify(body) }),

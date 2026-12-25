@@ -23,6 +23,15 @@ export function TeacherSubmissions() {
     onError: (e: any) => setMsg(e.message),
   });
 
+  const suggest = useMutation({
+    mutationFn: (taskId: number) => api.suggestFeedback(taskId),
+    onSuccess: (d: any, taskId: number) => {
+      setDrafts(prev => ({ ...prev, [taskId]: { feedback: d.note, grade: prev[taskId]?.grade || '' } }));
+      setMsg('Suggested note added (' + (d.source === 'ollama' ? 'local AI model' : 'local rule-based helper') + '). You can edit it before saving.');
+    },
+    onError: (e: any) => setMsg(e.message),
+  });
+
   if (q.isLoading) return <div className="loading-screen"><div className="spinner" /> Loading submissions…</div>;
   if (q.error || !q.data) return <div className="panel-card">Could not load submissions.</div>;
   const submissions = q.data.submissions || [];
@@ -100,9 +109,11 @@ export function TeacherSubmissions() {
                       <label><span>Grade<InfoHint tip="Free text, so use whatever the school requires: a percentage, a letter or a short comment." /></span><input value={draft.grade} onChange={e => setDrafts({ ...drafts, [s.task_id]: { ...draft, grade: e.target.value } })} placeholder="e.g. 85%, A, Excellent" /></label>
                     </div>
                     <div className="btn-row">
-                      <button className="primary-btn small" disabled={review.isPending} onClick={() => review.mutate({ taskId: s.task_id, feedback: draft.feedback, grade: draft.grade })}><i className="bi bi-check2" /> {review.isPending ? 'Saving…' : 'Save review'}</button>
+                      <button className="ghost-btn small" type="button" disabled={suggest.isPending} onClick={() => suggest.mutate(s.task_id)}><i className="bi bi-magic" /> {suggest.isPending ? 'Drafting note…' : 'Suggest feedback note'}</button>
+                      <button className="primary-btn small" disabled={review.isPending} onClick={() => review.mutate({ taskId: s.task_id, feedback: draft.feedback, grade: draft.grade })}><i className="bi bi-check2" /> {review.isPending ? 'Saving.' : 'Save review'}</button>
                       <button className="ghost-btn small" onClick={() => setReviewId(null)}>Cancel</button>
                     </div>
+                    <div className="muted small" style={{marginTop:'.5rem'}}><i className="bi bi-robot" /> Suggestion uses the student's real submission, progress and plan data. Edit before saving.</div>
                   </div>
                 )}
               </div>

@@ -8,7 +8,7 @@ import { runEvaluationSuite, runScalability, runWeightSensitivity } from '../sha
 import { dataDir } from './db.js';
 import { makeRateLimiterKey, rateLimit } from './security.js';
 import { queueEmail } from './email.js';
-import { coachReply } from './coach.js';
+import { coachReply, feedbackSuggestion } from './coach.js';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -652,6 +652,39 @@ api.get('/teacher/student/:studentId/analysis', requireRole('teacher'), (req, re
   res.json({ student, analysis: result });
 });
 
+
+api.post('/teacher/submissions/:taskId/suggest-feedback', requireRole('teacher'), async (req, res) => {
+  const taskId = asInt(req.params.taskId);
+  if (!Number.isInteger(taskId)) return res.status(400).json({ error: 'Invalid task id' });
+  const row = db.prepare(`
+    SELECT st.id, st.progress, st.remaining_hours, st.submission_text, st.student_id,
+           u.name as student_name, a.title as assignment_title
+    FROM student_tasks st
+    JOIN users u ON u.id = st.student_id
+    JOIN assignments a ON a.id = st.assignment_id
+    JOIN classes c ON c.id = a.class_id
+    WHERE st.id = ? AND c.teacher_id = ?
+  `).get(taskId, req.user!.id) as any;
+  if (!row) return res.status(404).json({ error: 'Submission not found' });
+  let riskLabel = ''; let reason = '';
+  try {
+    const latest = db.prepare('SELECT result_json FROM schedule_runs WHERE student_id = ? ORDER BY generated_at DESC, id DESC LIMIT 1').get(row.student_id) as any;
+    if (latest?.result_json) {
+      const result = JSON.parse(latest.result_json);
+      const task = (result.tasks || []).find((x: any) => Number(x.task?.id) === taskId);
+      if (task) { riskLabel = task.risk?.label || ''; reason = task.explanation?.headline || task.priority?.summary || ''; }
+    }
+  } catch {}
+  const suggestion = await feedbackSuggestion({
+    studentName: row.student_name,
+    taskTitle: row.assignment_title,
+    submissionText: row.submission_text || '',
+    progress: Number(row.progress || 0),
+    remainingHours: Number(row.remaining_hours || 0),
+    riskLabel, reason,
+  });
+  res.json(suggestion);
+});
 api.patch('/teacher/submissions/:taskId/review', requireRole('teacher'), (req, res) => {
   const taskId = asInt(req.params.taskId);
   if (!Number.isInteger(taskId)) return res.status(400).json({ error: 'Invalid task id' });

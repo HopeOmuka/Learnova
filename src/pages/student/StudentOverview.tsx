@@ -8,6 +8,7 @@ import { EmptyBottleneckIllustration, EmptyTasksIllustration } from '../../compo
 import { fmtDate, fmtHours, fmtTime } from '../../lib/format';
 import { FACTOR_UI, confidenceTone, feasibilityMeta, whatIfTitle } from '../../lib/plan';
 import { useSettings } from '../../SettingsContext';
+import { LearnovaMascot } from '../../components/LearnovaMascot';
 import type { AnalysisResult, ExplanationFactor, Strength } from '@shared/engine';
 
 function fallbackStrength(level: number): { strength: Strength; label: string } {
@@ -49,7 +50,7 @@ export function StudentOverview() {
   const { technical } = useSettings();
   const [selectedTaskId, setSelectedTaskId] = useState<number | null>(null);
   const [coachQ, setCoachQ] = useState('');
-  const [coachA, setCoachA] = useState<{answer:string;model:string;source:string}|null>(null);
+  const [coachA, setCoachA] = useState<{answer:string;model:string;source:string;contextUsed?:{tasks:number;bottlenecks?:number}}|null>(null);
   const coach = useMutation({ mutationFn: () => api.coach(coachQ), onSuccess: (d:any)=>setCoachA(d) });
   const q = useQuery({ queryKey: ['student-bootstrap'], queryFn: api.studentBootstrap });
   const refresh = useMutation({
@@ -128,9 +129,12 @@ export function StudentOverview() {
   return (
     <>
       <section className="page-intro">
-        <div>
-          <h1><i className="bi bi-speedometer2" /> My overview</h1>
-          <p className="muted">What to work on, why it matters, and how your week looks — explained in plain words.</p>
+        <div className="intro-with-mascot">
+          <div className="intro-mascot" aria-hidden="true"><LearnovaMascot size={96} mood="think" /></div>
+          <div>
+            <h1><i className="bi bi-speedometer2" /> My overview</h1>
+            <p className="muted">What to work on, why it matters, and how your week looks — explained in plain words.</p>
+          </div>
         </div>
         <div className="btn-row">
           <Link to="/student/assignments" className="primary-btn" style={{ textDecoration: 'none' }}><i className="bi bi-journal-check" /> Open assignments</Link>
@@ -547,6 +551,7 @@ export function StudentOverview() {
           <label>Ask a question<input value={coachQ} onChange={e=>setCoachQ(e.target.value)} placeholder="What should I do now? / Am I on track?" /></label>
           <div className="btn-row"><button className="primary-btn small" disabled={coach.isPending} onClick={()=>coach.mutate()}><i className="bi bi-send" /> {coach.isPending ? 'Thinking…' : 'Ask coach'}</button>{coachA && <span className="muted small">Source: {coachA.source} ({coachA.model})</span>}</div>
           {coachA && <div className="notice-box" style={{whiteSpace:'pre-wrap'}}>{coachA.answer}</div>}
+          {coachA?.contextUsed && <div className="muted small"><i className="bi bi-database-check" /> Used your real plan data: {coachA.contextUsed.tasks} task(s){coachA.contextUsed.bottlenecks ? `, ${coachA.contextUsed.bottlenecks} busy period(s)` : ''}.</div>}
           {coach.isError && <div className="error-box">Could not get a coach answer.</div>}
         </div>
       </section>
