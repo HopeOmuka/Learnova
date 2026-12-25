@@ -60,7 +60,12 @@ export function TeacherSubmissions() {
       {msg && <div className="notice-box"><span><i className="bi bi-info-circle" /> {msg}</span> <button className="ghost-btn small" onClick={() => setMsg('')}><i className="bi bi-x-lg" /> Dismiss</button></div>}
 
       <section className="panel-card">
-        <div className="panel-head"><h2><i className="bi bi-inboxes" /> All student submissions</h2><span className="muted">{submissions.length} assignment records</span></div>
+        <div className="panel-head"><h2><i className="bi bi-inboxes" /> All student submissions</h2><div className="btn-row"><span className="muted">{submissions.length} assignment records</span><button className="ghost-btn small" onClick={() => {
+          const rows = [['Student','Email','Class','Assignment','Due','Status','Submitted','Progress','RemainingHours','Grade','Feedback','PlanRisk','PlanNote']];
+          for (const s of filtered) rows.push([s.student_name,s.student_email,s.class_name,s.assignment_title,s.due_at,s.submission_status || (s.submitted_at?'submitted':'assigned'),s.submitted_at||'',String(s.progress??''),String(s.remaining_hours??''),s.grade||'',(s.teacher_feedback||'').replace(/\n/g,' '),(s.plan_risk||''),(s.plan_note||'').replace(/\n/g,' ')]);
+          const csv = rows.map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n');
+          const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='learnova-submissions.csv'; a.click();
+        }}><i className="bi bi-download" /> Export CSV</button></div></div>
         <div className="toolbar">
           <div className="search-field">
             <i className="bi bi-search" />
