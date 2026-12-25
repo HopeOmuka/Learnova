@@ -69,7 +69,7 @@ export function TeacherManage() {
         <section className="panel-card" style={{background:'linear-gradient(135deg, rgba(5,191,219,.08), rgba(10,77,104,.03))'}}>
           <div className="panel-head"><h2><i className="bi bi-building" /> {school.data.school.name}</h2><span className="muted">School workspace</span></div>
           <div className="stats-grid" style={{marginTop:'.5rem'}}>
-            <div className="stat-card"><span className="muted small">School code (share for join requests)</span><strong>{school.data.school.code}</strong></div>
+            <div className="stat-card"><span className="muted small">School code (share for join requests)</span><div style={{display:'flex',gap:'.5rem',alignItems:'center',flexWrap:'wrap'}}><strong>{school.data.school.code}</strong><button className="ghost-btn small" onClick={() => { navigator.clipboard?.writeText(school.data.school.code); setMsg('School code copied.'); }}><i className="bi bi-copy" /> Copy</button></div></div>
             <div className="stat-card"><span className="muted small">Admin contact</span><strong style={{fontSize:'1rem'}}>{school.data.school.contactEmail}</strong></div>
             <div className="stat-card"><span className="muted small">Members</span><strong>{(school.data.members || []).length}</strong></div>
           </div>

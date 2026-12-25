@@ -2013,3 +2013,5 @@ pre, code { white-space: pre-wrap; overflow-wrap: anywhere; }
 }
 html[data-theme="dark"] .calendar-agenda { border-top-color:#243244; }
 html[data-theme="dark"] .agenda-item { border-bottom-color:#243244; }
+
+.submission-meta-row { display:flex; gap:.75rem 1rem; flex-wrap:wrap; align-items:center; }
