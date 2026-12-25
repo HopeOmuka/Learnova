@@ -381,9 +381,36 @@ WEEK_15 = {
     "next": "Pilot with real students/teachers, collect real overrun data for calibration, and add optional managed SMTP/mail settings in the UI for schools that want automatic delivery.",
 }
 
+def _dev_stages(doc, base: Path):
+    heading(doc, "APPENDIX D: DEVELOPMENT STAGES (SCREENSHOTS)", 1)
+    body(doc, "These screenshots show the main development stages of Learnova as the product evolved from the "
+              "basic planner into a two-mode system with school approval and a local data-driven study coach.")
+    stages = [
+        ("stage1_modes_login.png", "Stage 1 - Sign-in with two modes (Personal and School)."),
+        ("stage2_personal_mode.png", "Stage 2 - Personal mode setup (private homework space, no school/teacher)."),
+        ("stage3_school_join.png", "Stage 3 - School join request flow (approval required by school admin)."),
+        ("stage4_student_overview.png", "Stage 4 - Student overview with plain-language plan explanation."),
+        ("stage5_nova_coach.png", "Stage 5 - Nova study coach using real plan data (local model or fallback)."),
+        ("stage6_assignments.png", "Stage 6 - Assignments workspace with progress/turn-in and personal task support."),
+        ("stage7_dark_mode.png", "Stage 7 - Dark mode / polished UI pass."),
+        ("stage8_teacher_overview.png", "Stage 8 - Teacher overview with reports and pending join approvals."),
+        ("stage9_submissions_ai_note.png", "Stage 9 - Submission review with plan note and AI feedback suggestion."),
+        ("stage10_school_manage.png", "Stage 10 - School management: school code and join-request approvals."),
+    ]
+    for i, (name, cap) in enumerate(stages, start=1):
+        img = base / "assets" / "dev_stages" / name
+        if img.exists():
+            figure(doc, img, width_cm=14.5)
+            caption(doc, f"Figure D.{i}", cap)
+        else:
+            body(doc, f"[Missing screenshot: {name}]")
+
+
 def build_appendices(doc, base: Path):
     page_break(doc)
     _screenshots(doc, base)
+    page_break(doc)
+    _dev_stages(doc, base)
     page_break(doc)
     _documentation(doc, base)
     page_break(doc)
