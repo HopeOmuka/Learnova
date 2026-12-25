@@ -351,13 +351,15 @@ def build():
         textbox(slide, x + 0.2, 4.35, 2.4, 0.55, title, size=13, color=INK, bold=True)
         textbox(slide, x + 0.2, 4.95, 2.4, 0.55, desc, size=10.5, color=MUTED)
     textbox(slide, 0.75, 5.95, 11.5, 0.5,
-            "The score is not a secret: the interface shows each contribution in points and in words, how confident the plan is under overruns, and what would flip the order.",
+            "The score is not a secret: the interface names each check in plain words with a strength label, explains it with real hours, and shows what would flip the order.",
             size=13, color=TEAL_DARK, italic=True)
     footer(slide, 6)
-    notes(slide, "The score has four parts. Urgency asks how much slack is left before the deadline. Workload "
-                 "asks how much of the available time the task would consume. Dependency asks how much later work "
-                 "it unlocks. Bottleneck asks whether the week is already overloaded. The weights sum to one, and "
-                 "the interface shows every contribution, so a student can disagree with the reason.")
+    notes(slide, "The score has four parts. Deadline pressure asks how much slack is left before the "
+                 "deadline. Amount of work asks how much of the available time the task would consume. "
+                 "Unlocks other work asks how many later tasks depend on it. Crowded study time asks whether "
+                 "the period is already overloaded. The weights sum to one. In the interface each check is "
+                 "named in ordinary words, given a strength label and explained with a sentence quoting real "
+                 "hours and dates; the formula itself is kept for audit and never shown to the student.")
 
     # 7 ------------------------------------------------------------------ inheritance
     slide = new_slide(prs)
@@ -433,9 +435,9 @@ def build():
     slide_header(slide, "04 · The product", "What the student sees")
     picture(slide, SHOTS / "student_priority.jpeg", 0.75, 1.95, w=7.35, h=5.15)
     cards = [
-        ("Rank and score", "The next task, its priority out of 100 and its deadline."),
-        ("Why this priority", "The factor that pushed it up, in points and in words."),
-        ("Honest status", "An infeasible plan is reported, not hidden."),
+        ("What to do first", "The top task and one sentence saying why, with real hours and its deadline."),
+        ("Why, in plain words", "Time check, four checks with strength labels, rank reason and on-time chance."),
+        ("What would change it", "The smallest progress, deadline or unlock change that swaps the top two."),
     ]
     for i, (title, desc) in enumerate(cards):
         y = 2.05 + i * 1.55
@@ -444,10 +446,13 @@ def build():
         textbox(slide, 8.65, y + 0.52, 3.7, 0.7, desc, size=10.5, color=MUTED)
     textbox(slide, 8.45, 6.75, 4.1, 0.3, "Screenshot from the demo database.", size=9, color=MUTED, italic=True)
     footer(slide, 9)
-    notes(slide, "This is the real student screen from the demo database. The first card is the recommendation, "
-                 "with a score and a deadline. The panel on the right explains the score: urgency contributes "
-                 "34.3 points because the task is due in 18 hours with 2.5 hours of work left. The student can "
-                 "see the reason and still decide to do something else.")
+    notes(slide, "This is the real student overview from the demo database. What you should know gives the top "
+                 "task and its reason, followed by the four-step How your plan is built strip. On the right, "
+                 "the selected task is explained without a formula: a headline with real hours and the "
+                 "deadline, a next step, a time check, the four checks marked Strong, Moderate, Small or Not a "
+                 "factor, the rank reason, how often it finishes on time in 48 what-if weeks, the risk in "
+                 "everyday words, and the What would change this plan card. The student can see the reason and "
+                 "still decide to do something else.")
 
     # 10 ----------------------------------------------------------------- teacher
     slide = new_slide(prs)

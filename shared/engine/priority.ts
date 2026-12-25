@@ -3,12 +3,14 @@ import type {
   EngineConfig,
   EngineTask,
   PriorityContribution,
+  PriorityFacts,
   PriorityResult,
   RiskLevel,
   RiskResult,
 } from './types';
+import { FACTOR_NAME } from './types';
 import type { DeadlineInfo } from './deadlines';
-import { availableMinutes, clamp, expandAvailability, hoursUntil, round } from './time';
+import { availableMinutes, clamp, expandAvailability, formatDateTime, formatHours, hoursUntil, round } from './time';
 import type { AvailabilitySlot } from './types';
 
 export interface PriorityContext {
@@ -55,9 +57,9 @@ function pressureInputs(
   task: EngineTask,
   dueAt: string,
   context: Pick<PriorityContext, 'now' | 'availability' | 'config'>,
-): { urgency: number; workload: number } {
+): { urgency: number; workload: number; availableHours: number } {
   const dueMs = new Date(dueAt).getTime();
-  if (dueMs <= context.now.getTime()) return { urgency: 1, workload: 1 };
+  if (dueMs <= context.now.getTime()) return { urgency: 1, workload: 1, availableHours: 0 };
   const intervals = expandAvailability(context.availability, context.now, new Date(dueAt));
   const availableHours = availableMinutes(intervals, context.now, new Date(dueAt)) / 60;
   const slack = availableHours - task.remainingHours;
@@ -67,7 +69,7 @@ function pressureInputs(
     1,
   );
   const workload = clamp(task.remainingHours / Math.max(0.25, availableHours), 0, 1);
-  return { urgency, workload };
+  return { urgency, workload, availableHours };
 }
 
 /**
@@ -144,14 +146,15 @@ export function calculatePriority(
   };
 
   const contributions: PriorityContribution[] = [
-    { key: 'urgency', label: 'Deadline urgency', weight: weights.urgency, factor: factors.urgency, points: round(100 * weights.urgency * factors.urgency, 2) },
-    { key: 'workload', label: 'Remaining workload', weight: weights.workload, factor: factors.workload, points: round(100 * weights.workload * factors.workload, 2) },
-    { key: 'dependency', label: 'Dependency impact', weight: weights.dependency, factor: factors.dependency, points: round(100 * weights.dependency * factors.dependency, 2) },
-    { key: 'bottleneck', label: 'Bottleneck pressure', weight: weights.bottleneck, factor: factors.bottleneck, points: round(100 * weights.bottleneck * factors.bottleneck, 2) },
+    { key: 'urgency', label: FACTOR_NAME.urgency, weight: weights.urgency, factor: factors.urgency, points: round(100 * weights.urgency * factors.urgency, 2) },
+    { key: 'workload', label: FACTOR_NAME.workload, weight: weights.workload, factor: factors.workload, points: round(100 * weights.workload * factors.workload, 2) },
+    { key: 'dependency', label: FACTOR_NAME.dependency, weight: weights.dependency, factor: factors.dependency, points: round(100 * weights.dependency * factors.dependency, 2) },
+    { key: 'bottleneck', label: FACTOR_NAME.bottleneck, weight: weights.bottleneck, factor: factors.bottleneck, points: round(100 * weights.bottleneck * factors.bottleneck, 2) },
   ];
 
   const score = round(contributions.reduce((sum, contribution) => sum + contribution.points, 0), 2);
-  const overdue = hoursUntil(task.dueAt, context.now) < 0;
+  const ownHoursLeft = hoursUntil(task.dueAt, context.now);
+  const overdue = ownHoursLeft < 0;
   const hoursToDeadline = hoursUntil(effectiveDueAt, context.now);
   const windowIndex =
     context.config.strategy === 'edf'
@@ -159,12 +162,32 @@ export function calculatePriority(
       : Math.floor(Math.max(0, hoursToDeadline) / Math.max(1, context.config.deadlineWindowHours));
   const top = [...contributions].sort((a, b) => b.points - a.points)[0];
   const summaryParts = [
-    overdue ? 'overdue' : `due in ${Math.max(0, Math.round(hoursUntil(task.dueAt, context.now)))}h`,
+    overdue ? 'overdue' : `due in ${Math.max(0, Math.round(ownHoursLeft))}h`,
     `${round(task.remainingHours, 1)}h remaining`,
   ];
   if (blocks > 0) summaryParts.push(`blocks ${blocks} task${blocks === 1 ? '' : 's'}`);
   if (deadline?.inherited) summaryParts.push(`needed ${round(deadline.pulledForwardHours, 1)}h earlier to unblock dependants`);
-  if (context.bottleneck.window) summaryParts.push('in a bottleneck window');
+  if (context.bottleneck.window) summaryParts.push('in a crowded stretch');
+
+  const bottleneckWindow = context.bottleneck.window;
+  const facts: PriorityFacts = {
+    availableHoursBeforeDeadline: round(pressure.availableHours, 2),
+    slackHours: round(pressure.availableHours - task.remainingHours, 2),
+    hoursUntilOwnDeadline: round(ownHoursLeft, 2),
+    hoursUntilEffectiveDeadline: round(hoursToDeadline, 2),
+    blocksCount: blocks,
+    downstreamCount: deadline?.downstreamCount ?? 0,
+    criticalPathHours: round(deadline?.criticalPathHours ?? task.remainingHours, 2),
+    pulledForwardHours: round(deadline?.pulledForwardHours ?? 0, 2),
+    inherited: deadline?.inherited ?? false,
+    overdue,
+    inBottleneck: !!bottleneckWindow,
+    bottleneckEndAt: bottleneckWindow?.endAt ?? null,
+    bottleneckDeficitHours: round(bottleneckWindow?.deficitHours ?? 0, 2),
+    bottleneckAvailableHours: round(bottleneckWindow?.availableHours ?? 0, 2),
+    bottleneckDemandHours: round(bottleneckWindow?.demandHours ?? 0, 2),
+    bottleneckTaskCount: bottleneckWindow?.taskIds.length ?? 0,
+  };
 
   return {
     score,
@@ -173,6 +196,7 @@ export function calculatePriority(
     overdue,
     blocksCount: blocks,
     summary: `${task.title}: ${summaryParts.join(', ')}. Main driver: ${top.label.toLowerCase()}.`,
+    facts,
     effectiveDueAt,
     deadlineInherited: deadline?.inherited ?? false,
     downstreamCount: deadline?.downstreamCount ?? 0,
@@ -240,40 +264,56 @@ export function assessRisk(
   const slackHours = round(availableHours - task.remainingHours, 2);
   const reasons: string[] = [];
 
-  if (overdue) reasons.push('Deadline has passed.');
+  if (overdue) reasons.push(`The deadline passed on ${formatDateTime(task.dueAt)}.`);
   if (deadline?.inherited) {
     reasons.push(
-      `Needs to finish ${round(deadline.pulledForwardHours, 1)}h earlier than its own deadline to keep dependent work on time.`,
+      `It needs to finish by ${formatDateTime(deadline.effectiveDueAt)} — ${formatHours(round(deadline.pulledForwardHours, 1))} before its own deadline — so the tasks that wait on it can stay on time.`,
     );
   }
-  if (slackHours < 0) reasons.push(`Only ${availableHours}h available before the required finish time but ${round(task.remainingHours, 1)}h remain.`);
-  if (task.dependencies.some((dep) => !dep.completed)) reasons.push('Waiting on unfinished prerequisite work.');
-  if (bottleneckContribution >= 0.5) reasons.push('Falls inside a detected workload bottleneck.');
-  if (constraintHours >= 0 && constraintHours <= config.urgencyScaleHours) reasons.push(`Needed within ${Math.ceil(constraintHours)}h.`);
+  if (slackHours < 0) {
+    reasons.push(
+      availableHours <= 0
+        ? `No free study time before ${formatDateTime(constraint)} for the ${formatHours(round(task.remainingHours, 1))} of work — ${formatHours(round(-slackHours, 1))} short.`
+        : `Only ${formatHours(availableHours)} of free study time before ${formatDateTime(constraint)} for ${formatHours(round(task.remainingHours, 1))} of work — ${formatHours(round(-slackHours, 1))} short.`,
+    );
+  }
+  const unfinishedDeps = task.dependencies.filter((dep) => !dep.completed);
+  if (unfinishedDeps.length > 0) {
+    reasons.push(`Waiting on ${unfinishedDeps.map((dep) => `“${dep.title}”`).join(' and ')} to be finished first.`);
+  }
+  if (bottleneckContribution >= 0.5) {
+    reasons.push('The work due by this deadline is more than the study time you have free — a crowded stretch.');
+  }
+  if (constraintHours >= 0 && constraintHours <= config.urgencyScaleHours) {
+    reasons.push(`Due within the next ${Math.max(1, Math.ceil(constraintHours))} hours.`);
+  }
 
   let level: RiskLevel = 'safe';
-  let label = 'Safe';
+  let label = 'On track';
   const bufferRatio = task.remainingHours > 0 ? slackHours / task.remainingHours : 1;
 
   if (overdue || slackHours < 0) {
     level = 'overdue';
-    label = overdue ? 'Overdue' : 'Infeasible';
+    label = overdue ? 'Overdue' : "Won't fit";
   } else if (bufferRatio < config.risk.highBufferRatio || bottleneckContribution >= 0.75) {
     level = 'critical';
-    label = 'Critical';
+    label = 'At risk';
   } else if (bufferRatio < config.risk.mediumBufferRatio || bottleneckContribution >= 0.4) {
     level = 'high';
-    label = 'High risk';
+    label = 'Tight';
   } else if (constraintHours <= config.urgencyScaleHours * 2 || bottleneckContribution > 0) {
     level = 'medium';
-    label = 'Medium risk';
-  } else {
+    label = 'Watch';
+  } else if (bufferRatio < 1) {
     level = 'low';
-    label = 'Low risk';
+    label = 'Comfortable';
+  } else {
+    level = 'safe';
+    label = 'On track';
   }
 
   if (reasons.length === 0) {
-    reasons.push('Enough available time remains under current assumptions.');
+    reasons.push('There is enough free study time before the deadline under current assumptions.');
   }
 
   return { level, label, reasons, slackHours: overdue ? round(ownHoursLeft, 2) : slackHours };

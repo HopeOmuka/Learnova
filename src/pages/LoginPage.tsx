@@ -57,15 +57,15 @@ export function LoginPage() {
         <div className="eyebrow">Academic Workload Intelligence</div>
         <img className="login-logo" src={logo} alt="Learnova - Plan, Prioritize, Achieve" />
         <p className="hero-copy">
-          A study plan that explains itself: it respects deadlines, limited time and prerequisite work,
-          shows how confident it is, and tells you what would change its advice.
+          A study plan that explains itself: it respects deadlines, limited time and work that must
+          be finished first, shows how confident it is, and tells you what would change its advice.
           Local-first Node.js with an internal SQLite database on this PC.
         </p>
         <PlanPreview />
         <div className="hero-grid">
-          <div className="hero-card"><span className="hero-num">01</span><strong>Priority engine</strong><span>Urgency, workload, dependencies, bottlenecks.</span></div>
-          <div className="hero-card"><span className="hero-num">02</span><strong>Honest confidence</strong><span>On-time probabilities under overruns.</span></div>
-          <div className="hero-card"><span className="hero-num">03</span><strong>Explainable plans</strong><span>Every recommendation, with counterfactuals.</span></div>
+          <div className="hero-card"><span className="hero-num">01</span><strong>Priorities in plain words</strong><span>Deadline pressure, amount of work, unlocks and crowded weeks.</span></div>
+          <div className="hero-card"><span className="hero-num">02</span><strong>Honest confidence</strong><span>How often each task still finishes on time when a week goes wrong.</span></div>
+          <div className="hero-card"><span className="hero-num">03</span><strong>Plans that explain themselves</strong><span>Every recommendation says why — and what would change it.</span></div>
         </div>
         <div className="demo-note">
           <strong>Demo accounts · password123</strong>

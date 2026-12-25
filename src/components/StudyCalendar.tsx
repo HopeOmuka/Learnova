@@ -1,4 +1,5 @@
 import { useMemo, useState, type KeyboardEvent } from 'react';
+import { riskFallbackLabel } from '../lib/plan';
 
 export interface CalendarSession {
   title: string;
@@ -14,6 +15,7 @@ export interface CalendarDeadline {
   courseName: string;
   dueAt: string;
   riskLevel?: string;
+  riskLabel?: string;
 }
 
 interface Props {
@@ -171,7 +173,11 @@ export function StudyCalendar({ sessions, deadlines = [] }: Props) {
                     <strong>{d.title}</strong>
                     <div className="muted small">{d.courseName} · due {timeOf(d.dueAt)}</div>
                   </div>
-                  {d.riskLevel && <span className={`risk risk-${d.riskLevel}`}>{d.riskLevel}</span>}
+                  {d.riskLevel && (
+                    <span className={`risk risk-${d.riskLevel}`} title={d.riskLabel ?? riskFallbackLabel(d.riskLevel)}>
+                      {d.riskLabel ?? riskFallbackLabel(d.riskLevel)}
+                    </span>
+                  )}
                 </div>
               ))}
             </div>

@@ -209,10 +209,10 @@ def procedure_page(slide):
     steps = [
         ("1", "Ingest", "tasks, progress and availability"),
         ("2", "Inherit", "deadlines pulled backwards along dependency chains"),
-        ("3", "Score", "urgency, workload, dependency and bottleneck pressure"),
+        ("3", "Score", "urgency, workload, dependency; named in plain words in the app"),
         ("4", "Rank", "deadline windows first, then the score"),
         ("5", "Schedule", "chunked, admission-controlled study sessions"),
-        ("6", "Explain", "reasons, confidence and what would flip the advice"),
+        ("6", "Explain", "plain reasons with real hours, confidence and what would flip the advice"),
     ]
     for index, (number, name, note) in enumerate(steps):
         y = 4.4 + index * 2.15

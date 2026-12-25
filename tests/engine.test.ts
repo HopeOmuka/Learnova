@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { analyzeWorkload, DEFAULT_CONFIG, normalizeConfig } from '../shared/engine/index';
+import { analyzeWorkload, DEFAULT_CONFIG, FACTOR_NAME, normalizeConfig } from '../shared/engine/index';
 import { randomScenario, runEvaluationSuite } from '../shared/engine/comparison';
 import { runTermSimulation } from '../shared/engine/term_simulation';
 import type { EngineTask, AvailabilitySlot } from '../shared/engine/types';
@@ -188,6 +188,111 @@ describe('counterfactual explanations', () => {
     const a = analyzeWorkload({ now, availability, tasks });
     const b = analyzeWorkload({ now, availability, tasks });
     expect(JSON.stringify(a.counterfactuals)).toBe(JSON.stringify(b.counterfactuals));
+  });
+});
+
+describe('plain-language explanation layer', () => {
+  it('explains every active task with real numbers and friendly factor names', () => {
+    const result = analyzeWorkload({
+      now,
+      availability,
+      tasks: [mk(1, 'Slides', 20, 2), mk(2, 'Outline', 48, 2), mk(3, 'Report', 72, 2, [2])],
+      config: { uncertainty: { samples: 16, seed: 9, effortSigma: 0.35, dropoutProbability: 0.15 } },
+    });
+    expect(result.overview?.steps).toHaveLength(4);
+    expect(result.overview!.steps.every(step => step.text.length > 20)).toBe(true);
+    for (const item of result.tasks.filter(t => t.task.status !== 'completed')) {
+      const explanation = item.explanation!;
+      expect(explanation).toBeDefined();
+      expect(explanation.headline.length).toBeGreaterThan(20);
+      expect(explanation.rankReason.length).toBeGreaterThan(20);
+      expect(explanation.nextStep.length).toBeGreaterThan(10);
+      expect(explanation.factors).toHaveLength(4);
+      expect(explanation.factors.map(f => f.label)).toEqual(Object.values(FACTOR_NAME));
+      for (const factor of explanation.factors) {
+        expect(factor.level).toBeGreaterThanOrEqual(0);
+        expect(factor.level).toBeLessThanOrEqual(1);
+        expect(factor.text.length).toBeGreaterThan(10);
+        expect(['strong', 'moderate', 'slight', 'none']).toContain(factor.strength);
+      }
+      expect(explanation.timeCheck.availableHours).toBeCloseTo(item.priority.facts!.availableHoursBeforeDeadline, 5);
+      expect(explanation.timeCheck.spareHours).toBeCloseTo(
+        explanation.timeCheck.availableHours - explanation.timeCheck.neededHours,
+        1,
+      );
+      const taskUncertainty = result.uncertainty!.tasks.find(t => t.taskId === item.task.id)!;
+      expect(explanation.confidence).not.toBeNull();
+      expect(explanation.confidence!.percent).toBe(Math.round(taskUncertainty.onTimeProbability * 100));
+      expect(explanation.confidence!.text).toMatch(/what-if tries/);
+      expect(explanation.risk.headline.length).toBeGreaterThan(10);
+    }
+  });
+
+  it('uses friendly risk labels for work that will not fit and for overdue work', () => {
+    const result = analyzeWorkload({
+      now,
+      availability: [{ weekday: 4, startMinute: 9 * 60, endMinute: 10 * 60 }],
+      tasks: [mk(1, 'Big task', 24, 5), mk(2, 'Late task', -5, 2)],
+    });
+    const big = result.tasks.find(t => t.task.id === 1)!;
+    const late = result.tasks.find(t => t.task.id === 2)!;
+    expect(big.risk.label).toBe("Won't fit");
+    expect(late.risk.label).toBe('Overdue');
+    expect(big.explanation!.headline).toMatch(/short|no free study time/i);
+    expect(big.explanation!.risk.headline.length).toBeGreaterThan(10);
+    expect(late.explanation!.headline).toMatch(/was due/i);
+    expect(result.summary).not.toMatch(/bottleneck window|weight x factor/i);
+  });
+
+  it('explains rank order through deadline blocks and prerequisites', () => {
+    const result = analyzeWorkload({
+      now,
+      availability,
+      tasks: [mk(1, 'Outline', 72, 2), mk(2, 'Report', 48, 2, [1]), mk(3, 'Slides', 20, 2)],
+    });
+    const byTitle = new Map(result.tasks.map(t => [t.task.title, t]));
+    expect(byTitle.get('Slides')!.explanation!.rankReason).toMatch(/due sooner|comes first/);
+    expect(byTitle.get('Slides')!.priority.rank).toBe(1);
+    expect(byTitle.get('Report')!.explanation!.rankReason).toMatch(/Outline/);
+    expect(byTitle.get('Report')!.explanation!.rankReason).toMatch(/depend|finished first/);
+  });
+
+  it('describes counterfactual margins and flips in plain words', () => {
+    const result = analyzeWorkload({
+      now,
+      availability,
+      tasks: [mk(1, 'Research', 24, 2), mk(2, 'Draft', 48, 3), mk(3, 'Final', 72, 2, [2])],
+    });
+    const counterfactuals = result.counterfactuals!;
+    expect(counterfactuals.marginLabel).toBeTruthy();
+    expect(counterfactuals.marginSummary!.length).toBeGreaterThan(15);
+    expect(counterfactuals.marginSummary!.endsWith('.')).toBe(true);
+    for (const factor of counterfactuals.marginByFactor) {
+      expect(['top', 'runner-up', 'level']).toContain(factor.advantage);
+      expect(factor.text!.length).toBeGreaterThan(10);
+    }
+    for (const flip of counterfactuals.flips) {
+      expect(flip.kindLabel).toBeTruthy();
+      expect(flip.statement).not.toMatch(/null|undefined/);
+      expect(flip.statement.endsWith('.')).toBe(true);
+    }
+  });
+
+  it('summarises how the plan survives a bad week and leaves confidence null without sampling', () => {
+    const tasks = [mk(1, 'Essay', 48, 3), mk(2, 'Problem set', 30, 2)];
+    const plain = analyzeWorkload({ now, availability, tasks });
+    expect(plain.tasks[0].explanation!.confidence).toBeNull();
+    expect(plain.uncertainty).toBeUndefined();
+
+    const noisy = analyzeWorkload({
+      now,
+      availability,
+      tasks,
+      config: { uncertainty: { samples: 12, seed: 3, effortSigma: 0.35, dropoutProbability: 0.15 } },
+    });
+    expect(noisy.uncertainty!.plan.headline).toBeTruthy();
+    expect(noisy.uncertainty!.plan.advice).toMatch(/simulated weeks|what-if/);
+    expect(noisy.tasks[0].explanation!.confidence).not.toBeNull();
   });
 });
 

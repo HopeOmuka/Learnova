@@ -1,4 +1,4 @@
-"""Week 13 entry and documentary appendices for the KSEF research logbook."""
+"""Week 13 and Week 14 entries and documentary appendices for the KSEF research logbook."""
 import json
 from pathlib import Path
 
@@ -86,7 +86,7 @@ WEEK_14 = {
         "rebuilt the board, the slides and this logbook with the new images.",
         "Applied the KSEF writeup guide to the report: the official category name (Computer Science / "
         "Software Engineering), 1.5 line spacing, page borders, 1-inch margins, Level and Sub-County cover "
-        "fields, and an abstract of 266 words inside the required 250-500 range.",
+        "fields, and an abstract of 291 words inside the required 250-500 range.",
         "Re-laid the display board as the classic three-panel KSEF trifold shown in the guide (introduction, "
         "title with materials, procedure and results, then conclusion and future directions), keeping the "
         "three pages print-ready at 40 + 80 + 40 cm by 100 cm.",
@@ -119,16 +119,34 @@ WEEK_14 = {
         "Modernised the Assignments workspace (assignments grouped by urgency, progress editing and turn-in "
         "inside one card) and added an Account page for both roles with profile editing, password change, "
         "workspace statistics and shortcuts.",
+        "Rebuilt the student overview around plain-language explanations (explain.ts): a What you "
+        "should know summary, a four-step How your plan is built strip, and a Why this priority panel "
+        "with a headline quoting real hours and dates, a next step, a time check (free, needed, spare), "
+        "the four checks named in ordinary words with strength labels instead of points, a rank reason, "
+        "a dependency explanation, a what-if confidence box, a friendly risk box and a glossary — no "
+        "formula anywhere on screen.",
+        "Rewrote risk labels, reasons and plan summaries in everyday words (On track, Comfortable, "
+        "Watch, Tight, At risk, Won't fit, Overdue) and turned counterfactual margins into qualitative "
+        "labels and ordered flips (dependency, workload, deadline, sequence) with plain statements; "
+        "updated the tour, login preview, assignments, calendar, availability and teacher plan views to "
+        "match, and expanded the engine tests from 13 to 18 for the explanation layer.",
+        "Verified the rebuilt overview and the other student pages in a headless browser in light, "
+        "dark and phone layouts, with zero console or page errors, and refreshed the screenshots.",
+        "Added a Settings toggle for Show technical details (off by default) so the app speaks in plain "
+        "language first and only shows score numbers, deadline-block rules and simulation counts when the "
+        "user asks for them; simplified the rank and plan-step wording further.",
         "Applied the new Learnova identity: the logo in the top bar, the login page and the favicon, the Deep "
         "Teal / Soft Cyan / Warm Coral palette, and decorative header accents. Reduced form clutter by "
         "opening the class, assignment, review, profile, password and availability editors only on request.",
         "Rebuilt all documents from the scripts in this folder and checked each PDF against its DOCX: page "
         "count, table of contents, figures and the cover date.",
     ],
-    "observation": "Documentation drifts silently. Each file was rebuilt at a different moment, so four "
-                    "documents quoted four different latency numbers and all of them looked plausible. The "
-                    "evaluation JSON and the scalability CSV are now the single source of truth, and a number "
-                    "that is typed by hand instead of generated is treated as a defect.",
+    "observation": "Documentation drifts silently, and so does jargon. Each file was rebuilt at a different "
+                    "moment, so four documents quoted four different latency numbers and all of them looked "
+                    "plausible; similarly, the first score breakdown was accurate and still unreadable to the "
+                    "student who had to act on it. The evaluation JSON and the scalability CSV are now the "
+                    "single source of truth, a number typed by hand instead of generated is treated as a "
+                    "defect, and every sentence on screen is built from the same facts that drive the score.",
     "challenge": "The build machine had changed: no Python, Node.js or LibreOffice were available, and the "
                  "README still pointed at the old H: drive. Reinstalling the toolchain and fixing the paths "
                  "took longer than the text edits, and every PDF had to be re-checked after export because the "
@@ -151,8 +169,9 @@ def _screenshots(doc, base: Path):
               "student plan with its explanation, the class report, and the evaluation page.")
     shots = [
         ("screenshots/student_priority.jpeg",
-         "A1: Student plan. The ranked task list with priority scores, the factor breakdown explaining the "
-         "top recommendation, and the risk reasons.", 15.2),
+         "A1: Student plan. The plain-language overview: What you should know, the four-step How your plan "
+         "is built strip, and the selected task's headline reason, next step, time check, confidence box, "
+         "risk explanation and What would change this plan card.", 15.2),
         ("screenshots/teacher_reports.jpeg",
          "A2: Teacher class report. Workload signals and the completion matrix, using neutral language such "
          "as needs review rather than labels of the student.", 15.2),
@@ -194,7 +213,8 @@ def _documentation(doc, base: Path):
     heading(doc, "B.3 Engine modules", 2)
     table(doc, ["Module", "Contribution"], [
         ["deadlines.ts", "Backward pass that inherits deadlines along dependency chains; downstream breadth and critical path."],
-        ["priority.ts", "The 0–100 score (urgency, workload, dependency impact, bottleneck pressure) and risk assessment."],
+        ["priority.ts", "The 0–100 score (urgency, workload, dependency impact, bottleneck pressure), the facts behind it and risk assessment."],
+        ["explain.ts", "Turns scores, facts, risk and uncertainty into plain-language headlines, factor sentences, rank reasons, time checks, plan steps and confidence statements."],
         ["scheduler.ts", "Chronological, chunked, admission-controlled scheduling with prerequisite gating."],
         ["uncertainty.ts", "Monte Carlo re-planning with effort overruns and interruptions; on-time probabilities and CVaR."],
         ["counterfactual.ts", "Smallest change that would flip the top recommendation; factor margin decomposition."],
@@ -276,7 +296,7 @@ def _documentation(doc, base: Path):
     plain(doc, "npm install                  # install the dependencies", size=10)
     plain(doc, "npm run seed:reset           # rebuild the demo database", size=10)
     plain(doc, "npm start                    # http://localhost:4000", size=10)
-    plain(doc, "npm run test                 # 13 automated tests", size=10)
+    plain(doc, "npm run test                 # 18 automated tests", size=10)
     plain(doc, "npm run evaluate             # regenerate all evaluation data", size=10)
     plain(doc, "The evaluation is deterministic under fixed seeds and a fixed clock, so the numbers above "
               "can be regenerated exactly.", size=10)
@@ -322,7 +342,7 @@ def _checklist(doc):
     heading(doc, "C.4 Judge questions we have prepared for", 2)
     table(doc, ["Question", "Our answer"], [
         ["Is this just a to-do list?", "No: the plan is dependency-aware, deadline-inheriting and measured against EDF; blocked recommendations go from 47.7% to 0% in the benchmark."],
-        ["Did you really build the AI?", "We call it intelligent decision support: a transparent rule-based engine, not a neural network. Every weight and reason is visible, and the evaluation shows what the rule does and does not achieve."],
+        ["Did you really build the AI?", "We call it intelligent decision support: a transparent rule-based engine, not a neural network. The weights and formula are published in the report for audit, while the interface explains every recommendation in plain words without showing the equation, and the evaluation shows what the rule does and does not achieve."],
         ["Are your results significant?", "The on-time difference is not significant and we say so. The blocked-recommendation difference is (p < 0.001), and the closed loop shows the on-time advantage only when a blocked recommendation costs time."],
         ["Why not use Google Classroom / a phone app?", "Those manage submissions; none of them plans a student's week around dependencies, effort and limited time. Learnova is local-first and keeps learner data on the school computer."],
         ["Does it work offline?", "Yes. The database is a file inside the project and the whole app runs on one machine."],

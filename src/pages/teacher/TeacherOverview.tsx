@@ -147,7 +147,7 @@ export function TeacherOverview() {
         </div>
 
         <div className="panel-card">
-          <div className="panel-head"><h2><i className="bi bi-clipboard2-pulse" /> Selected student plan</h2></div>
+          <div className="panel-head"><h2><i className="bi bi-clipboard2-pulse" /> Selected student plan<InfoHint align="right" tip="The student's current ranked tasks. Each line under a task explains in plain words why it sits there." /></h2></div>
           {!selectedStudent && <div className="empty"><i className="bi bi-hand-index" /> Select a student to see their current plan and risks.</div>}
           {selectedStudent && studentQ.isLoading && <div className="empty"><i className="bi bi-hourglass-split" /> Loading analysis…</div>}
           {studentQ.data && (
@@ -157,7 +157,11 @@ export function TeacherOverview() {
               <div className="task-list compact stagger">
                 {studentQ.data.analysis.tasks.filter((t: any) => t.task.status !== 'completed').slice(0, 8).map((item: any) => (
                   <div key={item.task.id} className="list-row">
-                    <div><strong>#{item.priority.rank} {item.task.title}</strong><div className="muted small">{item.task.courseName} · due {fmtDate(item.task.dueAt)}</div></div>
+                    <div>
+                      <strong>#{item.priority.rank} {item.task.title}</strong>
+                      <div className="muted small">{item.task.courseName} · due {fmtDate(item.task.dueAt)}</div>
+                      {item.explanation?.headline && <div className="muted small" style={{ marginTop: '.15rem' }}>{item.explanation.headline}</div>}
+                    </div>
                     <span className={`risk risk-${item.risk.level}`}>{item.risk.label}</span>
                   </div>
                 ))}

@@ -6,6 +6,7 @@ export * from './workload';
 export * from './bottlenecks';
 export * from './deadlines';
 export * from './priority';
+export * from './explain';
 export * from './scheduler';
 export * from './uncertainty';
 export * from './counterfactual';

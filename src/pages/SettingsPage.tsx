@@ -12,7 +12,7 @@ const MOTIONS: Array<{ key: MotionChoice; label: string; icon: string }> = [
 ];
 
 export function SettingsPage() {
-  const { theme, setTheme, motion, setMotion, background, setBackground, reset, resolvedTheme } = useSettings();
+  const { theme, setTheme, motion, setMotion, background, setBackground, technical, setTechnical, reset, resolvedTheme } = useSettings();
 
   return (
     <>
@@ -79,6 +79,22 @@ export function SettingsPage() {
               <span />
             </button>
           </div>
+
+          <div className="setting-row">
+            <div>
+              <strong>Show technical details</strong>
+              <span className="muted small">Show numbers like the 0–100 score, deadline-block rules and simulation counts. Leave this off for the simplest view.</span>
+            </div>
+            <button
+              role="switch"
+              aria-checked={technical}
+              aria-label="Show technical details"
+              className={`switch ${technical ? 'on' : ''}`}
+              onClick={() => setTechnical(!technical)}
+            >
+              <span />
+            </button>
+          </div>
         </div>
 
         <div className="panel-card">
@@ -96,7 +112,7 @@ export function SettingsPage() {
           <div className="report-list">
             <div className="report-item"><strong><i className="bi bi-moon-stars" /> Dark mode is easier at night</strong><span className="muted">It keeps the same colours and contrast, only darker surfaces.</span></div>
             <div className="report-item"><strong><i className="bi bi-pause-circle" /> Reduced motion</strong><span className="muted">Turns off entrances and hover movement without hiding anything.</span></div>
-            <div className="report-item"><strong><i className="bi bi-image" /> Background off</strong><span className="muted">Useful on a slow projector or when you want the plain page.</span></div>
+            <div className="report-item"><strong><i className="bi bi-sliders" /> Technical details</strong><span className="muted">Leave this off for plain language only. Turn it on if you want to see the score numbers and how the engine counted them.</span></div>
           </div>
         </div>
       </section>

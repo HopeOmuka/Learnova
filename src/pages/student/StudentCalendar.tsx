@@ -17,15 +17,15 @@ export function StudentCalendar() {
       <section className="page-intro">
         <div>
           <h1><i className="bi bi-calendar3" /> Calendar</h1>
-          <p className="muted">Your month at a glance: deadlines and recommended study sessions.</p>
+          <p className="muted">Your month at a glance: when work is due and when Learnova suggests you study for it.</p>
         </div>
       </section>
 
       <section className="panel-card">
-        <div className="panel-head"><h2><i className="bi bi-calendar-week" /> Study calendar</h2><span className="muted">Sessions are generated from your priorities and availability.</span></div>
+        <div className="panel-head"><h2><i className="bi bi-calendar-week" /> Study calendar</h2><span className="muted">Sessions follow your task order and the times you marked as free.</span></div>
         <StudyCalendar
           sessions={analysis.schedule.sessions}
-          deadlines={tasks.map((t: any) => ({ id: t.task.id, title: t.task.title, courseName: t.task.courseName, dueAt: t.task.dueAt, riskLevel: t.risk.level }))}
+          deadlines={tasks.map((t: any) => ({ id: t.task.id, title: t.task.title, courseName: t.task.courseName, dueAt: t.task.dueAt, riskLevel: t.risk.level, riskLabel: t.risk.label }))}
         />
       </section>
 
@@ -48,7 +48,7 @@ export function StudentCalendar() {
 
         <div className="panel-card">
           <div className="panel-head"><h2><i className="bi bi-exclamation-triangle" /> Conflicts & warnings</h2></div>
-          {analysis.schedule.conflicts.length === 0 ? <div className="empty"><i className="bi bi-check-circle" /> No conflicts. Your plan is feasible under current assumptions.</div> : (
+          {analysis.schedule.conflicts.length === 0 ? <div className="empty"><i className="bi bi-check-circle" /> No warnings — every task has enough free study time before its deadline.</div> : (
             <div className="conflict-box" style={{ marginTop: 0 }}>
               <ul>{analysis.schedule.conflicts.map((c: any, i: number) => <li key={i} className={`sev-${c.severity}`}>{c.message}</li>)}</ul>
             </div>

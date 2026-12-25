@@ -48,7 +48,7 @@ function buildConflicts(
         type: 'overdue',
         taskId: task.id,
         severity: 'critical',
-        message: `"${task.title}" is overdue (deadline ${formatDateTime(task.dueAt)}).`,
+        message: `"${task.title}" is overdue — it was due ${formatDateTime(task.dueAt)}.`,
       });
     }
     const incompleteDeps = task.dependencies.filter((dep) => !dep.completed);
@@ -57,7 +57,7 @@ function buildConflicts(
         type: 'dependency',
         taskId: task.id,
         severity: 'warning',
-        message: `"${task.title}" is blocked by: ${incompleteDeps.map((dep) => dep.title).join(', ')}.`,
+        message: `"${task.title}" can't start until ${incompleteDeps.map((dep) => `"${dep.title}"`).join(' and ')} ${incompleteDeps.length === 1 ? 'is' : 'are'} finished.`,
       });
     }
     if (info?.plannedCompletionAt && new Date(info.plannedCompletionAt).getTime() > due) {
@@ -65,7 +65,7 @@ function buildConflicts(
         type: 'deadline',
         taskId: task.id,
         severity: 'critical',
-        message: `"${task.title}" is projected to finish after its deadline (${formatDateTime(info.plannedCompletionAt)} > ${formatDateTime(task.dueAt)}).`,
+        message: `"${task.title}" is planned to finish on ${formatDateTime(info.plannedCompletionAt)}, after its deadline at ${formatDateTime(task.dueAt)}.`,
       });
     }
     const inherited = deadlines.get(task.id);
@@ -78,7 +78,7 @@ function buildConflicts(
         type: 'dependency',
         taskId: task.id,
         severity: 'warning',
-        message: `"${task.title}" finishes after the time needed to keep its dependent work on schedule (${formatDateTime(inherited.effectiveDueAt)}).`,
+        message: `"${task.title}" finishes after ${formatDateTime(inherited.effectiveDueAt)}, the time it needs to be done so the tasks that wait on it stay on time.`,
       });
     }
   }
@@ -88,7 +88,7 @@ function buildConflicts(
       type: 'unscheduled',
       taskId: item.taskId,
       severity: 'critical',
-      message: `"${item.title}" has ${formatHours(item.minutes / 60)} that could not fit into the available study time before its deadline.`,
+      message: `"${item.title}" has ${formatHours(item.minutes / 60)} of work with no free study slot before its deadline.`,
     });
   }
 
@@ -260,10 +260,10 @@ export function generateSchedule(
   const totalScheduledMinutes = sessions.reduce((sum, session) => sum + session.minutes, 0);
   const summary =
     feasibility === 'feasible'
-      ? `Feasible plan: ${sessions.length} session${sessions.length === 1 ? '' : 's'} scheduled (${formatHours(totalScheduledMinutes / 60)}).`
+      ? `Everything fits: ${sessions.length} study session${sessions.length === 1 ? '' : 's'}${sessions.length > 0 ? ` (${formatHours(totalScheduledMinutes / 60)})` : ''} planned before the deadlines.`
       : feasibility === 'tight'
-        ? `Tight plan: ${sessions.length} sessions scheduled with ${conflicts.length} warning${conflicts.length === 1 ? '' : 's'}.`
-        : `Infeasible under current assumptions: ${formatHours(unscheduled.reduce((s, u) => s + u.minutes, 0) / 60)} could not be scheduled.`;
+        ? `It fits, but barely: ${sessions.length} session${sessions.length === 1 ? '' : 's'} planned, with ${conflicts.length} warning${conflicts.length === 1 ? '' : 's'} to check.`
+        : `Some work won't fit: ${formatHours(unscheduled.reduce((sum, item) => sum + item.minutes, 0) / 60)} of work has no free study slot before its deadline.`;
 
   return {
     plan: {

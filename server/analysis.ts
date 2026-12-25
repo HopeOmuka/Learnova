@@ -127,7 +127,7 @@ export function saveRun(studentId: number, trigger: string, result: AnalysisResu
       item.priority.rank,
       item.risk.level,
       JSON.stringify(item.risk.reasons),
-      item.priority.summary,
+      item.explanation?.headline ?? item.priority.summary,
       JSON.stringify(item.priority.factors),
       item.plannedCompletionAt,
       result.generatedAt,

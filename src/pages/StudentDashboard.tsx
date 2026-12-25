@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../api';
 import { useAuth } from '../AuthContext';
 import { StudyCalendar } from '../components/StudyCalendar';
+import { riskFallbackLabel } from '../lib/plan';
 import type { AnalysisResult, AvailabilitySlot } from '@shared/engine';
 
 function fmtHours(h: number) {
@@ -126,8 +127,8 @@ export function StudentDashboard() {
         <section className="panel-card">
           <div className="panel-head"><h2>What you should know</h2><span className="muted">Simple summary</span></div>
           <div className="report-list">
-            <div className="report-item"><strong>{tasks[0] ? `Start with: ${tasks[0].task.title}` : 'You are all caught up!'}</strong><span className="muted">{tasks[0] ? `It has the highest priority right now because of deadline/workload/dependencies.` : 'No active assignments need attention.'}</span></div>
-            <div className="report-item"><strong>{w.overdueTasks > 0 ? `${w.overdueTasks} task(s) are overdue.` : 'No overdue tasks.'}</strong><span className="muted">{w.overdueTasks > 0 ? 'Turn them in or update progress so Learnova can replan.' : 'Keep following your schedule to stay on track.'}</span></div>
+            <div className="report-item"><strong>{tasks[0] ? `Start with: ${tasks[0].task.title}` : 'You are all caught up!'}</strong><span className="muted">{tasks[0] ? (tasks[0].explanation?.headline ?? 'It needs attention sooner than the other tasks right now.') : 'No active assignments need attention.'}</span></div>
+            <div className="report-item"><strong>{w.overdueTasks > 0 ? `${w.overdueTasks} task${w.overdueTasks === 1 ? ' is' : 's are'} past the deadline.` : 'No overdue tasks.'}</strong><span className="muted">{w.overdueTasks > 0 ? 'Turn them in or update progress so Learnova can replan.' : 'Keep following your planned sessions to stay on track.'}</span></div>
             <div className="report-item"><strong>Plan status: {analysis.schedule.feasibility}.</strong><span className="muted">{analysis.schedule.summary}</span></div>
           </div>
         </section>
@@ -135,7 +136,7 @@ export function StudentDashboard() {
         <section className="stats-grid">
           <div className="stat-card"><div className="stat-label">Active tasks</div><div className="stat-value">{w.activeTasks}</div><div className="stat-sub">{w.completedTasks} completed</div></div>
           <div className="stat-card"><div className="stat-label">Remaining work</div><div className="stat-value">{fmtHours(w.totalRemainingHours)}</div><div className="stat-sub">{fmtHours(w.availableHours7d)} available in 7 days</div></div>
-          <div className="stat-card"><div className="stat-label">Overdue / risk</div><div className="stat-value">{w.overdueTasks}</div><div className="stat-sub">{analysis.bottlenecks.length} bottleneck window{analysis.bottlenecks.length === 1 ? '' : 's'}</div></div>
+          <div className="stat-card"><div className="stat-label">Overdue</div><div className="stat-value">{w.overdueTasks}</div><div className="stat-sub">{analysis.bottlenecks.length === 0 ? 'No crowded stretches' : `${analysis.bottlenecks.length} crowded stretch${analysis.bottlenecks.length === 1 ? '' : 'es'}`}</div></div>
           <div className="stat-card"><div className="stat-label">Plan status</div><div className="stat-value" style={{ fontSize: '1.4rem', textTransform: 'capitalize' }}>{analysis.schedule.feasibility}</div><div className="stat-sub">{analysis.schedule.sessions.length} sessions planned</div></div>
         </section>
 
@@ -314,12 +315,12 @@ export function StudentDashboard() {
           <div className="panel-head"><h2>Study calendar</h2><span className="muted">See your plan across the month.</span></div>
           <StudyCalendar
             sessions={analysis.schedule.sessions}
-            deadlines={tasks.map(t => ({ id: t.task.id, title: t.task.title, courseName: t.task.courseName, dueAt: t.task.dueAt, riskLevel: t.risk.level }))}
+            deadlines={tasks.map(t => ({ id: t.task.id, title: t.task.title, courseName: t.task.courseName, dueAt: t.task.dueAt, riskLevel: t.risk.level, riskLabel: t.risk.label || riskFallbackLabel(t.risk.level) }))}
           />
         </section>
 
         <section className="panel-card">
-          <div className="panel-head"><h2>Study availability</h2><span className="muted">The scheduler only uses these hours.</span></div>
+          <div className="panel-head"><h2>Study availability</h2><span className="muted">Your plan only uses these hours.</span></div>
           <div className="avail-grid">
             {availability.map((slot, idx) => (
               <div key={idx} className="avail-row">

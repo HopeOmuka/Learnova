@@ -173,7 +173,7 @@ def panel_two():
         ("3", "Score", "urgency, workload,\ndependency, bottleneck"),
         ("4", "Rank", "deadline windows,\nthen score"),
         ("5", "Schedule", "chunked, admission-\ncontrolled sessions"),
-        ("6", "Explain", "reasons, confidence,\nwhat would flip it"),
+        ("6", "Explain", "plain reasons, confidence,\nwhat would flip it"),
     ]
     for i, (num, name, desc) in enumerate(steps):
         col = i % 2
@@ -191,7 +191,8 @@ def panel_two():
          size=14.6, color=TEAL_DARK, weight="bold", ha="center")
     text(ax, lx + lw / 2, 20.7, "urgency · workload · dependency · bottleneck",
          size=11.2, color=TEAL_DARK, ha="center")
-    text(ax, lx, 14.6, "Every factor is shown, in points and in words.", size=11.6, color=MUTED)
+    text(ax, lx, 14.6, "In the app each check is explained in plain words with real hours.",
+         size=11.6, color=MUTED)
 
     # Right column: results --------------------------------------------------
     rx, rw = 42.4, 34.8

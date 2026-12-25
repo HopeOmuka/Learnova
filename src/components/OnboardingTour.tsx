@@ -242,27 +242,27 @@ export const STUDENT_TOUR: TourStep[] = [
   },
   {
     title: 'Your plan, ranked',
-    body: 'Each row is a task with a rank, a priority score out of 100 and a confidence chip. Click any row to see its full explanation on the right.',
+    body: 'Each row is a task with its place in the queue, a priority score out of 100, a plain risk label and an on-time chance. Click any row to see its full explanation on the right.',
     target: '[data-tour="task-list"]',
   },
   {
     title: 'Why this priority?',
-    body: 'Every recommendation is broken down into four factors: deadline urgency, remaining workload, dependency impact and bottleneck pressure. Nothing is hidden in a black box.',
+    body: 'The explanation uses four plain checks — Deadline pressure, Amount of work, Unlocks other work and Crowded study time — plus a time check that compares the free hours before the deadline with the work still needed. Nothing is hidden in a formula.',
     target: '[data-tour="explain"]',
   },
   {
     title: 'What would change this plan?',
-    body: 'This is the part most planners cannot do. Learnova searches for the smallest change that would flip the order - less work on the runner-up, an earlier deadline - so you can challenge the advice instead of just accepting it.',
+    body: 'Learnova re-ranks your tasks with one small change at a time — some progress on the top task, a deadline moved a little, a dependency removed — and reports the smallest change that would swap the order. You can challenge the advice instead of just accepting it.',
     target: '[data-tour="counterfactuals"]',
   },
   {
     title: 'How confident is the plan?',
-    body: 'Because estimates are never exact, Learnova re-plans the week many times with overruns and lost evenings. The percentage is the share of those futures in which the task still finishes on time.',
+    body: 'Because estimates are never exact, Learnova replays your week 48 times with some work running long and some study time disappearing. The percentage is how often the task still finished before its deadline in those what-if weeks.',
     target: '[data-tour="uncertainty"]',
   },
   {
     title: 'Where your week goes',
-    body: 'This is the concrete timetable the plan produces, and below it the bottleneck windows where too much work collides with too little time.',
+    body: 'This is the timetable the plan produces. Below it, crowded stretches show where the work due is more than the free study time you have.',
     target: '[data-tour="sessions"]',
   },
 ];

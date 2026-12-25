@@ -91,31 +91,60 @@ def build():
               "Availability. A gear icon opens Settings, the name opens the Account page, and Tour replays "
               "the guided tour. The first page to open after school is Overview.")
     heading(doc, "3.1 Overview: what should I do now?", 2)
-    body(doc, "The overview begins with a short summary: how many tasks are active, how many hours remain, "
-              "how many deadlines fall in the next two days and whether any week is overloaded. Below the "
-              "summary is the ranked plan. The first card is the recommended next task. It shows the "
-              "priority score, the deadline, the remaining hours and a sentence that explains the main "
-              "reason, for example: \"" + "Data collection plan is due in 80 hours, 2.0 hours remain and it "
-              "blocks 3 later tasks. Main driver: dependency impact.\"")
-    body(doc, "The score ring shows the priority score from 0 to 100. The coloured bar under the card shows "
-              "the four factors: deadline urgency, workload pressure, dependency impact and bottleneck "
-              "pressure. A student can see which factor pushed the task up. If a deadline was inherited "
-              "from a later task, the card says so in plain words: \"Moved earlier because the final report "
-              "depends on it.\"")
+    body(doc, "The Overview page answers three questions in order: what to work on, why it is first, and "
+              "what would change the advice. Every number is explained in plain words, and the scoring "
+              "formula itself is never shown on screen.")
+    body(doc, "What you should know opens the page with three cards: the task to start and a one-sentence "
+              "reason built from real hours and the deadline (for example, \"It needs 2h 30m and there is "
+              "about 5h 30m of spare study time before Mon 28 Dec, 15:04.\"), whether anything is overdue "
+              "or looks tight, and the plan status: Everything fits, Fits but barely, or Doesn't fit yet.")
+    body(doc, "How your plan is built explains the whole engine in four short cards: what is due and how "
+              "much work is left, the free study time your weekly availability gives you, whether any "
+              "crowded stretch has more work due than time available, and how deadlines and study slots "
+              "are ordered. Prerequisites always come before the work that waits on them.")
+    body(doc, "Prioritized tasks lists each task in order with a friendly risk label (On track, Comfortable, "
+              "Watch, Tight, At risk, Won't fit or Overdue), an on-time chance badge from the what-if weeks, "
+              "its due date, remaining hours and progress. Click any task to open its reasons on the right.")
+    body(doc, "Why this priority? explains the selected task without using a formula:")
     bullets(doc, [
-        "Work on the first task, or choose another card if you disagree with the reason.",
-        "Use the progress control on the card to record how much you have completed.",
-        "Open Assignments to read the teacher's instructions and submit work.",
+        "A one-sentence headline quoting real hours and the deadline, followed by a suggested next step.",
+        "The priority score from 0 to 100 with a colour band and legend: the four checks are named in "
+        "plain words (Deadline pressure, Amount of work, Unlocks other work, Crowded study time) and "
+        "marked Strong, Moderate, Small or Not a factor.",
+        "A time check showing free study time before the deadline, work still needed, and the spare time "
+        "left — or how many hours short the task is.",
+        "One sentence per check using the actual hours, dates and dependencies, a rank reason (for "
+        "example, \"It falls in an earlier 24-hour deadline block than ...\"), and the prerequisite list.",
+        "If things don't go to plan: the share of the 48 what-if replays in which the task still finished "
+        "on time, the median and 9-in-10 finish times, and the average lateness. In those replays work "
+        "sometimes takes longer and some study slots disappear.",
+        "The risk label in a matching colour with its headline, advice, reasons and planned finish time.",
+    ])
+    body(doc, "What would change this plan? takes the top recommendation and the runner-up and shows how "
+              "firm the lead is, which checks separate them, and the smallest changes that would swap "
+              "the order — enough progress on the top task, an earlier deadline, or removing what waits "
+              "on it. When the two are practically tied, the card says which rule breaks the tie.")
+    body(doc, "When to study next lists the upcoming planned sessions in order. Crowded stretches either "
+              "shows where work due is more than the free time before a deadline, with the hours short, "
+              "or states that every task fits. At the bottom, What the numbers mean opens a glossary "
+              "that defines every score, label, percentage and term used on the page.")
+    bullets(doc, [
+        "Work on the first task, or choose another row if its reasons do not fit your week.",
+        "Update progress in Assignments; the remaining hours and the whole plan recalculate.",
+        "Open Calendar to see the sessions and any deadline warnings.",
     ])
 
     heading(doc, "3.2 Assignments: progress and submission", 2)
-    body(doc, "The Assignments page lists every assignment in the student's classes with its due date, "
-              "estimated hours, remaining hours and status. Each row can be expanded to show the "
-              "instructions, the prerequisites and the submission area.")
-    body(doc, "To submit, type a response in the text box or paste a link to a document, then press Submit. "
-              "The status changes to Submitted and the teacher can review it. A submission can be replaced "
-              "until the teacher grades it. The page shows the teacher's feedback and grade when they are "
-              "available.")
+    body(doc, "The Assignments page opens with a summary of assignments, turned-in work, overdue items and "
+              "graded work. Below it, assignments are grouped by urgency and can be searched, filtered "
+              "(All, To do, Turned in, Graded) and sorted by due date, title or class. Each card shows the "
+              "class, due date and countdown, estimated hours, remaining hours, percent done and a status: "
+              "Not started, In progress or Completed. Small information icons explain each number.")
+    body(doc, "To update progress, choose Update progress, move the slider and Save; this sends one change "
+              "and recalculates the plan. To submit, choose Turn in work, type a response or paste a link "
+              "to a document, then press Turn in. The status changes to Turned in and the teacher can "
+              "review it. A submission can be unsubmitted until it is graded. The teacher's feedback and "
+              "grade appear on the same card when they are available.")
     body(doc, "Progress is separate from submission. A student might have finished the research and "
               "submitted a draft while the final report is still at 40 percent. Updating progress changes "
               "the remaining hours, which changes the plan. This is the main habit that makes the tool "
@@ -125,18 +154,21 @@ def build():
     body(doc, "The Calendar page shows the study sessions that the engine has scheduled, day by day. Each "
               "session names the task, the start and end time and the number of hours. Sessions respect "
               "prerequisites: a session for a draft never appears before the research session that "
-              "unlocks it.")
-    body(doc, "If the engine cannot fit a task before its deadline, the page shows a conflict message "
-              "instead of a false session. The message names the task, the hours needed and the hours "
-              "available, and suggests reducing the estimate, moving the deadline or adding study time. "
-              "This honesty is deliberate: a plan that hides a problem is worse than no plan.")
+              "unlocks it. Selecting a day lists its sessions and deadlines, with each deadline shown "
+              "under its friendly risk label.")
+    body(doc, "If the engine cannot fit a task before its deadline, the Calendar's warnings panel says so "
+              "in plain words, names the task, the hours needed and the hours available, and suggests "
+              "reducing the estimate, moving the deadline or adding study time. When everything fits, the "
+              "panel says that every task has enough free study time before its deadline. This honesty is "
+              "deliberate: a plan that hides a problem is worse than no plan.")
 
     heading(doc, "3.4 Availability: when can I study?", 2)
     body(doc, "The Availability page contains a weekly grid. A student marks the hours when study is "
               "realistic on each day, for example Monday to Friday from 18:00 to 20:00 and Saturday from "
               "09:00 to 12:00. The engine uses this grid for every schedule, so an honest grid produces a "
               "realistic plan. A grid that claims ten hours every evening produces a plan that nobody can "
-              "follow.")
+              "follow. A short panel below the grid explains how the weekly total affects your plan, and "
+              "saving re-checks every deadline and replans.")
     bullets(doc, [
         "Add a block by choosing the day, the start time and the end time.",
         "Remove a block with the delete button beside it.",
@@ -159,8 +191,10 @@ def build():
     body(doc, "The Account page shows the student's profile details, lets them change their password and "
               "summarises their workspace: classes, tasks, submitted work and average progress. Settings "
               "(the gear icon) controls the theme (light, dark or follow the computer), motion (full or "
-              "reduced animation) and the decorative page background. The choices are stored in the browser "
-              "and apply immediately to both workspaces.")
+              "reduced animation), the decorative page background and Show technical details. Technical "
+              "details are off by default so the plan stays in plain language; turn them on if you want to "
+              "see score numbers and rule details. The choices are stored in the browser and apply "
+              "immediately to both workspaces.")
     page_break(doc)
 
     heading(doc, "4. The Teacher Workspace", 1)
@@ -240,13 +274,17 @@ def build():
         "workload warning. Explain that the language describes the work, not the student.",
         "Minute 3. Open Classes & Assignments and show an assignment with a prerequisite. Explain that a "
         "deadline list would rank the final task first even though it cannot be started.",
-        "Minute 4. Sign in as Hope and open Overview. Read the top recommendation and its reason aloud.",
-        "Minute 5. Open the factor bars and the inherited-deadline note. Show that the student can see why "
-        "the task moved up.",
-        "Minute 6. Update the progress on the top task and watch the plan change. This is the replanning "
-        "loop.",
-        "Minute 7. Open Calendar and show that no session starts before its prerequisite finishes.",
-        "Minute 8. Open Class chat, pin an announcement and answer a student question in its comments.",
+        "Minute 4. Sign in as Hope and open Overview. Read the What you should know cards and the "
+        "headline reason for the top task aloud.",
+        "Minute 5. Walk through the four-step How your plan is built strip, then open the Time check and "
+        "one check's sentence. Point out that the reason uses real hours and dates and never shows a "
+        "formula.",
+        "Minute 6. Open If things don't go to plan for the on-time chance, then What would change this "
+        "plan? to show the smallest change that would swap the top two tasks.",
+        "Minute 7. Open Assignments, move the progress slider on the top task and save; return to Overview "
+        "or Calendar to show the plan change. This is the replanning loop.",
+        "Minute 8. Open Calendar and show that no session starts before its prerequisite finishes, then "
+        "open Class chat, pin an announcement and answer a student question in its comments.",
         "Minute 9. Sign back in as the teacher and open Evaluation. Run the suite and point out the "
         "headline: 0 percent blocked first recommendations against 47.7 percent for EDF.",
         "Minute 10. Open the comparison table and explain the honest result: on-time completion is "

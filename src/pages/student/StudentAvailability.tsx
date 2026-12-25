@@ -33,7 +33,7 @@ export function StudentAvailability() {
       <section className="page-intro">
         <div>
           <h1><i className="bi bi-clock" /> Study availability</h1>
-          <p className="muted">Tell Learnova when you can actually study. The scheduler only uses these hours.</p>
+          <p className="muted">Tell Learnova when you can actually study. Your plan only uses these hours.</p>
         </div>
         <div className="user-chip">
           <i className="bi bi-calendar-week" /> {Math.round(weeklyMinutes / 60)}h per week
@@ -83,8 +83,8 @@ export function StudentAvailability() {
       <section className="panel-card">
         <div className="panel-head"><h2><i className="bi bi-graph-up" /> How this affects your plan</h2></div>
         <div className="report-list">
-          <div className="report-item"><strong><i className="bi bi-calendar-check" /> {Math.round(weeklyMinutes / 60)} hours available each week.</strong><span className="muted">More realistic availability produces a more trustworthy schedule.</span></div>
-          <div className="report-item"><strong><i className="bi bi-arrow-repeat" /> Saving recalculates your priorities and sessions.</strong><span className="muted">If the plan becomes infeasible, Learnova will tell you which tasks cannot fit.</span></div>
+          <div className="report-item"><strong><i className="bi bi-calendar-check" /> {Math.round(weeklyMinutes / 60)} hours of free study time each week.</strong><span className="muted">This is the time Learnova is allowed to plan into. It can never book more study time than you add here.</span></div>
+          <div className="report-item"><strong><i className="bi bi-arrow-repeat" /> Saving re-checks every deadline and rebuilds your plan.</strong><span className="muted">If some work stops fitting before its deadline, it shows up under Warnings on the Calendar page and the affected tasks are marked in your overview.</span></div>
         </div>
       </section>
     </>

@@ -10,6 +10,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
     document.documentElement.dataset.motion = stored.motion || 'full';
     document.documentElement.dataset.background = stored.background === false ? 'off' : 'on';
+    document.documentElement.dataset.technical = stored.technical ? 'on' : 'off';
   } catch (error) {
     document.documentElement.dataset.theme = 'light';
   }

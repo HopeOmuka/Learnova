@@ -6,6 +6,16 @@ export type RiskLevel = 'overdue' | 'critical' | 'high' | 'medium' | 'low' | 'sa
 
 export type Feasibility = 'feasible' | 'tight' | 'infeasible';
 
+export type FactorKey = 'urgency' | 'workload' | 'dependency' | 'bottleneck';
+
+/** Friendly names used everywhere a factor is shown to a person. */
+export const FACTOR_NAME: Record<FactorKey, string> = {
+  urgency: 'Deadline pressure',
+  workload: 'Amount of work',
+  dependency: 'Unlocks other work',
+  bottleneck: 'Crowded study time',
+};
+
 export interface AvailabilitySlot {
   id?: number;
   weekday: number; // 0 = Sunday ... 6 = Saturday
@@ -78,12 +88,18 @@ export interface UncertaintyReport {
     expectedTardinessHours: number;
     /** Mean total tardiness of the worst 5% of sampled plans. */
     cvar95TardinessHours: number;
+    /** One-sentence plain summary of how well the plan survives a bad week. */
+    headline?: string;
+    /** What to do about it, in plain words. */
+    advice?: string;
   };
 }
 
 export interface Counterfactual {
   kind: 'workload' | 'deadline' | 'dependency' | 'sequence';
   statement: string;
+  /** Short plain-language label for the kind of change. */
+  kindLabel?: string;
   /** The task the statement changes. */
   taskId: number;
   /** The task that currently ranks first. */
@@ -92,18 +108,28 @@ export interface Counterfactual {
   deltaHours: number | null;
 }
 
+export interface CounterfactualMarginFactor {
+  key: keyof PriorityFactors;
+  label: string;
+  topPoints: number;
+  runnerUpPoints: number;
+  delta: number;
+  /** Which of the two tasks gets more from this factor. */
+  advantage?: 'top' | 'runner-up' | 'level';
+  /** Plain sentence for this factor's part in the margin. */
+  text?: string;
+}
+
 export interface CounterfactualReport {
   topTaskId: number;
   runnerUpTaskId: number | null;
   /** Score gap between #1 and #2. */
   margin: number;
-  marginByFactor: Array<{
-    key: keyof PriorityFactors;
-    label: string;
-    topPoints: number;
-    runnerUpPoints: number;
-    delta: number;
-  }>;
+  /** Plain-language description of the gap, e.g. "a narrow lead". */
+  marginLabel?: string;
+  /** Plain summary of which reasons put one task ahead of the other. */
+  marginSummary?: string;
+  marginByFactor: CounterfactualMarginFactor[];
   flips: Counterfactual[];
 }
 
@@ -147,6 +173,41 @@ export interface PriorityContribution {
   points: number;
 }
 
+/**
+ * The concrete numbers behind a task's score, kept so the interface can
+ * explain a recommendation in plain words (hours free, hours short, how many
+ * tasks wait on it) without re-deriving anything from the formula.
+ */
+export interface PriorityFacts {
+  /** Free study hours between now and the deadline the score uses. */
+  availableHoursBeforeDeadline: number;
+  /** Free hours minus remaining work. Negative means the work cannot fit. */
+  slackHours: number;
+  /** Hours from now until the task's own deadline (negative when overdue). */
+  hoursUntilOwnDeadline: number;
+  /** Hours from now until the effective deadline (own or inherited). */
+  hoursUntilEffectiveDeadline: number;
+  /** Tasks that directly wait on this one and are not finished yet. */
+  blocksCount: number;
+  /** All tasks that wait on this one, directly or indirectly. */
+  downstreamCount: number;
+  /** Remaining hours on the longest chain of work that includes this task. */
+  criticalPathHours: number;
+  /** Hours earlier than its own deadline this task must finish, if pulled forward. */
+  pulledForwardHours: number;
+  /** True when later work forces this task to finish before its own deadline. */
+  inherited: boolean;
+  /** True when the task's own deadline has already passed. */
+  overdue: boolean;
+  /** True when the task falls inside a detected crowded window. */
+  inBottleneck: boolean;
+  bottleneckEndAt: string | null;
+  bottleneckDeficitHours: number;
+  bottleneckAvailableHours: number;
+  bottleneckDemandHours: number;
+  bottleneckTaskCount: number;
+}
+
 export interface PriorityResult {
   score: number;
   rank: number;
@@ -155,6 +216,8 @@ export interface PriorityResult {
   overdue: boolean;
   blocksCount: number;
   summary: string;
+  /** The numbers behind the score, for plain-language explanations. */
+  facts?: PriorityFacts;
   /** Earliest moment this task must finish, after dependency inheritance. */
   effectiveDueAt?: string;
   /** True when the effective deadline is earlier than the task's own deadline. */
@@ -252,6 +315,77 @@ export interface TaskAnalysis {
   risk: RiskResult;
   scheduledMinutes: number;
   plannedCompletionAt: string | null;
+  /** Everything the interface needs to explain this task in plain language. */
+  explanation?: TaskExplanation;
+}
+
+/** How strongly one factor applies, in words. */
+export type Strength = 'strong' | 'moderate' | 'slight' | 'none';
+
+export interface ExplanationStep {
+  icon: string;
+  title: string;
+  text: string;
+}
+
+export interface ExplanationFactor {
+  key: FactorKey;
+  label: string;
+  /** 0..1 strength used for the bar. */
+  level: number;
+  strength: Strength;
+  strengthLabel: string;
+  /** One plain sentence with this task's real numbers. */
+  text: string;
+}
+
+export interface TaskExplanation {
+  /** One-sentence plain summary of why this task matters now. */
+  headline: string;
+  /** Why it sits at its rank, relative to the task just above or below. */
+  rankReason: string;
+  /** One concrete next action. */
+  nextStep: string;
+  timeCheck: {
+    availableHours: number;
+    neededHours: number;
+    spareHours: number;
+    headline: string;
+    inherited: boolean;
+    inheritedNote: string | null;
+  };
+  factors: ExplanationFactor[];
+  dependency: {
+    directCount: number;
+    downstreamCount: number;
+    criticalPathHours: number;
+    doneByAt: string;
+    pulledForwardHours: number;
+    inherited: boolean;
+    text: string;
+  };
+  crowding: {
+    inBottleneck: boolean;
+    text: string;
+  };
+  risk: {
+    label: string;
+    tone: RiskLevel;
+    headline: string;
+    advice: string;
+  };
+  /** Present when the uncertainty layer ran. */
+  confidence: {
+    percent: number;
+    label: string;
+    tone: 'good' | 'mid' | 'low';
+    text: string;
+  } | null;
+}
+
+/** The whole plan explained as four plain steps. */
+export interface PlanOverview {
+  steps: ExplanationStep[];
 }
 
 export interface PlanChanges {
@@ -288,6 +422,8 @@ export interface AnalysisResult {
   uncertainty?: UncertaintyReport;
   /** "What would change this plan?" report for the top recommendation. */
   counterfactuals?: CounterfactualReport;
+  /** Four-step plain-language account of how the plan was built. */
+  overview?: PlanOverview;
 }
 
 export interface EvaluationMetrics {

@@ -5,11 +5,12 @@
  */
 export function PlanPreview() {
   const factors: Array<[string, number, string]> = [
-    ['Deadline urgency', 88, 'teal'],
-    ['Remaining workload', 71, 'blue'],
-    ['Dependency impact', 54, 'amber'],
-    ['Bottleneck pressure', 32, 'violet'],
+    ['Deadline pressure', 88, 'teal'],
+    ['Amount of work', 71, 'blue'],
+    ['Unlocks other work', 54, 'amber'],
+    ['Crowded study time', 32, 'violet'],
   ];
+  const strengthWord = (value: number) => (value >= 70 ? 'Strong' : value >= 40 ? 'Moderate' : 'Small');
   return (
     <div className="plan-preview" aria-hidden="true">
       <div className="pp-window">
@@ -21,7 +22,7 @@ export function PlanPreview() {
           <div>
             <div className="pp-kicker">Next up · #1</div>
             <div className="pp-title">Biology practical report</div>
-            <div className="pp-meta">due Fri 16:00 · 2.5h left · blocks 1 task</div>
+            <div className="pp-meta">due Fri 16:00 · 2.5h left · unlocks 1 task</div>
           </div>
           <div className="pp-score">82<span>/100</span></div>
         </div>
@@ -32,7 +33,7 @@ export function PlanPreview() {
               <div className="pp-bar-track">
                 <i className={`pp-fill ${tone}`} style={{ width: `${value}%`, animationDelay: `${180 + index * 140}ms` }} />
               </div>
-              <b>{Math.round(value * 0.35)}</b>
+              <b>{strengthWord(value)}</b>
             </div>
           ))}
         </div>

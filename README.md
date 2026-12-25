@@ -99,25 +99,27 @@ After seeding:
 
 ### Student
 1. Sign in as Hope, Emmanuel, or Amina.
-2. Read the plain-language “What you should know” summary.
-3. Review prioritized tasks, the score ring, priority mix, dependencies, and explanation panel.
-4. Open “My assignments & turn in work”, add a note/link, and click **Turn in** (Google Classroom-style). You can unsubmit later.
-5. Update progress/remaining hours; the plan recalculates.
-6. Edit study availability and save; schedule replans.
-7. Check the month calendar, bottlenecks, conflicts, and schedule sessions.
-8. Open **Chat**: pick a class, read the pinned announcement, comment on a post, edit or delete your own post, and watch the unread badge in the top bar clear once you read the class.
+2. Read the plain-language **What you should know** cards: what to start first and why (with real hours and the deadline), whether anything is tight, and the plan status.
+3. Walk through **How your plan is built** (four plain steps: what's due, time you have, crowded stretches, order and study slots).
+4. Click tasks in **Prioritized tasks** and read **Why this priority?**: the headline reason, next step, priority score colour band and legend (no formula), **Time check** (free vs needed vs spare), the four checks in plain words with strength labels, the rank reason, dependencies, **If things don't go to plan** (48 what-if replays, median/p90 finish, average late), and the friendly risk label (On track, Comfortable, Watch, Tight, At risk, Won't fit, Overdue).
+5. Read **What would change this plan?** (margin summary, qualitative bars and the smallest changes that swap the top two), **When to study next**, **Crowded stretches**, and open **What the numbers mean** for the glossary.
+6. Open **My assignments**: search/filter, read the status labels and info hints, update progress with edit-then-save, and turn in work (you can unsubmit until it is graded).
+7. Edit study availability and save; the plan replans and any deadline warning appears on Calendar.
+8. Check the month calendar (sessions and deadlines with friendly risk labels), the warnings panel, and planned sessions.
+9. Open **Chat**: pick a class, read the pinned announcement, comment on a post, edit or delete your own post, and watch the unread badge in the top bar clear once you read the class.
+10. Open the gear icon for **Settings** (light/dark/system theme, reduced motion, background on/off) and your name for **Account**.
 
 ### Teacher
 1. Sign in as teacher.
 2. **Classes & Assignments**: create a class, enroll a student by email, and post assignments (due date, estimated hours, optional prerequisites).
-3. **Reports**: see plain-language attention items and the colour-coded completion matrix.
+3. **Reports**: see plain-language attention items and the colour-coded completion matrix; the selected student plan also shows the plain-language headline for each task.
 4. Click a student to inspect their current plan.
 5. **Submissions**: see turned-in/missing work, open links, leave feedback, and grade.
 6. **Class chat**: choose a class, post a pinned announcement (use the Pin toggle), pin or delete any post, answer in the comments, and see unread counts on the class cards.
 7. Run the synthetic evaluation (Learnova vs EDF) from Reports.
 
 ### Appearance and account
-- The gear icon opens **Settings**: light, dark or system theme; full or reduced motion; page background on or off. Everything is stored in the browser and survives a reload.
+- The gear icon opens **Settings**: light, dark or system theme; full or reduced motion; page background on or off; and **Show technical details** (off by default) if you want score numbers and engine-rule details. Everything is stored in the browser and survives a reload.
 - Click your name for **Account**: profile details, password change, workspace statistics and shortcuts.
 
 ## Tests
@@ -126,6 +128,11 @@ After seeding:
 $env:Path = "$env:LOCALAPPDATA\Programs\nodejs;$env:Path"
 npm test
 ```
+
+The suite has 18 Vitest tests: ranking and scheduling invariants, prerequisite-before-start over random
+scenarios, uncertainty bounds and reproducibility, counterfactual determinism, term-simulation
+reproducibility, and the plain-language explanation layer (headlines, time checks, friendly factor names
+and risk labels, rank reasons, confidence statements, plan steps and counterfactual wording).
 
 ## Architecture
 
@@ -140,34 +147,44 @@ Backend (Express + Node.js)
         |
         v
 Workload Intelligence Engine (shared TypeScript)
-  Workload Analyzer
-  Bottleneck & Deadline-Risk Detector
-  Adaptive Priority Calculator
-  Constraint-Aware Scheduler
-  Explanation & Replanning/Diff
+  Workload Analyzer (workload.ts)
+  Bottleneck & Deadline-Risk Detector (bottlenecks.ts, deadlines.ts)
+  Adaptive Priority Calculator + PriorityFacts (priority.ts)
+  Constraint-Aware Scheduler (scheduler.ts)
+  Monte Carlo Uncertainty (uncertainty.ts)
+  Counterfactual Search (counterfactual.ts)
+  Plain-Language Explanation Layer (explain.ts)
         |
         v
 Data Layer (SQLite, local file)
-  users, classes, enrollments, assignments, student_tasks,
+  users, sessions, classes, enrollments, assignments, student_tasks,
   dependencies, availability, schedule_runs, schedule_sessions,
-  analysis_history
+  analysis_history, class_messages, class_message_comments, class_reads
 ```
 
-## Scoring model (initial transparent rule-based version)
+## Engine reference (developer-only; the interface never shows the formula)
 
-Priority score:
+The interface explains every recommendation in plain words using `shared/engine/explain.ts`: a
+headline built from real hours and dates, a time check (free study time before the deadline, work
+needed, spare or short hours), the four checks named in ordinary words with strength labels, a rank
+reason, a dependency note, a confidence sentence built from the what-if replays, a friendly risk label
+(On track, Comfortable, Watch, Tight, At risk, Won't fit, Overdue), a four-step "How your plan is built"
+strip, and counterfactual flips with qualitative margins. A glossary ("What the numbers mean") defines
+every term on the page.
+
+For audit and the evaluation, the underlying score in `shared/engine/priority.ts` is:
 
 ```text
 P = 100 * (0.35*U + 0.30*W + 0.20*D + 0.15*B)
 ```
 
 Where:
-- `U` = deadline urgency (`1 / (1 + h/H)`, overdue handled explicitly)
-- `W` = normalized remaining workload
-- `D` = dependency impact (downstream tasks blocked)
-- `B` = bottleneck contribution
+- `U` = deadline pressure from slack before the effective deadline (24-hour scale)
+- `W` = normalised remaining workload
+- `D` = dependency impact (downstream breadth and critical-path depth)
+- `B` = crowded study time (bottleneck) contribution
 
-Weights are initial hypotheses and are configurable in code (`shared/engine/index.ts`).
+Weights are design hypotheses and are configurable in `DEFAULT_CONFIG` (`shared/engine/analysis.ts`).
 
 ## Evaluation
 

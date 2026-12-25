@@ -21,6 +21,17 @@ function dueLabel(iso: string) {
 const RING_RADIUS = 52;
 const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
 
+const STATUS_TEXT: Record<string, string> = {
+  not_started: 'Not started',
+  in_progress: 'In progress',
+  completed: 'Completed',
+};
+
+function statusLabel(status: string | undefined): string {
+  if (!status) return 'Not started';
+  return STATUS_TEXT[status] ?? status.replace(/_/g, ' ');
+}
+
 export function StudentAssignments() {
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ['student-bootstrap'], queryFn: api.studentBootstrap });
@@ -218,7 +229,7 @@ export function StudentAssignments() {
                               <span className="course-chip"><i className="bi bi-book" /> {t.class_name}</span>
                               <span className="meta-chip"><i className="bi bi-clock" /> {fmtDate(t.due_at)}</span>
                               <span className={`countdown ${when.tone}`}><i className="bi bi-alarm" /> {when.text}</span>
-                              <span className="meta-chip"><i className="bi bi-hourglass" /> {fmtHours(Number(t.estimated_hours))} estimated</span>
+                              <span className="meta-chip"><i className="bi bi-hourglass" /> {fmtHours(Number(t.estimated_hours))} estimated<InfoHint tip="The total time this assignment is expected to take from start to finish. It is an estimate, not a timer." /></span>
                             </div>
                           </div>
                         </div>
@@ -235,9 +246,9 @@ export function StudentAssignments() {
                     <div className="assignment-progress">
                       <div className="progress-bar"><div style={{ width: `${Math.round(t.progress)}%` }} /></div>
                       <div className="progress-caption">
-                        <span><i className="bi bi-graph-up" /> {Math.round(t.progress)}% complete</span>
-                        <span><i className="bi bi-hourglass" /> {fmtHours(Number(t.remaining_hours))} left</span>
-                        <span><i className="bi bi-list-check" /> {t.status?.replace('_', ' ')}</span>
+                        <span><i className="bi bi-graph-up" /> {Math.round(t.progress)}% done<InfoHint tip="How much of the assignment you have finished so far. 100% means the work is done." /></span>
+                        <span><i className="bi bi-hourglass" /> {fmtHours(Number(t.remaining_hours))} left<InfoHint tip="The study time still left on this assignment. Saving a lower number frees time in your plan." /></span>
+                        <span><i className="bi bi-list-check" /> {statusLabel(t.status)}<InfoHint tip="Not started = no progress yet; In progress = started but still working; Completed = turned in or marked done." /></span>
                       </div>
                     </div>
 
@@ -263,7 +274,7 @@ export function StudentAssignments() {
                       <div className="assignment-editor">
                         <div className="editor-grid">
                           <label>
-                            <span>Progress <b className="tracker-progress-value">{progressDraft.progress}%</b></span>
+                            <span>Progress <b className="tracker-progress-value">{progressDraft.progress}%</b><InfoHint tip="Drag to show how much of the assignment you have finished so far." /></span>
                             <input
                               type="range" min={0} max={100} value={progressDraft.progress}
                               className="progress-slider"
@@ -273,7 +284,7 @@ export function StudentAssignments() {
                             <div className="slider-scale" aria-hidden="true"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
                           </label>
                           <label>
-                            <span>Remaining hours</span>
+                            <span>Remaining hours<InfoHint tip="How much study time is still left. Lower it as you finish parts of the work, then press Save so the plan updates." /></span>
                             <div className="stepper">
                               <button type="button" onClick={() => setDraft(t, { remainingHours: Math.max(0, progressDraft.remainingHours - 0.5) })} aria-label="Half an hour less"><i className="bi bi-dash-lg" /></button>
                               <input

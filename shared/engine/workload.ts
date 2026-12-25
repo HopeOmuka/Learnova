@@ -82,15 +82,15 @@ export function buildWorkloadSummary(
 
 export function summarizeWorkload(workload: WorkloadSummary): string {
   if (workload.activeTasks === 0) {
-    return 'No active tasks. The workload is clear.';
+    return 'No active tasks — nothing is waiting to be done.';
   }
   const pressure = workload.availableHours7d - workload.totalRemainingHours;
   const pressureText =
     pressure >= 0
-      ? `${formatHours(pressure)} of buffer in the next 7 days`
-      : `${formatHours(Math.abs(pressure))} short in the next 7 days`;
+      ? `you have ${formatHours(pressure)} of spare study time in the next 7 days`
+      : `you are ${formatHours(Math.abs(pressure))} short of study time in the next 7 days`;
   const next = workload.nextDeadline
-    ? `Next deadline: ${workload.nextDeadline.title} in ${formatHours(Math.max(0, workload.nextDeadline.hoursUntil))}.`
+    ? `Next deadline: "${workload.nextDeadline.title}" in ${formatHours(Math.max(0, workload.nextDeadline.hoursUntil))}.`
     : 'No upcoming deadline.';
-  return `${workload.activeTasks} active task${workload.activeTasks === 1 ? '' : 's'}, ${formatHours(workload.totalRemainingHours)} remaining, ${pressureText}. ${next}`;
+  return `${workload.activeTasks} active task${workload.activeTasks === 1 ? ' needs' : 's need'} ${formatHours(workload.totalRemainingHours)} of work; ${pressureText}. ${next}`;
 }

@@ -1,6 +1,7 @@
 import { bottleneckContribution, detectBottlenecks } from './bottlenecks';
 import { buildCounterfactuals } from './counterfactual';
 import { computeDeadlineInfo } from './deadlines';
+import { buildTaskExplanation, explainConfidence, explainPlan, rankReasonFor } from './explain';
 import { assessRisk, calculatePriority, rankTasks } from './priority';
 import { generateSchedule, type SchedulerOutput } from './scheduler';
 import { samplePlan, type PlanOutcome } from './uncertainty';
@@ -168,16 +169,26 @@ export function analyzeWorkload(input: {
   const core = runPlan(tasks, input.availability, now, config);
   const { ranked, scheduleOutput, bottlenecks, deadlines } = core;
 
-  const analyses: TaskAnalysis[] = ranked.map((item) => {
+  const analyses: TaskAnalysis[] = ranked.map((item, index) => {
     const info = scheduleOutput.taskInfo.get(item.task.id);
     const bottleneck = core.bottleneckById.get(item.task.id);
     const risk = assessRisk(item.task, now, input.availability, config, bottleneck?.contribution ?? 0, deadlines.get(item.task.id));
+    const effectiveDueAt = item.priority.effectiveDueAt ?? item.task.dueAt;
+    const explanation = buildTaskExplanation({
+      task: item.task,
+      priority: item.priority,
+      risk,
+      now,
+      effectiveDueAt,
+    });
+    explanation.rankReason = rankReasonFor(index, ranked);
     return {
       task: item.task,
       priority: item.priority,
       risk,
       scheduledMinutes: info?.scheduledMinutes ?? 0,
       plannedCompletionAt: info?.plannedCompletionAt ?? null,
+      explanation,
     };
   });
 
@@ -208,7 +219,7 @@ export function analyzeWorkload(input: {
 
   const summaryParts = [summarizeWorkload(workload), scheduleOutput.plan.summary];
   if (bottlenecks.length > 0) {
-    summaryParts.push(`${bottlenecks.length} bottleneck window${bottlenecks.length === 1 ? '' : 's'} detected.`);
+    summaryParts.push(`${bottlenecks.length} crowded stretch${bottlenecks.length === 1 ? '' : 'es'} found where work due is more than your free study time.`);
   }
 
   const result: AnalysisResult = {
@@ -219,6 +230,7 @@ export function analyzeWorkload(input: {
     schedule: scheduleOutput.plan,
     config,
     summary: summaryParts.join(' '),
+    overview: explainPlan({ workload, bottlenecks, schedule: scheduleOutput.plan, config }),
   };
 
   const uncertaintyConfig = config.uncertainty;
@@ -235,6 +247,11 @@ export function analyzeWorkload(input: {
         planOutcome(runPlan(perturbedTasks, perturbedAvailability, now, config)),
       effectiveDueAt,
     });
+    for (const item of analyses) {
+      if (!item.explanation) continue;
+      const taskUncertainty = result.uncertainty.tasks.find((entry) => entry.taskId === item.task.id);
+      item.explanation.confidence = explainConfidence(taskUncertainty, result.uncertainty.samples);
+    }
   }
 
   if (config.counterfactuals !== false && config.strategy !== 'edf' && ranked.length >= 2) {
@@ -295,15 +312,25 @@ export function diffPlans(previous: AnalysisResult | null, next: AnalysisResult,
     if (prevStart && prevStart !== s.startAt) sessionsMoved += 1;
   }
 
+  const statusWord = (value: string | null | undefined): string =>
+    value === 'feasible'
+      ? 'everything fits'
+      : value === 'tight'
+        ? 'it fits, but barely'
+        : value === 'infeasible'
+          ? "some work doesn't fit yet"
+          : 'no plan yet';
+
   const summary: string[] = [];
-  if (addedTasks.length) summary.push(`New tasks: ${addedTasks.join(', ')}.`);
-  if (removedTasks.length) summary.push(`Removed/completed: ${removedTasks.join(', ')}.`);
-  if (priorityChanges.length) summary.push(`${priorityChanges.length} priority change${priorityChanges.length === 1 ? '' : 's'} detected.`);
-  if (sessionsAdded || sessionsRemoved || sessionsMoved) summary.push(`Schedule updated: +${sessionsAdded} / -${sessionsRemoved} sessions, ${sessionsMoved} moved.`);
+  if (addedTasks.length) summary.push(`New assignments: ${addedTasks.join(', ')}.`);
+  if (removedTasks.length) summary.push(`Finished or removed: ${removedTasks.join(', ')}.`);
+  if (priorityChanges.length) summary.push(`${priorityChanges.length} task${priorityChanges.length === 1 ? '' : 's'} changed place or score.`);
+  if (sessionsAdded || sessionsRemoved || sessionsMoved) summary.push(`Study sessions updated: ${sessionsAdded} new, ${sessionsRemoved} removed, ${sessionsMoved} moved.`);
   if (previous?.schedule.feasibility !== next.schedule.feasibility) {
-    summary.push(`Feasibility changed: ${previous?.schedule.feasibility ?? 'none'} -> ${next.schedule.feasibility}.`);
+    summary.push(`Plan status changed from “${statusWord(previous?.schedule.feasibility)}” to “${statusWord(next.schedule.feasibility)}”.`);
   }
-  if (summary.length === 0) summary.push('No material plan changes detected.');
+  const changed = summary.length > 0;
+  if (!changed) summary.push('Nothing important changed in your plan.');
 
   return {
     trigger,
@@ -316,6 +343,6 @@ export function diffPlans(previous: AnalysisResult | null, next: AnalysisResult,
     sessionsMoved,
     previousFeasibility: previous?.schedule.feasibility ?? null,
     feasibility: next.schedule.feasibility,
-    changed: summary[0] !== 'No material plan changes detected.',
+    changed,
   };
 }

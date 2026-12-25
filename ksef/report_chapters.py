@@ -94,9 +94,11 @@ def chapter_one(doc):
     heading(doc, "1.6 Scope and Limitations", 2)
     body(doc, "The system covers accounts, classes, assignments, per-student progress, submission, teacher "
               "feedback and grading, a weekly availability template, a class discussion stream with pinned "
-              "announcements and comments, a light/dark appearance setting, the workload engine, study "
-              "schedules and class reports. It runs on one computer or a school local-area network and stores "
-              "data in an embedded SQLite database.")
+              "announcements and comments, a light/dark appearance setting, a plain-language explanation "
+              "layer (headline reasons, a time check, risk labels, confidence statements, a what-would-change-"
+              "this-plan card and a glossary), the workload engine, study schedules and class reports. It "
+              "runs on one computer or a school local-area network and stores data in an embedded SQLite "
+              "database.")
     body(doc, "It is not a full learning management system. It has no private messaging, video lessons, parent "
               "accounts, cloud synchronisation or native mobile app. The engine is rule-based, not "
               "machine-learned: it does not predict grades or diagnose difficulties. Evaluation uses "
@@ -182,9 +184,16 @@ def chapter_two(doc):
     body(doc, "A recommendation is only useful if the user can understand and challenge it. Research on "
               "explanation argues that good explanations answer the questions users actually have: why this "
               "recommendation, why not another, and what would change the answer (Miller, 2019). Learnova "
-              "shows a factor breakdown, a plain-language summary and a note when a deadline was inherited. "
-              "Because the rule is transparent, a student can see that a task moved up because it blocks later "
-              "work, not because the system has judged their ability.")
+              "keeps the scoring equation out of the student interface and instead builds every explanation "
+              "from the same facts that drove the score: a headline quoting the real hours and deadline, a "
+              "time check comparing free study time with the work needed, the four checks named in plain "
+              "words (Deadline pressure, Amount of work, Unlocks other work, Crowded study time) with "
+              "strength labels rather than weights, the rank reason inside a deadline block, the dependency "
+              "list, a confidence statement expressed as the share of simulated weeks that finished on time, "
+              "risk labels in everyday words (On track, Comfortable, Watch, Tight, At risk, Won't fit, "
+              "Overdue), and a counterfactual card that states the smallest change that would swap the top "
+              "two. Because the rule is transparent, a student can see that a task moved up because it blocks "
+              "later work, not because the system has judged their ability.")
     body(doc, "Local-first software keeps the primary copy of data on the user's device and treats the network "
               "as an enhancement (Kleppmann et al., 2019). This improves privacy, reduces dependence on "
               "connectivity and lowers cost, which matters where laboratories have limited bandwidth and "
@@ -325,6 +334,15 @@ def chapter_three(doc):
     body(doc, "The weights reflect design priorities rather than fitting to the evaluation data: urgency "
               "matters most, but workload and dependency together carry half the score. Section 4.4 tests "
               "whether the exact values are fragile.")
+    body(doc, "The formula is kept for audit and for the evaluation; it is not shown in the student "
+              "interface. A dedicated explanation layer (explain.ts) converts the factors, the facts "
+              "computed while scoring (available study time before the effective deadline, whether the "
+              "deadline was inherited, the downstream task count, critical-path hours and the deadline-window "
+              "index) and the risk assessment into plain-language sentences that quote real hours, dates and "
+              "counts. For each task the interface shows a headline, a next step, a time check, the four "
+              "checks by name with a strength label and one concrete sentence each, the rank reason, the "
+              "dependency note and a confidence statement. Risk labels are everyday words rather than "
+              "grades: On track, Comfortable, Watch, Tight, At risk, Won't fit and Overdue.")
 
     heading(doc, "3.5.3 Ranking and Scheduling", 3)
     body(doc, "A raw score is not enough for a safe order. A task due tomorrow with a score of 40 should not "
@@ -370,26 +388,37 @@ def chapter_three(doc):
     heading(doc, "3.5.5 Counterfactual Explanations", 3)
     body(doc, "A factor bar answers what contributed, but not what would change the advice. For the top "
               "recommendation the engine searches for the smallest single change that flips the order: the "
-              "hours removed from the runner-up's remaining work, how much earlier the runner-up's deadline "
-              "would have to be, or what happens once the top task's prerequisite is complete. Every candidate "
+              "hours removed from the runner-up's remaining work (or added as progress on the top task), "
+              "how much earlier the runner-up's deadline would have to be, what happens if the top task's "
+              "dependency is removed, and what comes next once the top task is finished. Every candidate "
               "is ranked by re-running the real rules - deadline windows, the score and the topological pass - "
               "with bisection over the magnitude, so the flip point respects exactly the rules that produced "
               "the recommendation. The search is local: it changes one task at a time and holds availability "
               "fixed. Alongside it, the engine reports the score margin between first and second place "
-              "decomposed by factor, which shows which factor actually separates them.")
+              "decomposed by factor. The interface presents that margin as a plain label from practically "
+              "tied to a strong lead, qualitative bars, and at most three flips ordered dependency, "
+              "workload, deadline and sequence, each written as an if-then sentence a student can act on.")
 
     heading(doc, "3.6 Implementation and Interface", 2)
     body(doc, "The frontend uses React 19 with React Router, TanStack Query and Recharts; the backend uses "
               "Node.js 22, Express 5 and Zod; SQLite is accessed through node:sqlite; the engine is written in "
               "TypeScript and tested with Vitest. The interface follows three principles: separate the roles, "
               "show the reason and keep the language supportive. Students have an overview, an assignments "
-              "page, a study calendar and an availability editor. Teachers have reports, class and assignment "
-              "management, submissions and an evaluation page.")
+              "page, a study calendar, a class chat, an availability editor, an account page and settings "
+              "(light, dark or system theme, reduced motion, the page background and an optional Show "
+              "technical details control that is off by default). Teachers have reports, "
+              "class and assignment management, submissions, class chat, an account page, settings and an "
+              "evaluation page. The font, icons and artwork are bundled and the Content-Security-Policy allows "
+              "only same-origin resources, so the application runs without an internet connection.")
     body(doc, "Colour distinguishes states, not people. A red cell in the completion matrix means missing or "
-              "overdue work; it does not mean the student is weak. Student text names the task and the reason, "
-              "for example: \"Data collection plan: due in 80h, 2.0h remaining, blocks 3 tasks. Main driver: "
-              "dependency impact.\" Teacher reports use phrases such as \"needs review\" and \"workload is "
-              "high this week\".")
+              "overdue work; it does not mean the student is weak. Student text names the task and the reason "
+              "in plain words, for example: \"It needs 2h 30m and there is about 5h 30m of spare study time "
+              "before Mon 28 Dec, 15:04.\" The overview opens with three take-away cards, then a four-step "
+              "strip that explains the whole engine (what is due, time available, crowded stretches, and how "
+              "order and study slots are set), followed by the ranked list and the selected task's reasons, "
+              "time check, confidence and risk, the what-if card, planned sessions, crowded stretches and a "
+              "glossary. Teacher reports use phrases such as \"needs review\" and \"workload is high this "
+              "week\".")
 
     heading(doc, "3.7 Evaluation Design", 2)
     body(doc, "Both conditions used the same tasks, availability and scheduler. Learnova used all four "
@@ -427,13 +456,17 @@ def chapter_three(doc):
               "sampler against itself.")
 
     heading(doc, "3.8 Testing and Ethics", 2)
-    body(doc, "Automated tests cover deadline inheritance, ranking, scheduling and the evaluation suite. The "
-              "TypeScript compiler checks the codebase and the production build is run before packaging. The "
-              "API was tested with scripted requests using seeded student and teacher accounts: sign in, "
-              "create a class, enroll a student, create an assignment with a prerequisite, submit work, give "
-              "feedback, post and pin stream messages, comment, mark a class read, and confirm that outsider "
-              "accounts receive 403 or 404 responses and that the student's plan updates. The demo database is "
-              "recreated by a seed script so the test can be repeated.")
+    body(doc, "Automated tests cover deadline inheritance, ranking, scheduling, the plain-language "
+              "explanation layer (headlines, factor sentences, time checks, rank reasons, friendly risk "
+              "labels, confidence statements, plan steps and counterfactual wording) and the evaluation "
+              "suite. The TypeScript compiler checks the codebase and the production build is run before "
+              "packaging. The API was tested with scripted requests using seeded student and teacher "
+              "accounts: sign in, create a class, enroll a student, create an assignment with a prerequisite, "
+              "submit work, give feedback, post and pin stream messages, comment, mark a class read, and "
+              "confirm that outsider accounts receive 403 or 404 responses and that the student's plan "
+              "updates. The interface was then walked through in a headless browser in light, dark and phone "
+              "layouts with zero console or page errors. The demo database is recreated by a seed script so "
+              "the test can be repeated.")
     body(doc, "The system stores names, email addresses, progress and submission text. It does not collect "
               "grades from other systems, location or biometric data. The demo accounts are fictional. A real "
               "deployment would require the school to inform students and parents, restrict access to the "
@@ -628,8 +661,9 @@ def chapter_four(doc):
               "is not supported by the data.")
     body(doc, "Second, Learnova's main benefit is decision quality. A recommendation that cannot be started is "
               "not useful. Eliminating blocked first recommendations is a large, significant improvement, and "
-              "it addresses the moment when a student opens the application and asks what to do. The factor "
-              "breakdown and inheritance note make that recommendation explainable, which is the other half of "
+              "it addresses the moment when a student opens the application and asks what to do. The "
+              "plain-language explanation layer (headline reason, time check, confidence and counterfactual "
+              "card) and the inheritance note make that recommendation explainable, which is the other half of "
               "the design goal.")
     body(doc, "Third, inheritance matters when a chain is the bottleneck. The fixed scenario and the chain "
               "family show that pulling prerequisites forward can protect downstream work. The effect is "
@@ -641,11 +675,14 @@ def chapter_four(doc):
               "teacher a basis for a conversation and for adjusting the timing of future work.")
 
     heading(doc, "4.9 System Verification and Limitations", 2)
-    body(doc, "The final build passed the TypeScript compiler, the production build and the automated engine "
-              "tests. A manual API walkthrough confirmed that a teacher can create a class, enroll a student, "
-              "create an assignment with a prerequisite, review a submission and return feedback, and that the "
-              "student's plan and the teacher's reports update. The evaluation page runs the same suite as the "
-              "command-line script and exports JSON, so the numbers can be reproduced live.")
+    body(doc, "The final build passed the TypeScript compiler, the production build and the eighteen "
+              "automated engine tests. A manual API walkthrough confirmed that a teacher can create a class, "
+              "enroll a student, create an assignment with a prerequisite, review a submission and return "
+              "feedback, and that the student's plan and the teacher's reports update. The rebuilt student "
+              "overview and the other student pages were walked through in a headless browser in light, dark "
+              "and phone layouts; the pages loaded with zero console or page errors, and the selected-task "
+              "panel and the plan after saving progress were checked. The evaluation page runs the same suite "
+              "as the command-line script and exports JSON, so the numbers can be reproduced live.")
     body(doc, "The evaluation is a simulation, not a classroom trial. The tasks, estimates and availability "
               "are synthetic and the students are fictional, so the results describe the algorithm under "
               "stated assumptions, not changes in real achievement. No formal usability study was conducted, "
@@ -680,14 +717,16 @@ def chapter_five(doc):
 
     heading(doc, "5.2 Conclusions by Objective", 2)
     body(doc, "The workload model is implemented as a typed engine input and an eleven-table relational "
-              "schema. The priority rule is transparent and published as a formula with factor contributions "
-              "and plain-language summaries. The scheduler respects prerequisites, chunks work into realistic "
-              "sessions, applies admission control and produces replanning diffs. Uncertainty sampling "
-              "reports on-time probabilities and worst-case tardiness, and counterfactual search explains "
-              "what would change the advice. The application runs locally "
-              "with one command and separates student and teacher pages. The evaluation uses 44 paired runs, "
-              "fixed scenarios, sensitivity analysis, scalability measurement and an explicit limitations "
-              "section. Each objective is therefore supported by a concrete artefact and by evidence.")
+              "schema. The priority rule is transparent and published as a formula for audit, while the "
+              "interface explains it in plain words: headline reasons, a time check, named checks with "
+              "strength labels, confidence and counterfactual statements, and a glossary. The scheduler "
+              "respects prerequisites, chunks work into realistic sessions, applies admission control and "
+              "produces replanning diffs in plain language. Uncertainty sampling reports on-time "
+              "probabilities and worst-case tardiness, and counterfactual search explains what would change "
+              "the advice. The application runs locally with one command and separates student and teacher "
+              "pages. The evaluation uses 44 paired runs, fixed scenarios, sensitivity analysis, scalability "
+              "measurement and an explicit limitations section. Each objective is therefore supported by a "
+              "concrete artefact and by evidence.")
 
     heading(doc, "5.3 Recommendations", 2)
     bullets(doc, [

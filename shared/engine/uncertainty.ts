@@ -124,17 +124,45 @@ export function samplePlan(input: SamplePlanInput): UncertaintyReport {
   const worstCount = Math.max(1, Math.round(sortedTardiness.length * 0.05));
   const cvar95 = sortedTardiness.slice(sortedTardiness.length - worstCount).reduce((sum, value) => sum + value, 0) / worstCount;
 
+  const expectedOnTimeRate = round(perSampleOnTime.reduce((sum, value) => sum + value, 0) / samples, 4);
+  const probabilityAllOnTime = round(perSampleAllOnTime.reduce((sum, value) => sum + value, 0) / samples, 4);
+  const feasibleProbability = round(perSampleFeasible.reduce((sum, value) => sum + value, 0) / samples, 4);
+  const expectedTardinessHours = round(perSampleTardiness.reduce((sum, value) => sum + value, 0) / samples, 2);
+  const cvar95TardinessHours = round(cvar95, 2);
+
+  const allOnTimePct = Math.round(probabilityAllOnTime * 100);
+  let headline: string;
+  let advice: string;
+  if (active.length === 0) {
+    headline = 'There is no active work to test yet.';
+    advice = 'Add an assignment or update your progress to see how the plan holds up.';
+  } else if (allOnTimePct >= 75) {
+    headline = 'Your plan holds up well to a bad week.';
+    advice = `In ${allOnTimePct}% of ${samples} simulated weeks — with some work running long and some study slots lost — everything still finished on time.`;
+  } else if (allOnTimePct >= 40) {
+    headline = 'Your plan survives most bad weeks, but some could slip.';
+    advice = `Everything finished on time in ${allOnTimePct}% of ${samples} simulated weeks. A little more free study time would make it sturdier.`;
+  } else if (allOnTimePct > 0) {
+    headline = 'Your plan is fragile if anything runs over.';
+    advice = `Everything finished on time in only ${allOnTimePct}% of ${samples} simulated weeks. More free study time, or starting earlier, would make it sturdier.`;
+  } else {
+    headline = 'Your plan does not survive a bad week as it stands.';
+    advice = `In none of the ${samples} simulated weeks did everything finish on time. More free study time, or starting earlier, would help.`;
+  }
+
   return {
     samples,
     seed: config.seed,
     assumptions: { effortSigma: round(effortSigma, 2), dropoutProbability: round(dropoutProbability, 2) },
     tasks: taskReports,
     plan: {
-      expectedOnTimeRate: round(perSampleOnTime.reduce((sum, value) => sum + value, 0) / samples, 4),
-      probabilityAllOnTime: round(perSampleAllOnTime.reduce((sum, value) => sum + value, 0) / samples, 4),
-      feasibleProbability: round(perSampleFeasible.reduce((sum, value) => sum + value, 0) / samples, 4),
-      expectedTardinessHours: round(perSampleTardiness.reduce((sum, value) => sum + value, 0) / samples, 2),
-      cvar95TardinessHours: round(cvar95, 2),
+      expectedOnTimeRate,
+      probabilityAllOnTime,
+      feasibleProbability,
+      expectedTardinessHours,
+      cvar95TardinessHours,
+      headline,
+      advice,
     },
   };
 }
