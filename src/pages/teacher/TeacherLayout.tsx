@@ -40,6 +40,13 @@ export function TeacherLayout() {
       <main key={location.pathname} className="dashboard page-enter">
         <Outlet />
       </main>
+      <nav className="mobile-bottom-nav" aria-label="Teacher navigation">
+        <NavLink to="/teacher/overview" className={({ isActive }) => isActive ? 'active' : ''}><i className="bi bi-bar-chart-line" /><span>Reports</span></NavLink>
+        <NavLink to="/teacher/manage" className={({ isActive }) => isActive ? 'active' : ''}><i className="bi bi-people" /><span>Classes</span>{pendingJoins > 0 && <em className="m-badge">{pendingJoins}</em>}</NavLink>
+        <NavLink to="/teacher/submissions" className={({ isActive }) => isActive ? 'active' : ''}><i className="bi bi-inbox" /><span>Inbox</span></NavLink>
+        <NavLink to="/teacher/chat" className={({ isActive }) => isActive ? 'active' : ''}><i className="bi bi-chat-dots" /><span>Chat</span>{unread > 0 && <em className="m-badge">{unread > 99 ? '99+' : unread}</em>}</NavLink>
+        <NavLink to="/teacher/evaluation" className={({ isActive }) => isActive ? 'active' : ''}><i className="bi bi-clipboard-data" /><span>Eval</span></NavLink>
+      </nav>
       <OnboardingTour steps={TEACHER_TOUR} storageKey="learnova.tour.teacher.v1" startSignal={tourSignal} />
     </div>
   );

@@ -375,7 +375,8 @@ WEEK_15 = {
         "Added teacher 'Suggest feedback note' in Submissions. The suggestion uses the real submission, progress, remaining time and plan risk/reason; teacher can edit before saving.",
         "Polished the UI with Nova mascot character art, stronger motion/enterprise styling, mode-aware navigation labels, school code display, and plan-note context in submission review.",
         "Updated README/KSEF docs and rebuilt the user guide and logbook; rebuilt report/slides/board outputs to keep the package consistent.",
-        "Added a mobile responsiveness pass (stacked topbar/nav, scrollable calendar/tables, single-column cards, touch-friendly controls) and captured before/after phone screenshots."
+        "Added a mobile responsiveness pass (stacked topbar/nav, scrollable calendar/tables, single-column cards, touch-friendly controls) and captured before/after phone screenshots.",
+        "Added a visual beauty pass (gradients, polished cards, mascot accents, mode switch styling) and a mobile bottom navigation bar for app-like phone use; captured stage screenshots."
     ],
     "observation": "The two-mode split made the product easier to explain: personal mode is a simple private planner, while school mode keeps the managed class workflow. The local AI coach is useful even without a model because the fallback is grounded in the real plan data rather than generic advice.",
     "challenge": "Email approval had to respect the local-first constraint. We kept approval inside the web app and recorded every message in a local outbox; real SMTP is supported only when configured, so the system still works fully offline.",
@@ -402,6 +403,11 @@ def _dev_stages(doc, base: Path):
         ("stage13_mobile_assignments.png", "Stage 13 - Mobile adaptation: assignments workspace on phone."),
         ("stage14_mobile_teacher.png", "Stage 14 - Mobile adaptation: teacher overview on phone."),
         ("stage15_mobile_school_manage.png", "Stage 15 - Mobile adaptation: school management on phone."),
+        ("stage16_beauty_login.png", "Stage 16 - Visual polish pass: premium login with Nova mascot and mode cards."),
+        ("stage17_beauty_overview.png", "Stage 17 - Visual polish pass: overview with clearer cards and coach panel."),
+        ("stage18_mobile_bottomnav_login.png", "Stage 18 - Mobile app-style bottom navigation (login/phone layout)."),
+        ("stage19_mobile_bottomnav_overview.png", "Stage 19 - Mobile bottom navigation on student overview."),
+        ("stage20_mobile_bottomnav_tasks.png", "Stage 20 - Mobile bottom navigation on tasks/assignments."),
     ]
     for i, (name, cap) in enumerate(stages, start=1):
         img = base / "assets" / "dev_stages" / name

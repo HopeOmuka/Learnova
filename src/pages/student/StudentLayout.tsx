@@ -36,6 +36,13 @@ export function StudentLayout() {
       <main key={location.pathname} className="dashboard page-enter">
         <Outlet />
       </main>
+      <nav className="mobile-bottom-nav" aria-label="Student navigation">
+        <NavLink to="/student/overview" className={({ isActive }) => isActive ? 'active' : ''}><i className="bi bi-grid-1x2" /><span>Overview</span></NavLink>
+        <NavLink to="/student/assignments" className={({ isActive }) => isActive ? 'active' : ''}><i className="bi bi-journal-check" /><span>Tasks</span></NavLink>
+        <NavLink to="/student/calendar" className={({ isActive }) => isActive ? 'active' : ''}><i className="bi bi-calendar3" /><span>Calendar</span></NavLink>
+        {user?.accountMode !== 'personal' && <NavLink to="/student/chat" className={({ isActive }) => isActive ? 'active' : ''}><i className="bi bi-chat-dots" /><span>Chat</span>{unread > 0 && <em className="m-badge">{unread > 99 ? '99+' : unread}</em>}</NavLink>}
+        <NavLink to="/student/availability" className={({ isActive }) => isActive ? 'active' : ''}><i className="bi bi-clock" /><span>Time</span></NavLink>
+      </nav>
       <OnboardingTour steps={STUDENT_TOUR} storageKey="learnova.tour.student.v1" startSignal={tourSignal} />
     </div>
   );
