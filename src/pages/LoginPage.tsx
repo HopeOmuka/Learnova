@@ -22,6 +22,7 @@ export function LoginPage() {
   const [notice, setNotice] = useState('');
   const [hasSchool, setHasSchool] = useState<boolean | null>(null);
   const [schoolName, setSchoolName] = useState<string | null>(null);
+  const [schoolCodeInfo, setSchoolCodeInfo] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('password123');
@@ -29,7 +30,7 @@ export function LoginPage() {
   const [schoolCode, setSchoolCode] = useState('');
   const [role, setRole] = useState<'student'|'teacher'>('student');
 
-  useEffect(() => { api.setupStatus().then(s => { setHasSchool(s.hasSchool); setSchoolName(s.school?.name ?? null); }).catch(() => {}); }, []);
+  useEffect(() => { api.setupStatus().then(s => { setHasSchool(s.hasSchool); setSchoolName(s.school?.name ?? null); setSchoolCodeInfo((s.school as any)?.code ?? null); }).catch(() => {}); }, []);
 
   const go = (user: any) => nav(user.role === 'teacher' ? '/teacher/overview' : '/student/overview', { replace: true });
 
@@ -83,7 +84,7 @@ export function LoginPage() {
           <p className="muted">
             {mode==='signin' && 'Sign in to your account.'}
             {mode==='personal' && 'For your own homework. No school, no teacher, no approvals needed.'}
-            {mode==='school-join' && (hasSchool ? `Ask to join ${schoolName || 'this school'}. The school admin will get an email/request and must approve you before you can sign in.` : 'No school is set up on this system yet. A school admin must set it up first.')}
+            {mode==='school-join' && (hasSchool ? `Ask to join ${schoolName || 'this school'}. The school admin will approve you in the web app before you can sign in.${schoolCodeInfo ? ` School code: ${schoolCodeInfo}.` : ''}` : 'No school is set up on this system yet. A school admin must set it up first.')}
             {mode==='school-setup' && (hasSchool ? `A school is already set up (${schoolName}). Use Join school to request access.` : 'Create the school workspace and the school admin account. Students will request to join and you will approve them.')}
           </p>
           {notice && <div className="notice-box"><i className="bi bi-info-circle" /> {notice}</div>}

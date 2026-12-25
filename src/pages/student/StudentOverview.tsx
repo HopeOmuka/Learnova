@@ -8,6 +8,7 @@ import { EmptyBottleneckIllustration, EmptyTasksIllustration } from '../../compo
 import { fmtDate, fmtHours, fmtTime } from '../../lib/format';
 import { FACTOR_UI, confidenceTone, feasibilityMeta, whatIfTitle } from '../../lib/plan';
 import { useSettings } from '../../SettingsContext';
+import { useAuth } from '../../AuthContext';
 import { LearnovaMascot } from '../../components/LearnovaMascot';
 import type { AnalysisResult, ExplanationFactor, Strength } from '@shared/engine';
 
@@ -46,6 +47,7 @@ function factorRowFromContribution(contribution: { key: keyof typeof FACTOR_UI; 
 }
 
 export function StudentOverview() {
+  const { user } = useAuth();
   const qc = useQueryClient();
   const { technical } = useSettings();
   const [selectedTaskId, setSelectedTaskId] = useState<number | null>(null);
@@ -238,7 +240,7 @@ export function StudentOverview() {
               : "This is a quick guide to how soon each task needs attention. Click a task to see the plain reasons behind its place in the list."} />
           </div>
           <div className="task-list stagger">
-            {tasks.length === 0 && <div className="empty empty-illustrated"><EmptyTasksIllustration width={150} /><span>No active tasks. You're clear.</span></div>}
+            {tasks.length === 0 && <div className="empty empty-illustrated"><EmptyTasksIllustration width={150} /><div><div>{user?.accountMode === 'personal' ? 'No tasks yet. Add your first personal task and Nova will build your plan.' : "No active tasks. You're clear."}</div>{user?.accountMode === 'personal' && <a className="primary-btn small" href="/student/assignments" style={{display:'inline-flex',marginTop:'.75rem',textDecoration:'none'}}><i className="bi bi-plus-circle" /> Add my first task</a>}</div></div>}
             {tasks.map(item => {
               const probability = confidenceFor(item.task.id);
               const percent = Math.round((probability ?? 0) * 100);

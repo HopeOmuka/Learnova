@@ -214,7 +214,7 @@ export function StudentAssignments() {
           </label>
         </div>
 
-        {taskDetails.length === 0 && <div className="empty"><i className="bi bi-inbox" /> No assignments yet.</div>}
+        {taskDetails.length === 0 && <div className="empty"><i className="bi bi-inbox" /> {user?.accountMode === 'personal' ? 'No tasks yet. Add your first personal task above.' : 'No assignments yet. When your teacher posts work, it will appear here.'}</div>}
         {taskDetails.length > 0 && visible.length === 0 && <div className="empty"><i className="bi bi-search" /> Nothing matches that search or filter.</div>}
 
         {groups.map((group) => group.items.length > 0 && (
