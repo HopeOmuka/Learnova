@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../api';
 import { CompletionMatrix } from '../../components/CompletionMatrix';
 import { InfoHint } from '../../components/InfoHint';
@@ -20,6 +20,8 @@ export function TeacherOverview() {
   const [selectedClass, setSelectedClass] = useState<number | null>(null);
   const [studentSearch, setStudentSearch] = useState('');
   const q = useQuery({ queryKey: ['teacher-bootstrap'], queryFn: api.teacherBootstrap });
+  const jr = useQuery({ queryKey: ['school-join-requests'], queryFn: api.schoolJoinRequests });
+  const resolveJoin = useMutation({ mutationFn: ({ id, action }: { id: number; action: 'approve' | 'reject' }) => api.resolveJoinRequest(id, { action }), onSuccess: ()=>{ qc.invalidateQueries({queryKey:['school-join-requests']}); qc.invalidateQueries({queryKey:['teacher-bootstrap']}); } });
   const studentQ = useQuery({ queryKey: ['teacher-student', selectedStudent], queryFn: () => api.studentAnalysis(selectedStudent!), enabled: !!selectedStudent });
 
   // Open the first student automatically so the plan panel is never an empty placeholder.
@@ -57,6 +59,23 @@ export function TeacherOverview() {
         </div>
       </section>
 
+
+      {(jr.data?.requests || []).filter((r:any)=>r.status==='pending').length > 0 && (
+        <section className="panel-card" style={{border:'1px solid rgba(5,191,219,.35)', background:'linear-gradient(135deg, rgba(5,191,219,.08), rgba(255,107,74,.06))'}}>
+          <div className="panel-head"><h2><i className="bi bi-person-check" /> Join requests waiting</h2><span className="muted">Approve from the web app</span></div>
+          <div className="list-after">
+            {(jr.data?.requests || []).filter((r:any)=>r.status==='pending').map((r:any) => (
+              <div key={r.id} className="list-row">
+                <div><strong>{r.name}</strong><div className="muted small">{r.email} · wants to join as {r.role}</div></div>
+                <div className="btn-row">
+                  <button className="primary-btn small" onClick={()=>resolveJoin.mutate({id:r.id,action:'approve'})}>Approve</button>
+                  <button className="ghost-btn small" onClick={()=>resolveJoin.mutate({id:r.id,action:'reject'})}>Reject</button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
       <section className="stats-grid stagger">
         <div className="stat-card">
           <span className="stat-icon"><i className="bi bi-people" /></span>
