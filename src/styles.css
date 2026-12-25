@@ -1983,3 +1983,17 @@ pre, code { white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (max-width: 720px) {
   .user-chip, .user-chip-link { white-space: normal; }
 }
+
+@media (max-width: 900px) {
+  .stream-layout { grid-template-columns: 1fr !important; }
+  .stream-classes { order: 0; }
+  .stream-main { order: 1; }
+}
+@media (max-width: 720px) {
+  .stream-banner { padding: 1rem; border-radius: 18px; }
+  .stream-banner-main { flex-direction: column; align-items: flex-start; }
+  .composer-row { flex-direction: column; align-items: stretch; }
+  .post { padding: .9rem; }
+  .post-head { flex-wrap: wrap; }
+  .reply { padding: .75rem; }
+}
