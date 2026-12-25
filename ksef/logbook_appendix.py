@@ -328,7 +328,7 @@ def _checklist(doc):
     table(doc, ["Placeholder", "Where"], [
         ["Starehe Boys Centre", "Report cover, abstract, logbook, board, slide 1"],
         ["Starehe, Nairobi", "Report cover, abstract, logbook, board, slide 1"],
-        ["[Venue], [Patron Name], [Principal Name]", "Report cover and logbook cover"],
+        ["[Venue], [Patron Name], Fred Okono", "Report cover and logbook cover"],
     ], widths=[7.0, 8.8], font_size=9, align_right_from=99)
 
     heading(doc, "C.3 Demonstration kit", 2)
@@ -382,7 +382,8 @@ WEEK_15 = {
         "Improved chat stream layout for mobile (stacked class list + stream, readable composer/posts).",
         "Added a mobile-friendly calendar agenda list (upcoming deadlines/sessions) alongside the month grid.",
         "Enriched teacher submission review with progress/remaining-hours and real plan notes for data-backed feedback.",
-        "Added personal-task delete flow (personal mode only) with plan refresh and mobile-friendly controls."
+        "Added personal-task delete flow (personal mode only) with plan refresh and mobile-friendly controls.",
+        "Set principal name (Fred Okono) in KSEF documents and added print-plan action/print-friendly styles."
     ],
     "observation": "The two-mode split made the product easier to explain: personal mode is a simple private planner, while school mode keeps the managed class workflow. The local AI coach is useful even without a model because the fallback is grounded in the real plan data rather than generic advice.",
     "challenge": "Email approval had to respect the local-first constraint. We kept approval inside the web app and recorded every message in a local outbox; real SMTP is supported only when configured, so the system still works fully offline.",
@@ -422,6 +423,7 @@ def _dev_stages(doc, base: Path):
         ("stage24_mobile_calendar_agenda.png", "Stage 24 - Mobile calendar with upcoming agenda list for easy phone reading."),
         ("stage25_submission_plan_notes.png", "Stage 25 - Teacher submissions with plan-data note and AI feedback suggestion."),
         ("stage26_personal_task_delete.png", "Stage 26 - Personal mode task management with delete action."),
+        ("stage27_print_plan_button.png", "Stage 27 - Student overview with print-plan action and print-friendly styling."),
     ]
     for i, (name, cap) in enumerate(stages, start=1):
         img = base / "assets" / "dev_stages" / name

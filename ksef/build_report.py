@@ -116,7 +116,7 @@ def front_matter(doc):
               "and has supported the students with time, facilities and supervision. The project is presented "
               "with the school's permission.")
     plain(doc, "", space_after=18)
-    signature(doc, "[Principal Name] (Principal)")
+    signature(doc, "Fred Okono (Principal)")
     page_break(doc)
 
     heading(doc, "PLAGIARISM PLEDGE", 1)

@@ -2015,3 +2015,12 @@ html[data-theme="dark"] .calendar-agenda { border-top-color:#243244; }
 html[data-theme="dark"] .agenda-item { border-bottom-color:#243244; }
 
 .submission-meta-row { display:flex; gap:.75rem 1rem; flex-wrap:wrap; align-items:center; }
+
+/* Print */
+@media print {
+  body { background: #fff !important; }
+  .topbar, .mobile-bottom-nav, .btn-row button, .ghost-btn, .primary-btn, .icon-btn, .tour-btn, .mode-switch, .demo-note, .hero-mascot { display: none !important; }
+  .dashboard { width: 100% !important; margin: 0 !important; padding: 0 !important; }
+  .panel-card, .stat-card { box-shadow: none !important; break-inside: avoid; }
+  a { text-decoration: none; color: inherit; }
+}

@@ -91,7 +91,7 @@ fields still need the school's own information before printing:
 | --- | --- |
 | `[Venue]` | report cover |
 | `[Patron Name]` | report cover, logbook |
-| `[Principal Name]` | report cover |
+| `Fred Okono` | report cover |
 
 Checklist:
 
