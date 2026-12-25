@@ -135,6 +135,9 @@ WEEK_14 = {
         "Added a Settings toggle for Show technical details (off by default) so the app speaks in plain "
         "language first and only shows score numbers, deadline-block rules and simulation counts when the "
         "user asks for them; simplified the rank and plan-step wording further.",
+        "Added two use modes at sign-in: Personal (private homework management on one device, no school/teacher) "
+        "and School (school ecosystem). School mode now requires school setup by an admin; students/teachers "
+        "request to join and the admin approves them, with an email/outbox record created for the school.",
         "Applied the new Learnova identity: the logo in the top bar, the login page and the favicon, the Deep "
         "Teal / Soft Cyan / Warm Coral palette, and decorative header accents. Reduced form clutter by "
         "opening the class, assignment, review, profile, password and availability editors only on request.",

@@ -41,9 +41,10 @@ const rng = mulberry32(2026);
 // Helpers
 // ---------------------------------------------------------------------------
 
+let DEMO_SCHOOL_ID = 0;
 function createUser(name: string, email: string, role: 'student' | 'teacher') {
-  const info = db.prepare('INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, ?)')
-    .run(name, email, demoHash, role);
+  const info = db.prepare('INSERT INTO users (name, email, password_hash, role, account_mode, school_id, approved) VALUES (?, ?, ?, ?, ?, ?, 1)')
+    .run(name, email, demoHash, role, 'school', DEMO_SCHOOL_ID || null);
   return Number(info.lastInsertRowid);
 }
 
@@ -114,6 +115,13 @@ function generatePeople(count: number) {
   }
   return people;
 }
+
+// ---------------------------------------------------------------------------
+// School setup (demo)
+// ---------------------------------------------------------------------------
+const schoolInfo = db.prepare('INSERT INTO schools (name, code, contact_email) VALUES (?, ?, ?)')
+  .run('Starehe Boys Centre Demo', 'STAREHE-DEMO', 'admin@learnova.local');
+DEMO_SCHOOL_ID = Number(schoolInfo.lastInsertRowid);
 
 // ---------------------------------------------------------------------------
 // People: 6 teachers and 347 students (the three demo students included)

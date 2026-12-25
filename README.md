@@ -95,6 +95,13 @@ After seeding:
 - Student: `hope@learnova.local` / `password123`
 - Student: `emmanuel@learnova.local` / `password123`
 
+## Modes
+
+Learnova now has two modes (chosen at sign-in/setup):
+
+- **Personal mode** — private homework space on this device. No school, no teacher, no approval. You add your own tasks.
+- **School mode** — a school workspace. The school admin sets up the school first. Students/teachers request to join; the school admin approves them in the app. Join requests are recorded and an email/outbox message is created for the school admin.
+
 ## What to test
 
 ### Student

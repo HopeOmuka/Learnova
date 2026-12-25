@@ -5,6 +5,10 @@ export interface User {
   name: string;
   email: string;
   role: 'student' | 'teacher';
+  accountMode?: 'personal' | 'school';
+  schoolId?: number | null;
+  schoolName?: string | null;
+  approved?: boolean;
   createdAt?: string;
 }
 
@@ -28,8 +32,14 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const api = {
   me: () => request<{ user: User | null }>('/api/auth/me'),
+  setupStatus: () => request<{ hasSchool: boolean; school: { id: number; name: string; code: string } | null; hasUsers: boolean }>('/api/setup/status'),
+  setupPersonal: (body: { name: string; email: string; password: string }) => request<{ user: User }>('/api/setup/personal', { method: 'POST', body: JSON.stringify(body) }),
+  setupSchool: (body: { schoolName: string; adminName: string; adminEmail: string; password: string }) => request<{ user: User; schoolCode: string }>('/api/setup/school', { method: 'POST', body: JSON.stringify(body) }),
+  joinSchool: (body: { name: string; email: string; password: string; role: 'student' | 'teacher'; schoolCode?: string }) => request<{ ok: boolean; pending: boolean; message: string }>('/api/school/join-request', { method: 'POST', body: JSON.stringify(body) }),
+  schoolJoinRequests: () => request<{ requests: any[]; school?: any }>('/api/school/join-requests'),
+  resolveJoinRequest: (id: number, body: { action: 'approve' | 'reject'; note?: string }) => request(`/api/school/join-requests/${id}/resolve`, { method: 'POST', body: JSON.stringify(body) }),
   login: (body: { email: string; password: string }) => request<{ user: User }>('/api/auth/login', { method: 'POST', body: JSON.stringify(body) }),
-  register: (body: { name: string; email: string; password: string; role: 'student' | 'teacher' }) =>
+  register: (body: { name: string; email: string; password: string; role: 'student' | 'teacher'; mode?: 'personal' }) =>
     request<{ user: User }>('/api/auth/register', { method: 'POST', body: JSON.stringify(body) }),
   logout: () => request('/api/auth/logout', { method: 'POST' }),
   updateProfile: (body: { name: string; email: string }) =>
@@ -52,6 +62,7 @@ export const api = {
   createClass: (body: { name: string; description?: string }) => request('/api/teacher/classes', { method: 'POST', body: JSON.stringify(body) }),
   enroll: (classId: number, email: string) => request(`/api/teacher/classes/${classId}/enroll`, { method: 'POST', body: JSON.stringify({ email }) }),
   createAssignment: (body: any) => request('/api/teacher/assignments', { method: 'POST', body: JSON.stringify(body) }),
+  createPersonalTask: (body: { title: string; description?: string; dueAt: string; estimatedHours: number }) => request('/api/student/personal-tasks', { method: 'POST', body: JSON.stringify(body) }),
   studentAnalysis: (studentId: number) => request<{ student: any; analysis: AnalysisResult }>(`/api/teacher/student/${studentId}/analysis`),
   evaluation: () => request('/api/evaluation'),
   deepEvaluation: () => request('/api/evaluation/deep'),

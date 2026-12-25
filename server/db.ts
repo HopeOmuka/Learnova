@@ -27,6 +27,40 @@ export function initDb() {
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
 
+    CREATE TABLE IF NOT EXISTS schools (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      code TEXT NOT NULL UNIQUE,
+      contact_email TEXT NOT NULL,
+      admin_user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS school_join_requests (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+      name TEXT NOT NULL,
+      email TEXT NOT NULL COLLATE NOCASE,
+      password_hash TEXT NOT NULL,
+      role TEXT NOT NULL CHECK (role IN ('student', 'teacher')),
+      status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','approved','rejected')),
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      resolved_at TEXT,
+      resolved_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+      note TEXT NOT NULL DEFAULT ''
+    );
+
+    CREATE TABLE IF NOT EXISTS email_outbox (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      to_email TEXT NOT NULL,
+      subject TEXT NOT NULL,
+      body TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'queued',
+      error TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      sent_at TEXT
+    );
+
     CREATE TABLE IF NOT EXISTS sessions (
       id TEXT PRIMARY KEY,
       user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -186,6 +220,9 @@ export function initDb() {
   ensureColumn('student_tasks', 'teacher_feedback', "TEXT NOT NULL DEFAULT ''");
   ensureColumn('student_tasks', 'grade', 'TEXT');
   ensureColumn('student_tasks', 'submission_status', "TEXT NOT NULL DEFAULT 'assigned'");
+  ensureColumn('users', 'account_mode', "TEXT NOT NULL DEFAULT 'school'");
+  ensureColumn('users', 'school_id', 'INTEGER REFERENCES schools(id) ON DELETE SET NULL');
+  ensureColumn('users', 'approved', 'INTEGER NOT NULL DEFAULT 1');
 }
 
 function ensureColumn(table: string, column: string, definition: string) {
@@ -212,7 +249,10 @@ export function resetDb() {
     DELETE FROM assignments;
     DELETE FROM enrollments;
     DELETE FROM classes;
+    DELETE FROM email_outbox;
+    DELETE FROM school_join_requests;
     DELETE FROM sessions;
     DELETE FROM users;
+    DELETE FROM schools;
   `);
 }

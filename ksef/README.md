@@ -10,6 +10,11 @@ standalone abstract, the research logbook, the user guide, the presentation,
 the display board, and the raw evaluation data. The application itself lives
 in the repository root (`server/`, `shared/`, `src/`).
 
+## Modes
+
+- **Personal mode:** private homework management on one device (no school/teacher required).
+- **School mode:** school ecosystem. School admin sets up the school; students/teachers request to join; admin approves. Join requests create an email/outbox record for the school.
+
 ## Package index
 
 | File | What it is |

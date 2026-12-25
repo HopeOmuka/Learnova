@@ -1,11 +1,13 @@
 import { Router } from 'express';
 import { z } from 'zod';
+import crypto from 'node:crypto';
 import { db } from './db.js';
 import { attachUser, clearSession, createSession, hashPassword, requireAuth, requireRole, setSessionCookie, verifyPassword } from './auth.js';
 import { ensureDefaultAvailability, getAvailability, getLatestRun, refreshAnalysis } from './analysis.js';
 import { runEvaluationSuite, runScalability, runWeightSensitivity } from '../shared/engine/comparison.js';
 import { dataDir } from './db.js';
 import { makeRateLimiterKey, rateLimit } from './security.js';
+import { queueEmail } from './email.js';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -26,36 +28,197 @@ function asInt(value: unknown) {
 }
 
 function getUserByEmail(email: string) {
-  return db.prepare('SELECT id, name, email, password_hash, role, created_at FROM users WHERE email = ? COLLATE NOCASE').get(email) as any;
+  return db.prepare(`
+    SELECT u.id, u.name, u.email, u.password_hash, u.role, u.created_at, u.account_mode, u.school_id, u.approved,
+           s.name as school_name
+    FROM users u LEFT JOIN schools s ON s.id = u.school_id
+    WHERE u.email = ? COLLATE NOCASE
+  `).get(email) as any;
 }
 
 function publicUser(row: any) {
-  return { id: row.id, name: row.name, email: row.email, role: row.role, createdAt: row.created_at };
+  return {
+    id: row.id, name: row.name, email: row.email, role: row.role,
+    accountMode: row.account_mode === 'personal' ? 'personal' : 'school',
+    schoolId: row.school_id == null ? null : Number(row.school_id),
+    schoolName: row.school_name ?? null,
+    approved: Number(row.approved ?? 1) === 1,
+    createdAt: row.created_at,
+  };
+}
+
+function getSchool() {
+  return db.prepare('SELECT id, name, code, contact_email, admin_user_id, created_at FROM schools ORDER BY id LIMIT 1').get() as any;
+}
+
+function makeSchoolCode(name: string) {
+  const base = name.toUpperCase().replace(/[^A-Z0-9]+/g, '').slice(0, 6) || 'SCHOOL';
+  return `${base}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
 }
 
 api.get('/health', (_req, res) => {
   res.json({ ok: true, time: new Date().toISOString() });
 });
 
+api.get('/setup/status', (_req, res) => {
+  const school = getSchool();
+  const userCount = (db.prepare('SELECT COUNT(*) as c FROM users').get() as any).c as number;
+  res.json({
+    hasSchool: !!school,
+    school: school ? { id: school.id, name: school.name, code: school.code } : null,
+    hasUsers: userCount > 0,
+  });
+});
+
+api.post('/setup/personal', registerLimiter, (req, res) => {
+  const schema = z.object({ name: z.string().min(2).max(80), email: z.string().email(), password: z.string().min(6).max(128) });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() });
+  const { name, email, password } = parsed.data;
+  const existing = getUserByEmail(email);
+  if (existing) return res.status(409).json({ error: 'Email already registered' });
+  const hash = hashPassword(password);
+  const info = db.prepare("INSERT INTO users (name, email, password_hash, role, account_mode, approved) VALUES (?, ?, ?, 'student', 'personal', 1)").run(name.trim(), email.toLowerCase(), hash);
+  const userId = Number(info.lastInsertRowid);
+  ensureDefaultAvailability(userId);
+  const sessionId = createSession(userId);
+  setSessionCookie(res, sessionId);
+  const row = getUserByEmail(email.toLowerCase());
+  res.status(201).json({ user: publicUser(row) });
+});
+
+api.post('/setup/school', registerLimiter, (req, res) => {
+  const schema = z.object({
+    schoolName: z.string().min(2).max(120),
+    adminName: z.string().min(2).max(80),
+    adminEmail: z.string().email(),
+    password: z.string().min(6).max(128),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() });
+  if (getSchool()) return res.status(409).json({ error: 'A school is already set up on this system. Ask the school admin to approve your account.' });
+  const { schoolName, adminName, adminEmail, password } = parsed.data;
+  if (getUserByEmail(adminEmail)) return res.status(409).json({ error: 'Email already registered' });
+  const code = makeSchoolCode(schoolName);
+  const hash = hashPassword(password);
+  db.exec('BEGIN');
+  let userId = 0;
+  try {
+    const schoolInfo = db.prepare('INSERT INTO schools (name, code, contact_email) VALUES (?, ?, ?)').run(schoolName.trim(), code, adminEmail.toLowerCase());
+    const schoolId = Number(schoolInfo.lastInsertRowid);
+    const userInfo = db.prepare("INSERT INTO users (name, email, password_hash, role, account_mode, school_id, approved) VALUES (?, ?, ?, 'teacher', 'school', ?, 1)")
+      .run(adminName.trim(), adminEmail.toLowerCase(), hash, schoolId);
+    userId = Number(userInfo.lastInsertRowid);
+    db.prepare('UPDATE schools SET admin_user_id = ? WHERE id = ?').run(userId, schoolId);
+    db.exec('COMMIT');
+  } catch (e) { db.exec('ROLLBACK'); throw e; }
+  const sessionId = createSession(userId);
+  setSessionCookie(res, sessionId);
+  const row = getUserByEmail(adminEmail.toLowerCase());
+  res.status(201).json({ user: publicUser(row), schoolCode: code });
+});
+
+api.post('/school/join-request', registerLimiter, (req, res) => {
+  const schema = z.object({
+    name: z.string().min(2).max(80),
+    email: z.string().email(),
+    password: z.string().min(6).max(128),
+    role: z.enum(['student', 'teacher']),
+    schoolCode: z.string().trim().optional().default(''),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() });
+  const school = getSchool();
+  if (!school) return res.status(400).json({ error: 'No school has been set up on this system yet. Ask your school to set up Learnova first, or use Personal mode.' });
+  const { name, email, password, role, schoolCode } = parsed.data;
+  if (schoolCode && schoolCode.trim().toUpperCase() !== String(school.code).toUpperCase()) {
+    return res.status(400).json({ error: 'School code does not match the school set up on this system.' });
+  }
+  const normalized = email.toLowerCase();
+  if (getUserByEmail(normalized)) return res.status(409).json({ error: 'Email already registered' });
+  const existingReq = db.prepare("SELECT id, status FROM school_join_requests WHERE school_id = ? AND email = ? COLLATE NOCASE AND status = 'pending'").get(school.id, normalized) as any;
+  if (existingReq) return res.status(409).json({ error: 'A join request for this email is already pending approval.' });
+  const hash = hashPassword(password);
+  db.prepare("INSERT INTO school_join_requests (school_id, name, email, password_hash, role, status) VALUES (?, ?, ?, ?, ?, 'pending')")
+    .run(school.id, name.trim(), normalized, hash, role);
+  queueEmail({
+    to: school.contact_email,
+    subject: `Learnova join request: ${name.trim()} (${role})`,
+    body: `A new ${role} has asked to join ${school.name} on Learnova.\n\nName: ${name.trim()}\nEmail: ${normalized}\nRole: ${role}\n\nSign in as the school admin in Learnova to approve or reject this request. This message was also saved to Learnova's local outbox.`,
+  });
+  res.status(202).json({ ok: true, pending: true, message: `Your request to join ${school.name} was sent to the school admin for approval.` });
+});
+
+api.get('/school/join-requests', requireRole('teacher'), (req, res) => {
+  const school = getSchool();
+  if (!school || !req.user || Number(req.user.schoolId) !== Number(school.id)) return res.json({ requests: [] });
+  const requests = db.prepare(`
+    SELECT id, name, email, role, status, created_at, resolved_at, note
+    FROM school_join_requests WHERE school_id = ? ORDER BY status='pending' DESC, created_at DESC LIMIT 200
+  `).all(school.id);
+  res.json({ requests, school: { id: school.id, name: school.name, code: school.code, contactEmail: school.contact_email } });
+});
+
+api.post('/school/join-requests/:id/resolve', requireRole('teacher'), (req, res) => {
+  const id = asInt(req.params.id);
+  if (!Number.isInteger(id)) return res.status(400).json({ error: 'Invalid request id' });
+  const schema = z.object({ action: z.enum(['approve', 'reject']), note: z.string().max(300).optional().default('') });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() });
+  const school = getSchool();
+  if (!school || !req.user || Number(req.user.schoolId) !== Number(school.id)) return res.status(403).json({ error: 'School admin access required' });
+  const jr = db.prepare('SELECT * FROM school_join_requests WHERE id = ? AND school_id = ?').get(id, school.id) as any;
+  if (!jr) return res.status(404).json({ error: 'Request not found' });
+  if (jr.status !== 'pending') return res.status(400).json({ error: 'Request already resolved' });
+  if (parsed.data.action === 'reject') {
+    db.prepare("UPDATE school_join_requests SET status='rejected', resolved_at=datetime('now'), resolved_by=?, note=? WHERE id=?").run(req.user.id, parsed.data.note || '', id);
+    return res.json({ ok: true, status: 'rejected' });
+  }
+  if (getUserByEmail(jr.email)) return res.status(409).json({ error: 'A user with this email already exists' });
+  db.exec('BEGIN');
+  let userId = 0;
+  try {
+    const info = db.prepare("INSERT INTO users (name,email,password_hash,role,account_mode,school_id,approved) VALUES (?,?,?,?, 'school', ?, 1)")
+      .run(jr.name, jr.email, jr.password_hash, jr.role, school.id);
+    userId = Number(info.lastInsertRowid);
+    if (jr.role === 'student') ensureDefaultAvailability(userId);
+    db.prepare("UPDATE school_join_requests SET status='approved', resolved_at=datetime('now'), resolved_by=?, note=? WHERE id=?").run(req.user!.id, parsed.data.note || '', id);
+    db.exec('COMMIT');
+  } catch (e) { db.exec('ROLLBACK'); throw e; }
+  queueEmail({
+    to: jr.email,
+    subject: `Learnova: your ${school.name} account was approved`,
+    body: `Hello ${jr.name},\n\nYour Learnova ${jr.role} account for ${school.name} was approved. You can now sign in with your email and password.\n\nThis message was also saved to Learnova's local outbox.`,
+  });
+  res.json({ ok: true, status: 'approved', userId });
+});
+
+// Legacy registration endpoint: only personal self-registration is allowed now.
 api.post('/auth/register', registerLimiter, (req, res) => {
   const schema = z.object({
     name: z.string().min(2).max(80),
     email: z.string().email(),
     password: z.string().min(6).max(128),
     role: z.enum(['student', 'teacher']),
+    mode: z.enum(['personal']).optional(),
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() });
   const { name, email, password, role } = parsed.data;
+  // School-mode users must go through school setup or join request.
+  if (role === 'teacher' || parsed.data.mode !== 'personal') {
+    return res.status(400).json({ error: 'School accounts must be created through school setup or a school join request. Use Personal mode for a private homework workspace.' });
+  }
   const existing = getUserByEmail(email);
   if (existing) return res.status(409).json({ error: 'Email already registered' });
   const hash = hashPassword(password);
-  const info = db.prepare('INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, ?)').run(name, email.toLowerCase(), hash, role);
+  const info = db.prepare("INSERT INTO users (name, email, password_hash, role, account_mode, approved) VALUES (?, ?, ?, 'student', 'personal', 1)").run(name, email.toLowerCase(), hash);
   const userId = Number(info.lastInsertRowid);
-  if (role === 'student') ensureDefaultAvailability(userId);
+  ensureDefaultAvailability(userId);
   const sessionId = createSession(userId);
   setSessionCookie(res, sessionId);
-  res.status(201).json({ user: { id: userId, name, email: email.toLowerCase(), role } });
+  const row = getUserByEmail(email.toLowerCase());
+  res.status(201).json({ user: publicUser(row) });
 });
 
 api.post('/auth/login', loginLimiter, (req, res) => {
@@ -187,6 +350,36 @@ api.put('/student/availability', requireRole('student'), (req, res) => {
   }
   const { result, changes } = refreshAnalysis(studentId, 'availability-updated');
   res.json({ availability: getAvailability(studentId), analysis: result, changes });
+});
+
+
+api.post('/student/personal-tasks', requireRole('student'), (req, res) => {
+  if (req.user!.accountMode !== 'personal') return res.status(400).json({ error: 'Personal tasks are only available in Personal mode.' });
+  const schema = z.object({
+    title: z.string().min(2).max(160),
+    description: z.string().max(4000).optional().default(''),
+    dueAt: z.string().min(1),
+    estimatedHours: z.number().positive().max(500),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() });
+  const { title, description, dueAt, estimatedHours } = parsed.data;
+  const due = new Date(dueAt);
+  if (Number.isNaN(due.getTime())) return res.status(400).json({ error: 'Invalid due date' });
+  const studentId = req.user!.id;
+  let cls = db.prepare("SELECT id FROM classes WHERE name = '__personal__' AND teacher_id = ?").get(studentId) as any;
+  if (!cls) {
+    const info = db.prepare("INSERT INTO classes (teacher_id, name, description) VALUES (?, '__personal__', 'Personal workspace')").run(studentId);
+    cls = { id: Number(info.lastInsertRowid) };
+    db.prepare("INSERT OR IGNORE INTO enrollments (class_id, student_id) VALUES (?, ?)").run(cls.id, studentId);
+  }
+  const a = db.prepare("INSERT INTO assignments (class_id, title, description, due_at, estimated_hours) VALUES (?, ?, ?, ?, ?)")
+    .run(cls.id, title.trim(), description || '', due.toISOString(), estimatedHours);
+  const assignmentId = Number(a.lastInsertRowid);
+  db.prepare("INSERT INTO student_tasks (student_id, assignment_id, progress, remaining_hours, status) VALUES (?, ?, 0, ?, 'not_started')")
+    .run(studentId, assignmentId, estimatedHours);
+  const { result, changes } = refreshAnalysis(studentId, 'personal-task-created');
+  res.status(201).json({ ok: true, analysis: result, changes });
 });
 
 api.patch('/student/tasks/:taskId', requireRole('student'), (req, res) => {

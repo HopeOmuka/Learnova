@@ -18,7 +18,8 @@ export function TeacherManage() {
   const [showAssignmentForm, setShowAssignmentForm] = useState(false);
   const [enrollFor, setEnrollFor] = useState<number | null>(null);
   const q = useQuery({ queryKey: ['teacher-bootstrap'], queryFn: api.teacherBootstrap });
-  const refresh = () => qc.invalidateQueries({ queryKey: ['teacher-bootstrap'] });
+  const jr = useQuery({ queryKey: ['school-join-requests'], queryFn: api.schoolJoinRequests });
+  const refresh = () => { qc.invalidateQueries({ queryKey: ['teacher-bootstrap'] }); qc.invalidateQueries({ queryKey: ['school-join-requests'] }); };
 
   const createClass = useMutation({
     mutationFn: () => api.createClass({ name: className, description: classDesc }),
@@ -43,6 +44,12 @@ export function TeacherManage() {
     onError: (e: any) => setMsg(e.message),
   });
 
+  const resolveJoin = useMutation({
+    mutationFn: ({ id, action }: { id: number; action: 'approve' | 'reject' }) => api.resolveJoinRequest(id, { action }),
+    onSuccess: (_d, v) => { setMsg(v.action === 'approve' ? 'Join request approved. The person can now sign in.' : 'Join request rejected.'); refresh(); },
+    onError: (e: any) => setMsg(e.message),
+  });
+
   if (q.isLoading) return <div className="loading-screen"><div className="spinner" /> Loading…</div>;
   if (q.error || !q.data) return <div className="panel-card">Could not load data.</div>;
   const d = q.data;
@@ -56,6 +63,26 @@ export function TeacherManage() {
         </div>
       </section>
       {msg && <div className="notice-box"><span><i className="bi bi-info-circle" /> {msg}</span> <button className="ghost-btn small" onClick={() => setMsg('')}><i className="bi bi-x-lg" /> Dismiss</button></div>}
+
+      <section className="panel-card">
+        <div className="panel-head"><h2><i className="bi bi-person-check" /> School join requests</h2><span className="muted">Approve people who asked to join this school.</span></div>
+        {(jr.data?.requests || []).length === 0 ? <div className="empty">No join requests.</div> : (
+          <div className="list-after">
+            {(jr.data?.requests || []).map((r: any) => (
+              <div key={r.id} className="list-row">
+                <div><strong>{r.name}</strong><div className="muted small">{r.email} · {r.role} · {r.status}</div></div>
+                {r.status === 'pending' ? (
+                  <div className="btn-row">
+                    <button className="primary-btn small" disabled={resolveJoin.isPending} onClick={() => resolveJoin.mutate({ id: r.id, action: 'approve' })}>Approve</button>
+                    <button className="ghost-btn small" disabled={resolveJoin.isPending} onClick={() => resolveJoin.mutate({ id: r.id, action: 'reject' })}>Reject</button>
+                  </div>
+                ) : <span className="muted small">{r.status}</span>}
+              </div>
+            ))}
+          </div>
+        )}
+        <div className="muted small" style={{marginTop:'.75rem'}}><i className="bi bi-envelope" /> Join requests also create a local email record in Learnova's outbox for the school admin.</div>
+      </section>
 
       <section className="panel-grid">
         <div className="panel-card">

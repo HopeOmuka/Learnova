@@ -54,6 +54,8 @@ def build():
               "itself.")
 
     heading(doc, "2. Starting the Application", 1)
+    body(doc, "When you open Learnova you choose a mode. Personal mode is a private homework space on this device (no school, no teacher). School mode is a school ecosystem: a school admin sets up the school first, then students and teachers request to join and the admin approves them. Join requests create an email/outbox record for the school.")
+
     heading(doc, "2.1 On Windows", 2)
     bullets(doc, [
         "Open the project folder.",

@@ -9,6 +9,10 @@ export interface AuthUser {
   name: string;
   email: string;
   role: 'student' | 'teacher';
+  accountMode: 'personal' | 'school';
+  schoolId: number | null;
+  schoolName: string | null;
+  approved: boolean;
   createdAt?: string;
 }
 
@@ -52,9 +56,11 @@ export function clearSession(sessionId: string | undefined) {
 export function getSessionUser(sessionId: string | undefined): AuthUser | null {
   if (!sessionId) return null;
   const row = db.prepare(`
-    SELECT u.id, u.name, u.email, u.role, u.created_at, s.expires_at
+    SELECT u.id, u.name, u.email, u.role, u.created_at, u.account_mode, u.school_id, u.approved,
+           sc.name as school_name, s.expires_at
     FROM sessions s
     JOIN users u ON u.id = s.user_id
+    LEFT JOIN schools sc ON sc.id = u.school_id
     WHERE s.id = ?
   `).get(sessionId) as any;
   if (!row) return null;
@@ -62,7 +68,14 @@ export function getSessionUser(sessionId: string | undefined): AuthUser | null {
     clearSession(sessionId);
     return null;
   }
-  return { id: row.id, name: row.name, email: row.email, role: row.role, createdAt: row.created_at };
+  return {
+    id: row.id, name: row.name, email: row.email, role: row.role,
+    accountMode: (row.account_mode === 'personal' ? 'personal' : 'school'),
+    schoolId: row.school_id == null ? null : Number(row.school_id),
+    schoolName: row.school_name ?? null,
+    approved: Number(row.approved) === 1,
+    createdAt: row.created_at,
+  };
 }
 
 export function setSessionCookie(res: Response, sessionId: string) {

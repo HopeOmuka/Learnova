@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useAuth } from '../../AuthContext';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../api';
 import { InfoHint } from '../../components/InfoHint';
@@ -34,7 +35,14 @@ function statusLabel(status: string | undefined): string {
 
 export function StudentAssignments() {
   const qc = useQueryClient();
+  const { user } = useAuth();
+  const [pTitle,setPTitle]=useState(''); const [pDesc,setPDesc]=useState(''); const [pDue,setPDue]=useState(''); const [pHours,setPHours]=useState(1); const [showPersonal,setShowPersonal]=useState(false);
   const q = useQuery({ queryKey: ['student-bootstrap'], queryFn: api.studentBootstrap });
+  const createPersonal = useMutation({
+    mutationFn: () => api.createPersonalTask({ title: pTitle, description: pDesc, dueAt: new Date(pDue).toISOString(), estimatedHours: Number(pHours) }),
+    onSuccess: () => { setMsg('Personal task added.'); setPTitle(''); setPDesc(''); setPDue(''); setPHours(1); setShowPersonal(false); qc.invalidateQueries({ queryKey: ['student-bootstrap'] }); },
+    onError: (e:any) => setMsg(e.message),
+  });
   const [submitDrafts, setSubmitDrafts] = useState<Record<number, { text: string; link: string }>>({});
   const [progressDrafts, setProgressDrafts] = useState<Record<number, Draft>>({});
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -129,6 +137,19 @@ export function StudentAssignments() {
         </div>
       </section>
 
+      {user?.accountMode === 'personal' && (
+        <section className="panel-card">
+          <div className="panel-head"><h2><i className="bi bi-plus-circle" /> Add a personal task</h2><button className="ghost-btn small" onClick={()=>setShowPersonal(v=>!v)}>{showPersonal?'Close':'Add task'}</button></div>
+          {showPersonal && <div className="form-stack reveal">
+            <label>Title<input value={pTitle} onChange={e=>setPTitle(e.target.value)} placeholder="e.g. Revise Biology chapter 5" /></label>
+            <label>Description (optional)<input value={pDesc} onChange={e=>setPDesc(e.target.value)} /></label>
+            <label>Due date and time<input type="datetime-local" value={pDue} onChange={e=>setPDue(e.target.value)} /></label>
+            <label>Estimated hours<input type="number" min={0.25} step={0.25} value={pHours} onChange={e=>setPHours(Number(e.target.value))} /></label>
+            <button className="primary-btn" disabled={createPersonal.isPending || !pTitle.trim() || !pDue} onClick={()=>createPersonal.mutate()}>{createPersonal.isPending?'Adding…':'Add task'}</button>
+          </div>}
+          <p className="muted small">Personal mode: your tasks stay on this device and are not connected to a school.</p>
+        </section>
+      )}
       {msg && (
         <div className="notice-box">
           <span><i className="bi bi-info-circle" /> {msg}</span>
