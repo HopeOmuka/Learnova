@@ -8,7 +8,7 @@ from docx.shared import Cm, Pt
 from docx_helpers import (
     body, caption, configure_styles, footer_page_numbers, heading, page_break, plain, table,
 )
-from logbook_appendix import WEEK_13, WEEK_14, build_appendices
+from logbook_appendix import WEEK_13, WEEK_14, WEEK_15, build_appendices
 
 BASE = Path(__file__).resolve().parent
 
@@ -266,6 +266,7 @@ WEEKS = [
 ]
 WEEKS.append(WEEK_13)
 WEEKS.append(WEEK_14)
+WEEKS.append(WEEK_15)
 
 
 def build():
@@ -289,7 +290,7 @@ def build():
     plain(doc, "Patron: [Patron Name]", align=WD_ALIGN_PARAGRAPH.CENTER, size=11, space_after=24)
     plain(doc, "Entries begin on Monday 21 September 2026,", align=WD_ALIGN_PARAGRAPH.CENTER, size=11)
     plain(doc, "the midpoint of Term Three of the 2026 school year,", align=WD_ALIGN_PARAGRAPH.CENTER, size=11)
-    plain(doc, "and continue to Friday 18 December 2026.", align=WD_ALIGN_PARAGRAPH.CENTER,
+    plain(doc, "and continue to Friday 25 December 2026.", align=WD_ALIGN_PARAGRAPH.CENTER,
           size=11, space_after=36)
     plain(doc, "This logbook records the work of the two student researchers. Each entry states the objective, "
               "the work done, what was observed, what went wrong and what was planned next. Times are "

@@ -95,6 +95,15 @@ After seeding:
 - Student: `hope@learnova.local` / `password123`
 - Student: `emmanuel@learnova.local` / `password123`
 
+## Optional SMTP (real email delivery)
+
+By default join-request emails are recorded locally in `data/outbox/` (offline-first). To also send real emails, set:
+
+- `SMTP_HOST` (required)
+- `SMTP_PORT` (default `587`, use `465` for SMTPS)
+- `SMTP_USER` / `SMTP_PASS` (if needed)
+- `SMTP_FROM` (sender address)
+
 ## Local AI coach (optional)
 
 The student Overview includes a **Study coach** panel.

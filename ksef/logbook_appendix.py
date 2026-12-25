@@ -361,6 +361,26 @@ def _checklist(doc):
     ])
 
 
+WEEK_15 = {
+    "week": 15,
+    "dates": "Thursday 24 - Friday 25 December 2026",
+    "term": "Post-term consolidation",
+    "hours": "8",
+    "objectives": "Add real-use modes (personal and school), make school join approval work from the web app, and add a local AI helper that uses real plan data.",
+    "work": [
+        "Added two modes at sign-in/setup: Personal mode (private homework space on one device, no school/teacher, student adds own tasks) and School mode (school ecosystem).",
+        "Implemented school setup by an admin (creates the school workspace and admin account) and a join-request flow: students/teachers request to join, the school admin approves or rejects from the web app (Teacher Overview and Classes & assignments).",
+        "Added local outbox email records for join requests/approvals (saved as .eml in data/outbox and recorded in the database) and wired optional real SMTP delivery through environment variables (SMTP_HOST/PORT/USER/PASS/FROM) while keeping offline local-first behaviour as the default.",
+        "Added a local Nova study coach on the student Overview. It reads real plan data (top tasks, risk reasons, next step, on-time chance, bottlenecks, what-would-change) and uses a local Ollama model when available (OLLAMA_URL, LEARNOVA_AI_MODEL, default qwen2.5:0.5b-instruct); if no model is running it falls back to a rule-based explanation using the same real data.",
+        "Added teacher 'Suggest feedback note' in Submissions. The suggestion uses the real submission, progress, remaining time and plan risk/reason; teacher can edit before saving.",
+        "Polished the UI with Nova mascot character art, stronger motion/enterprise styling, mode-aware navigation labels, school code display, and plan-note context in submission review.",
+        "Updated README/KSEF docs and rebuilt the user guide and logbook; rebuilt report/slides/board outputs to keep the package consistent."
+    ],
+    "observation": "The two-mode split made the product easier to explain: personal mode is a simple private planner, while school mode keeps the managed class workflow. The local AI coach is useful even without a model because the fallback is grounded in the real plan data rather than generic advice.",
+    "challenge": "Email approval had to respect the local-first constraint. We kept approval inside the web app and recorded every message in a local outbox; real SMTP is supported only when configured, so the system still works fully offline.",
+    "next": "Pilot with real students/teachers, collect real overrun data for calibration, and add optional managed SMTP/mail settings in the UI for schools that want automatic delivery.",
+}
+
 def build_appendices(doc, base: Path):
     page_break(doc)
     _screenshots(doc, base)

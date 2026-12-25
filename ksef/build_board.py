@@ -117,6 +117,7 @@ def panel_one():
             "Earliest-deadline-first is optimal for lateness without prerequisites, and blind to them.",
             "Cloud tools assume connectivity; a school computer needs local-first software.",
             "Explaining a recommendation matters as much as making it.",
+            "Two modes: Personal (private) and School (admin setup + join approval).",
         ],
         size=14.6, gap=0.55,
     )

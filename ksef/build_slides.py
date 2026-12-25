@@ -313,10 +313,10 @@ def build():
     slide_header(slide, "03 · The system", "One local application, four layers")
     bullets(slide, 0.75, 2.1, 4.9, 4.2, [
         "React interface with separate student and teacher workspaces.",
-        "Express API for sessions, classes, assignments and submissions.",
+        "Two modes: Personal (private) and School (admin setup + join approval).",
         "Pure TypeScript engine shared by the app and the evaluation script.",
-        "Embedded SQLite database: one file, no database server.",
-    ], size=15.5, gap=14)
+        "Embedded SQLite database + optional local AI coach (Ollama) with rule-based fallback.",
+    ], size=14.5, gap=10)
     rect(slide, 0.75, 5.55, 4.9, 1.15, TEAL_LIGHT, radius=0.06)
     textbox(slide, 0.95, 5.7, 4.5, 0.3, "LOCAL-FIRST BY DESIGN", size=10, color=TEAL, bold=True)
     textbox(slide, 0.95, 5.98, 4.5, 0.55, "Runs on one school computer. Learner data stays there.",

@@ -420,6 +420,22 @@ def chapter_three(doc):
               "glossary. Teacher reports use phrases such as \"needs review\" and \"workload is high this "
               "week\".")
 
+    body(doc, "The product supports two use modes. Personal mode is a private homework space on one device: "
+              "the student adds tasks, sets availability and receives a plan without a school account or teacher. "
+              "School mode is a managed school workspace: a school admin sets up the school, students and teachers "
+              "request to join, and the admin approves requests inside the web app before access is granted. "
+              "Join requests create a local email/outbox record for audit; when SMTP settings are configured "
+              "(SMTP_HOST/PORT/USER/PASS/FROM) the system can also send real email, while the default remains "
+              "fully offline.")
+
+    body(doc, "A local study coach (Nova) uses the student's real plan data - top tasks, risk reasons, next step, "
+              "on-time chance, bottlenecks and what-would-change suggestions - to answer practical questions such as "
+              "what to do now. It uses a local Ollama model when available (default small model "
+              "qwen2.5:0.5b-instruct) and falls back to a rule-based explanation built from the same plan data when "
+              "no model is running. For teachers, a Suggest feedback note action drafts editable feedback from the "
+              "real submission, progress and plan context. These AI helpers are optional and local-first: no cloud "
+              "API key is required.")
+
     heading(doc, "3.7 Evaluation Design", 2)
     body(doc, "Both conditions used the same tasks, availability and scheduler. Learnova used all four "
               "factors; EDF used urgency only and ranked by each task's own deadline. The dependent variables "
@@ -691,6 +707,11 @@ def chapter_four(doc):
               "may leave capacity unused. The comparison uses one machine and one implementation of each rule; "
               "different hardware or a different estimate distribution could change the absolute numbers, "
               "although the paired design and fixed seeds reduce that risk.")
+    body(doc, "The local AI coach and feedback-note suggestion are optional helpers. They use real plan/submission "
+              "data and run on a local model when available, but fall back to rule-based text when no model is "
+              "installed; they are not a cloud AI service and were not evaluated as a learning outcome. Email "
+              "delivery is also optional: join requests are approved in the web app and recorded in a local outbox, "
+              "and real SMTP delivery only runs when a school configures it.")
     page_break(doc)
 
 
