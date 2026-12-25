@@ -1968,3 +1968,18 @@ body { background-image: radial-gradient(circle at top left, rgba(5,191,219,.08)
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; }
 ::-webkit-scrollbar-track { background: transparent; }
+
+/* Text wrapping / overflow safety */
+* { min-width: 0; }
+body, p, h1, h2, h3, h4, h5, h6, li, span, div, a, label, strong, small, td, th { overflow-wrap: anywhere; word-break: break-word; }
+button, .btn, .primary-btn, .ghost-btn, .topnav-link, .mode-switch button, .segmented button, .nav-badge, .status-badge, .risk, .m-badge { overflow-wrap: normal; word-break: normal; }
+.task-title-line, .panel-head, .list-row, .schedule-row, .bottleneck-row, .completed-row, .submission-head, .assignment-head { min-width: 0; }
+.task-title-line > *, .panel-head > *, .list-row > * { min-width: 0; }
+a { word-break: break-word; }
+pre, code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.stat-value { overflow-wrap: normal; word-break: normal; }
+.topbar-actions { min-width: 0; }
+.user-chip, .user-chip-link { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 720px) {
+  .user-chip, .user-chip-link { white-space: normal; }
+}

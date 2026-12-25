@@ -236,6 +236,9 @@ api.post('/auth/login', loginLimiter, (req, res) => {
   if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() });
   const row = getUserByEmail(parsed.data.email);
   if (!row || !verifyPassword(parsed.data.password, row.password_hash)) {
+    const pending = db.prepare("SELECT id, status FROM school_join_requests WHERE email = ? COLLATE NOCASE ORDER BY created_at DESC LIMIT 1").get(parsed.data.email.toLowerCase()) as any;
+    if (pending?.status === 'pending') return res.status(403).json({ error: 'Your school join request is still waiting for admin approval.' });
+    if (pending?.status === 'rejected') return res.status(403).json({ error: 'Your school join request was not approved. Please contact the school admin.' });
     return res.status(401).json({ error: 'Invalid email or password' });
   }
   const sessionId = createSession(row.id);

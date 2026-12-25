@@ -87,6 +87,16 @@ export function AccountPage() {
         </div>
       </section>
 
+      <section className="panel-card" style={{background:'linear-gradient(135deg, rgba(5,191,219,.07), rgba(255,107,74,.04))'}}>
+        <div className="panel-head"><h2><i className="bi bi-person-badge" /> Workspace mode</h2></div>
+        <div className="list-row" style={{paddingTop:0}}>
+          <div>
+            <strong>{user?.accountMode === 'personal' ? 'Personal workspace' : 'School workspace'}</strong>
+            <div className="muted small">{user?.accountMode === 'personal' ? 'Private homework space on this device. No school or teacher connection required.' : (user?.schoolName ? `Connected to ${user.schoolName}.` : 'Connected to a school workspace.')}</div>
+          </div>
+          <span className="status-badge neutral"><i className={`bi ${user?.accountMode === 'personal' ? 'bi-person-workspace' : 'bi-building'}`} /> {user?.accountMode === 'personal' ? 'Personal' : 'School'}</span>
+        </div>
+      </section>
       {msg && (
         <div className={msg.tone === 'ok' ? 'notice-box' : 'error-box'}>
           <span><i className={`bi ${msg.tone === 'ok' ? 'bi-check2-circle' : 'bi-exclamation-triangle'}`} /> {msg.text}</span>

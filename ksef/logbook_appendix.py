@@ -377,7 +377,8 @@ WEEK_15 = {
         "Updated README/KSEF docs and rebuilt the user guide and logbook; rebuilt report/slides/board outputs to keep the package consistent.",
         "Added a mobile responsiveness pass (stacked topbar/nav, scrollable calendar/tables, single-column cards, touch-friendly controls) and captured before/after phone screenshots.",
         "Added a visual beauty pass (gradients, polished cards, mascot accents, mode switch styling) and a mobile bottom navigation bar for app-like phone use; captured stage screenshots.",
-        "Improved personal-mode empty states with a clear first-task action and clearer no-task guidance."
+        "Improved personal-mode empty states with a clear first-task action and clearer no-task guidance.",
+        "Added text-wrap/overflow safety rules, account workspace-mode card, and clearer login message when a school join request is still pending/rejected."
     ],
     "observation": "The two-mode split made the product easier to explain: personal mode is a simple private planner, while school mode keeps the managed class workflow. The local AI coach is useful even without a model because the fallback is grounded in the real plan data rather than generic advice.",
     "challenge": "Email approval had to respect the local-first constraint. We kept approval inside the web app and recorded every message in a local outbox; real SMTP is supported only when configured, so the system still works fully offline.",
@@ -410,6 +411,9 @@ def _dev_stages(doc, base: Path):
         ("stage19_mobile_bottomnav_overview.png", "Stage 19 - Mobile bottom navigation on student overview."),
         ("stage20_mobile_bottomnav_tasks.png", "Stage 20 - Mobile bottom navigation on tasks/assignments."),
         ("stage21_personal_empty_state.png", "Stage 21 - Personal mode empty state with clear first-task call to action."),
+        ("stage22_wrap_login_mobile.png", "Stage 22 - Text-wrap/overflow safety pass on mobile login."),
+        ("stage22b_wrap_overview_mobile.png", "Stage 22b - Text-wrap/overflow safety pass on mobile overview."),
+        ("stage22c_wrap_login_desktop.png", "Stage 22c - Text-wrap/overflow safety pass on desktop login."),
     ]
     for i, (name, cap) in enumerate(stages, start=1):
         img = base / "assets" / "dev_stages" / name
