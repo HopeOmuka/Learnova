@@ -16,6 +16,9 @@ type PersistedFocus = {
 };
 
 const STORAGE_KEY = 'learnova.focus.v1';
+const GOAL_KEY = 'learnova.focus.goal.v1';
+const GOAL_MIN = 30;
+const GOAL_MAX = 3000;
 const DURATIONS = [15, 25, 45];
 const RADIUS = 70;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
@@ -38,6 +41,9 @@ export function FocusTimer({ tasks }: { tasks: FocusTask[] }) {
   const [startedAt, setStartedAt] = useState<string | null>(null);
   const [notice, setNotice] = useState('');
   const [applyToPlan, setApplyToPlan] = useState(true);
+  const [weekGoal, setWeekGoal] = useState(300);
+  const [goalDraft, setGoalDraft] = useState('300');
+  const [editingGoal, setEditingGoal] = useState(false);
   const completingRef = useRef(false);
   const finishRef = useRef<() => void>(() => {});
 
@@ -91,6 +97,13 @@ export function FocusTimer({ tasks }: { tasks: FocusTask[] }) {
     } catch {
       // Ignore malformed local storage and start fresh.
     }
+    try {
+      const savedGoal = Number(localStorage.getItem(GOAL_KEY));
+      if (Number.isFinite(savedGoal) && savedGoal >= GOAL_MIN && savedGoal <= GOAL_MAX) {
+        setWeekGoal(Math.round(savedGoal));
+        setGoalDraft(String(Math.round(savedGoal)));
+      }
+    } catch { /* keep default weekly goal */ }
     setHydrated(true);
     // Only run once on mount.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -252,6 +265,15 @@ export function FocusTimer({ tasks }: { tasks: FocusTask[] }) {
     }
   };
 
+  const saveGoal = () => {
+    const raw = Number(goalDraft);
+    const next = Number.isFinite(raw) ? Math.min(GOAL_MAX, Math.max(GOAL_MIN, Math.round(raw))) : 300;
+    setWeekGoal(next);
+    setGoalDraft(String(next));
+    setEditingGoal(false);
+    try { localStorage.setItem(GOAL_KEY, String(next)); } catch { /* storage may be unavailable */ }
+  };
+
   return (
     <section className="panel-card focus-panel" data-tour="focus">
       <div className="panel-head">
@@ -371,6 +393,46 @@ export function FocusTimer({ tasks }: { tasks: FocusTask[] }) {
           <em className="muted small">{stats ? `${fmtHours((stats.totalMinutes || 0) / 60)} total` : ''}</em>
         </div>
       </div>
+
+      {stats && (() => {
+        const weekMin = stats.weekMinutes || 0;
+        const pct = Math.min(100, Math.round((weekMin / weekGoal) * 100));
+        const left = Math.max(0, weekGoal - weekMin);
+        return (
+          <div className="focus-goal">
+            <div className="focus-goal-head">
+              <span className="focus-goal-title">
+                <i className="bi bi-trophy" /> Weekly focus goal
+                <InfoHint tip="A personal target for focus minutes from Monday to Sunday. It is only a gentle nudge; your study plan does not depend on it." />
+              </span>
+              {editingGoal ? (
+                <span className="focus-goal-edit">
+                  <input
+                    type="number" min={GOAL_MIN} max={GOAL_MAX} step={15} value={goalDraft}
+                    onChange={(e) => setGoalDraft(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === 'Enter') saveGoal(); if (e.key === 'Escape') { setGoalDraft(String(weekGoal)); setEditingGoal(false); } }}
+                    aria-label="Weekly goal in minutes"
+                  />
+                  <span className="muted small">min</span>
+                  <button className="primary-btn small" onClick={saveGoal}>Save</button>
+                  <button className="ghost-btn small" onClick={() => { setGoalDraft(String(weekGoal)); setEditingGoal(false); }}>Cancel</button>
+                </span>
+              ) : (
+                <button className="ghost-btn small" onClick={() => { setGoalDraft(String(weekGoal)); setEditingGoal(true); }}>
+                  <i className="bi bi-pencil" /> {fmtHours(weekGoal / 60)} per week
+                </button>
+              )}
+            </div>
+            <div className="focus-goal-bar" role="progressbar" aria-valuemin={0} aria-valuemax={weekGoal} aria-valuenow={Math.min(weekMin, weekGoal)} aria-label="Weekly focus goal progress">
+              <div className={`focus-goal-fill ${left === 0 ? 'done' : ''}`} style={{ width: `${pct}%` }} />
+            </div>
+            <div className="focus-goal-caption">
+              <span><strong>{fmtHours(weekMin / 60)}</strong> focused of {fmtHours(weekGoal / 60)} this week ({pct}%)</span>
+              <span className="muted small">{left === 0 ? 'Goal reached - anything more is a bonus.' : `${fmtHours(left / 60)} to go`}</span>
+            </div>
+          </div>
+        );
+      })()}
 
       {stats && stats.recent.length > 0 && (
         <div className="focus-recent">

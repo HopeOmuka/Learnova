@@ -2209,3 +2209,21 @@ html[data-theme="dark"] .palette-group-label { color: #93A7B8; }
 @media (prefers-reduced-motion: reduce) {
   .palette-backdrop, .palette-dialog { animation: none; }
 }
+
+/* Weekly focus goal */
+.focus-goal { margin-top: .85rem; padding: .85rem .95rem; border-radius: 14px; border: 1px solid var(--line); background: linear-gradient(135deg, rgba(5,191,219,.06), rgba(46,204,113,.05)); }
+.focus-goal-head { display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap; margin-bottom: .55rem; }
+.focus-goal-title { display: inline-flex; align-items: center; gap: .4rem; font-weight: 700; font-size: .9rem; color: #0A4D68; }
+.focus-goal-title .bi-trophy { color: #D69E2E; }
+.focus-goal-edit { display: inline-flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
+.focus-goal-edit input { width: 92px; padding: .35rem .55rem; border-radius: 9px; font-size: .85rem; }
+.focus-goal-bar { height: 10px; border-radius: 999px; background: #E2ECF2; overflow: hidden; }
+.focus-goal-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #05BFDB, #0A4D68); transition: width .5s ease; }
+.focus-goal-fill.done { background: linear-gradient(90deg, #2ECC71, #0A8F5B); }
+.focus-goal-caption { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; flex-wrap: wrap; margin-top: .45rem; font-size: .84rem; color: var(--text); }
+.focus-goal-caption strong { color: #0A4D68; }
+html[data-theme="dark"] .focus-goal-title, html[data-theme="dark"] .focus-goal-caption strong { color: #7FE3F5; }
+html[data-theme="dark"] .focus-goal-bar { background: rgba(255,255,255,.1); }
+@media (max-width: 520px) {
+  .focus-goal-caption { flex-direction: column; gap: .15rem; }
+}
