@@ -27,6 +27,9 @@ export function TeacherManage() {
   const [enrollFor, setEnrollFor] = useState<number | null>(null);
   const [memberSearch, setMemberSearch] = useState('');
   const [resetResult, setResetResult] = useState<{ name: string; email: string; temporaryPassword: string } | null>(null);
+  const [outboxSearch, setOutboxSearch] = useState('');
+  const [outboxStatus, setOutboxStatus] = useState<'all' | 'logged' | 'sent' | 'sending' | 'failed'>('all');
+  const [outboxLimit, setOutboxLimit] = useState(8);
   const q = useQuery({ queryKey: ['teacher-bootstrap'], queryFn: api.teacherBootstrap });
   const jr = useQuery({ queryKey: ['school-join-requests'], queryFn: api.schoolJoinRequests });
   const school = useQuery({ queryKey: ['school-info'], queryFn: api.schoolInfo });
@@ -74,6 +77,15 @@ export function TeacherManage() {
   const members: any[] = school.data?.members || [];
   const memberNeedle = memberSearch.trim().toLowerCase();
   const visibleMembers = members.filter((m: any) => !memberNeedle || `${m.name} ${m.email} ${m.role}`.toLowerCase().includes(memberNeedle));
+  const outboxMessages: any[] = outbox.data?.messages || [];
+  const outboxNeedle = outboxSearch.trim().toLowerCase();
+  const outboxStatuses = (['logged', 'sent', 'sending', 'failed'] as const).filter((s) => outboxMessages.some((m: any) => m.status === s));
+  const outboxFiltered = outboxMessages.filter((m: any) => {
+    const statusOk = outboxStatus === 'all' || m.status === outboxStatus;
+    const haystack = `${m.subject} ${m.to_email} ${m.body}`.toLowerCase();
+    return statusOk && (!outboxNeedle || haystack.includes(outboxNeedle));
+  });
+  const outboxShown = outboxFiltered.slice(0, outboxLimit);
 
   return (
     <>
@@ -130,6 +142,11 @@ export function TeacherManage() {
             <input value={memberSearch} onChange={e => setMemberSearch(e.target.value)} placeholder="Search members by name, email or role..." aria-label="Search school members" />
           </div>
         </div>
+        {members.length > 0 && (
+          <div className="muted small" style={{ marginBottom: '.55rem' }}>
+            {memberNeedle ? `${visibleMembers.length} of ${members.length} members match "${memberSearch.trim()}".` : `All ${members.length} members. Scroll inside the list to browse.`}
+          </div>
+        )}
         {resetResult && (
           <div className="temp-password-box reveal">
             <div className="temp-password-head">
@@ -193,10 +210,37 @@ export function TeacherManage() {
           <i className="bi bi-folder2-open" /> Every join request and approval message is also written as an <code>.eml</code> file in <code>data/outbox</code>.
           {outbox.data?.smtpConfigured ? ' Real email delivery is on, and the local copy stays as the audit trail.' : ' Set SMTP_HOST (and optional SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM) to also deliver real email.'}
         </p>
+        <div className="muted small" style={{ marginBottom: '.7rem' }}>
+          <i className="bi bi-info-circle" /> What the status means: <strong>logged</strong> = saved on this computer only; <strong>sent</strong> = delivered by your SMTP server; <strong>failed</strong> = the SMTP server refused it, but the copy is still saved here.
+        </div>
+        {outboxMessages.length > 0 && (
+          <div className="toolbar">
+            <div className="search-field">
+              <i className="bi bi-search" />
+              <input value={outboxSearch} onChange={e => { setOutboxSearch(e.target.value); setOutboxLimit(8); }} placeholder="Search by recipient, subject or message text." aria-label="Search outbox" />
+            </div>
+            {outboxStatuses.length > 1 && (
+              <div className="segmented" role="tablist" aria-label="Filter outbox by status">
+                <button className={outboxStatus === 'all' ? 'active' : ''} onClick={() => { setOutboxStatus('all'); setOutboxLimit(8); }}>All ({outboxMessages.length})</button>
+                {outboxStatuses.map((s) => (
+                  <button key={s} className={outboxStatus === s ? 'active' : ''} onClick={() => { setOutboxStatus(s); setOutboxLimit(8); }}>{s} ({outboxMessages.filter((m: any) => m.status === s).length})</button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+        {outboxMessages.length > 0 && (
+          <div className="muted small" style={{ marginBottom: '.7rem' }}>
+            Showing {outboxShown.length} of {outboxFiltered.length} matching messages{outboxFiltered.length !== outboxMessages.length ? ` (${outboxMessages.length} saved in total)` : ''}
+          </div>
+        )}
         {outbox.isLoading && <div className="muted small">Loading outbox.</div>}
-        {(outbox.data?.messages || []).length === 0 && !outbox.isLoading && <div className="empty"><i className="bi bi-inbox" /> No emails recorded yet.</div>}
+        {outboxMessages.length === 0 && !outbox.isLoading && <div className="empty"><i className="bi bi-inbox" /> No emails recorded yet.</div>}
+        {outboxMessages.length > 0 && outboxFiltered.length === 0 && (
+          <div className="empty"><i className="bi bi-search" /> No messages match that search or status. Try a different word or choose All.</div>
+        )}
         <div className="mail-list">
-          {(outbox.data?.messages || []).slice(0, 8).map((m: any) => (
+          {outboxShown.map((m: any) => (
             <details key={m.id} className="mail-item">
               <summary>
                 <span className={`mail-status status-${m.status}`}>{m.status}</span>
@@ -208,11 +252,20 @@ export function TeacherManage() {
               </summary>
               <div className="mail-body">
                 {m.error && <div className="error-box"><i className="bi bi-exclamation-triangle" /> {m.error}</div>}
+                <div className="mail-body-actions">
+                  <span className="muted small"><i className="bi bi-envelope" /> Original message saved as an .eml file you can open in any mail app.</span>
+                  <a className="ghost-btn small" href={`/api/school/outbox/${m.id}/eml`} download={`learnova-message-${m.id}.eml`}><i className="bi bi-download" /> Download .eml</a>
+                </div>
                 <pre>{m.body}</pre>
               </div>
             </details>
           ))}
         </div>
+        {outboxFiltered.length > outboxLimit && (
+          <div style={{ display: 'flex', justifyContent: 'center', marginTop: '.8rem' }}>
+            <button className="ghost-btn" onClick={() => setOutboxLimit(v => v + 8)}><i className="bi bi-chevron-down" /> Show 8 more ({outboxFiltered.length - outboxLimit} left)</button>
+          </div>
+        )}
       </section>
 
       <section className="panel-grid">

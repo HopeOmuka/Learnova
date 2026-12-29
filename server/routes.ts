@@ -196,9 +196,36 @@ api.get('/school/outbox', requireRole('teacher'), (req, res) => {
   if (!school || !req.user || Number(req.user.schoolId) !== Number(school.id)) return res.json({ messages: [], smtpConfigured: false });
   const messages = db.prepare(`
     SELECT id, to_email, subject, body, status, error, created_at, sent_at
-    FROM email_outbox ORDER BY id DESC LIMIT 30
+    FROM email_outbox ORDER BY id DESC LIMIT 100
   `).all();
   res.json({ messages, smtpConfigured: !!process.env.SMTP_HOST });
+});
+
+api.get('/school/outbox/:id/eml', requireRole('teacher'), (req, res) => {
+  const school = getSchool();
+  if (!school || !req.user || Number(req.user.schoolId) !== Number(school.id)) return res.status(403).json({ error: 'Outbox not available' });
+  const id = asInt(req.params.id);
+  if (!Number.isInteger(id)) return res.status(400).json({ error: 'Invalid message id' });
+  const row = db.prepare('SELECT id, to_email, subject, body FROM email_outbox WHERE id = ?').get(id) as any;
+  if (!row) return res.status(404).json({ error: 'Message not found' });
+  // Prefer the exact .eml file written when the message was queued; rebuild it from
+  // the database if the outbox folder was cleaned, so the download always works.
+  let content = '';
+  try {
+    const outDir = path.join(dataDir, 'outbox');
+    const match = fs.existsSync(outDir)
+      ? fs.readdirSync(outDir).filter((f) => f.startsWith(`${id}-`) && f.endsWith('.eml')).sort().pop()
+      : undefined;
+    if (match) content = fs.readFileSync(path.join(outDir, match), 'utf8');
+  } catch {
+    content = '';
+  }
+  if (!content) {
+    content = ['To: ' + row.to_email, 'From: ' + (process.env.SMTP_FROM || 'learnova@localhost'), 'Subject: ' + row.subject, '', row.body, ''].join('\n');
+  }
+  res.setHeader('Content-Type', 'message/rfc822; charset=utf-8');
+  res.setHeader('Content-Disposition', `attachment; filename="learnova-message-${id}.eml"`);
+  res.send(content);
 });
 
 api.get('/school/join-requests', requireRole('teacher'), (req, res) => {

@@ -400,6 +400,8 @@ WEEK_15 = {
         "Made Learnova installable as a standalone app with a web app manifest, custom 192/512/maskable/apple-touch icons and a pass-through service worker that never caches plan data; also fixed production builds so the shipped frontend uses the optimized React bundle instead of the development bundle."
         "Added a day-by-day focus strip to the weekly goal (Monday to Sunday, today highlighted, future days dimmed) and made the focus summary API return the per-day breakdown in local time."
         "Added automated tests for the offline calendar export (line endings, UTC timestamps, escaping, 72-octet folding) and seeded focus history so a fresh database shows a realistic week."
+        "Upgraded the local mail outbox: search by recipient, subject or body, status filter chips when several statuses exist, a plain-language status legend, page-by-page loading ('Show 8 more') and a Download .eml button that serves the original saved message (rebuilt from the database if the file was cleaned); the outbox API now returns up to 100 messages."
+        "Contained the school member directory in a bounded scrollable list with a live match count, so the Classes & Assignments page no longer stretches to more than twenty thousand pixels with hundreds of members."
     ],
     "observation": "The two-mode split made the product easier to explain: personal mode is a simple private planner, while school mode keeps the managed class workflow. The local AI coach is useful even without a model because the fallback is grounded in the real plan data rather than generic advice.",
     "challenge": "Email approval had to respect the local-first constraint. We kept approval inside the web app and recorded every message in a local outbox; real SMTP is supported only when configured, so the system still works fully offline.",
@@ -457,6 +459,9 @@ def _dev_stages(doc, base: Path):
         ("stage40_weekly_focus_goal.png", "Stage 40 - Weekly focus goal with progress bar, plain-language remaining time and an editable target saved on the device."),
         ("stage41_install_as_app.png", "Stage 41 - Installable app metadata (web app manifest, icons and pass-through service worker) with install guidance in Settings."),
         ("stage42_focus_week_strip.png", "Stage 42 - Day-by-day focus strip under the weekly goal: Monday to Sunday, today highlighted, future days dimmed, with exact minutes on hover."),
+        ("stage43_outbox_search.png", "Stage 43 - Local mail outbox with search ('approved' shows 4 of 10 messages), an expanded message and one-click Download .eml."),
+        ("stage43b_outbox_list.png", "Stage 43b - Outbox list view: 8 of 10 messages loaded with a Show 8 more button, status chips and the plain-language status legend."),
+        ("stage43c_members_scroll.png", "Stage 43c - School member directory now scrolls inside its own panel (357 members) with a live match count, keeping the page short."),
     ]
     for i, (name, cap) in enumerate(stages, start=1):
         img = base / "assets" / "dev_stages" / name
