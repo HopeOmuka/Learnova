@@ -187,7 +187,18 @@ export function initDb() {
       PRIMARY KEY (user_id, class_id)
     );
 
+    CREATE TABLE IF NOT EXISTS focus_sessions (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      student_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      task_id INTEGER,
+      assignment_id INTEGER,
+      minutes INTEGER NOT NULL CHECK (minutes > 0),
+      started_at TEXT NOT NULL,
+      completed_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
     CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
+    CREATE INDEX IF NOT EXISTS idx_focus_student ON focus_sessions(student_id, completed_at);
     CREATE INDEX IF NOT EXISTS idx_enrollments_student ON enrollments(student_id);
     CREATE INDEX IF NOT EXISTS idx_assignments_class ON assignments(class_id);
     CREATE INDEX IF NOT EXISTS idx_tasks_student ON student_tasks(student_id);
@@ -237,6 +248,7 @@ export function nowIso() {
 
 export function resetDb() {
   db.exec(`
+    DELETE FROM focus_sessions;
     DELETE FROM analysis_history;
     DELETE FROM schedule_sessions;
     DELETE FROM schedule_runs;

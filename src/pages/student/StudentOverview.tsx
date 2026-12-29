@@ -10,6 +10,7 @@ import { FACTOR_UI, confidenceTone, feasibilityMeta, whatIfTitle } from '../../l
 import { useSettings } from '../../SettingsContext';
 import { useAuth } from '../../AuthContext';
 import { LearnovaMascot } from '../../components/LearnovaMascot';
+import { FocusTimer } from '../../components/FocusTimer';
 import type { AnalysisResult, ExplanationFactor, Strength } from '@shared/engine';
 
 function fallbackStrength(level: number): { strength: Strength; label: string } {
@@ -176,6 +177,8 @@ export function StudentOverview() {
           </div>
         </div>
       </section>
+
+      <FocusTimer tasks={tasks.map(t => ({ id: t.task.id, title: t.task.title, courseName: t.task.courseName }))} />
 
       <section className="stats-grid stagger">
         <div className="stat-card">

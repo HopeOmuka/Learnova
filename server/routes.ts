@@ -507,6 +507,69 @@ api.post('/student/tasks/:taskId/unsubmit', requireRole('student'), (req, res) =
   res.json({ ok: true, analysis: result, changes });
 });
 
+function focusSummary(studentId: number) {
+  const rows = db.prepare(`
+    SELECT fs.id, fs.task_id, fs.assignment_id, fs.minutes, fs.started_at, fs.completed_at,
+           a.title as task_title, c.name as class_name
+    FROM focus_sessions fs
+    LEFT JOIN student_tasks st ON st.id = fs.task_id
+    LEFT JOIN assignments a ON a.id = st.assignment_id
+    LEFT JOIN classes c ON c.id = a.class_id
+    WHERE fs.student_id = ?
+    ORDER BY fs.completed_at DESC, fs.id DESC
+  `).all(studentId) as any[];
+  const now = new Date();
+  const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const mondayOffset = (now.getDay() + 6) % 7;
+  const startOfWeek = new Date(now.getFullYear(), now.getMonth(), now.getDate() - mondayOffset).getTime();
+  let todayMinutes = 0;
+  let weekMinutes = 0;
+  let totalMinutes = 0;
+  const byTask: Record<string, number> = {};
+  for (const r of rows) {
+    const raw = String(r.completed_at || '');
+    const parsed = raw.includes('T') || raw.endsWith('Z') ? Date.parse(raw) : Date.parse(raw.replace(' ', 'T') + 'Z');
+    const when = Number.isFinite(parsed) ? parsed : Date.now();
+    const mins = Number(r.minutes || 0);
+    totalMinutes += mins;
+    if (when >= startOfDay) todayMinutes += mins;
+    if (when >= startOfWeek) weekMinutes += mins;
+    if (r.task_id != null) {
+      const key = String(r.task_id);
+      byTask[key] = (byTask[key] || 0) + mins;
+    }
+  }
+  const recent = rows.slice(0, 5).map((r) => ({
+    id: r.id,
+    taskId: r.task_id,
+    title: r.task_title || 'Study session',
+    className: r.class_name === '__personal__' ? 'Personal tasks' : (r.class_name || ''),
+    minutes: r.minutes,
+    completedAt: r.completed_at,
+  }));
+  return { todayMinutes, weekMinutes, totalMinutes, sessions: rows.length, byTask, recent };
+}
+
+api.get('/student/focus', requireRole('student'), (req, res) => {
+  res.json(focusSummary(req.user!.id));
+});
+
+api.post('/student/focus-sessions', requireRole('student'), (req, res) => {
+  const schema = z.object({
+    taskId: z.number().int(),
+    minutes: z.number().int().min(1).max(240),
+    startedAt: z.string().optional(),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() });
+  const task = db.prepare('SELECT id, assignment_id FROM student_tasks WHERE id = ? AND student_id = ?').get(parsed.data.taskId, req.user!.id) as any;
+  if (!task) return res.status(404).json({ error: 'Task not found' });
+  const startedAt = parsed.data.startedAt || new Date(Date.now() - parsed.data.minutes * 60000).toISOString();
+  db.prepare('INSERT INTO focus_sessions (student_id, task_id, assignment_id, minutes, started_at) VALUES (?, ?, ?, ?, ?)')
+    .run(req.user!.id, task.id, task.assignment_id, parsed.data.minutes, startedAt);
+  res.status(201).json({ ok: true, focus: focusSummary(req.user!.id) });
+});
+
 api.get('/student/history', requireRole('student'), (req, res) => {
   const runs = db.prepare(`
     SELECT id, trigger, generated_at, summary, feasibility FROM schedule_runs
