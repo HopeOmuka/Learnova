@@ -625,7 +625,9 @@ api.get('/teacher/bootstrap', requireRole('teacher'), (req, res) => {
       SUM(CASE WHEN st.status != 'completed' AND datetime(a.due_at) < datetime('now') THEN 1 ELSE 0 END) as overdue_tasks,
       SUM(CASE WHEN st.status != 'completed' THEN st.remaining_hours ELSE 0 END) as remaining_hours,
       COUNT(CASE WHEN st.status != 'completed' THEN 1 END) as active_tasks,
-      AVG(CASE WHEN st.status != 'completed' THEN st.progress END) as avg_progress
+      AVG(CASE WHEN st.status != 'completed' THEN st.progress END) as avg_progress,
+      (SELECT COALESCE(SUM(fs.minutes), 0) FROM focus_sessions fs WHERE fs.student_id = u.id AND fs.completed_at >= datetime('now', '-7 days')) as focus_minutes_7d,
+      (SELECT COUNT(*) FROM focus_sessions fs WHERE fs.student_id = u.id AND fs.completed_at >= datetime('now', '-7 days')) as focus_sessions_7d
     FROM users u
     JOIN enrollments e ON e.student_id = u.id
     JOIN classes c ON c.id = e.class_id

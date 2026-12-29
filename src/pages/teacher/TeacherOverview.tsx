@@ -156,7 +156,7 @@ export function TeacherOverview() {
               <button key={s.id} className={`task-row ${selectedStudent === s.id ? 'selected' : ''}`} onClick={() => setSelectedStudent(s.id)}>
                 <div className="task-main">
                   <div className="task-title-line"><strong>{s.name}</strong>{Number(s.overdue_tasks) > 0 && <span className="risk risk-overdue"><i className="bi bi-exclamation-triangle" /> {s.overdue_tasks} overdue</span>}</div>
-                  <div className="muted small">{s.active_tasks || 0} active · {fmtHours(Number(s.remaining_hours || 0))} remaining · avg progress {Math.round(Number(s.avg_progress || 0))}%</div>
+                  <div className="muted small">{s.active_tasks || 0} active · {fmtHours(Number(s.remaining_hours || 0))} remaining · avg progress {Math.round(Number(s.avg_progress || 0))}%{Number(s.focus_minutes_7d) > 0 && <> - focus {fmtHours(Number(s.focus_minutes_7d) / 60)} this week ({s.focus_sessions_7d} block{s.focus_sessions_7d === 1 ? '' : 's'})</>}</div>
                 </div>
                 <div className="muted small"><i className="bi bi-chevron-right" /> View plan</div>
               </button>
