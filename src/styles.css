@@ -2093,3 +2093,7 @@ html[data-theme="dark"] .agenda-item { border-bottom-color:#243244; }
 html[data-theme="dark"] .mail-status.status-logged, html[data-theme="dark"] .mail-status.status-sent { color: #6EE7A8; }
 html[data-theme="dark"] .mail-status.status-sending, html[data-theme="dark"] .mail-status.status-queued { color: #FBBF77; }
 html[data-theme="dark"] .mail-status.status-failed { color: #FCA5A5; }
+
+.focus-apply { display: flex; flex-direction: row; gap: .55rem; align-items: flex-start; font-size: .84rem; font-weight: 500; color: var(--text); cursor: pointer; line-height: 1.45; }
+.focus-apply input { margin-top: .18rem; accent-color: var(--accent); width: 16px; height: 16px; flex: 0 0 auto; }
+.focus-apply .info-hint { margin-left: .25rem; }

@@ -4,7 +4,7 @@ import { api } from '../api';
 import { InfoHint } from './InfoHint';
 import { fmtHours } from '../lib/format';
 
-type FocusTask = { id: number; title: string; courseName: string };
+type FocusTask = { id: number; title: string; courseName: string; remainingHours: number };
 
 type PersistedFocus = {
   taskId: number | null;
@@ -37,6 +37,7 @@ export function FocusTimer({ tasks }: { tasks: FocusTask[] }) {
   const [endAt, setEndAt] = useState<number | null>(null);
   const [startedAt, setStartedAt] = useState<string | null>(null);
   const [notice, setNotice] = useState('');
+  const [applyToPlan, setApplyToPlan] = useState(true);
   const completingRef = useRef(false);
   const finishRef = useRef<() => void>(() => {});
 
@@ -147,10 +148,28 @@ export function FocusTimer({ tasks }: { tasks: FocusTask[] }) {
     if (completingRef.current || selectedTaskId === null) return;
     completingRef.current = true;
     const started = startedAt || new Date(Date.now() - minutesToLog * 60000).toISOString();
+    const taskNow = tasks.find((t) => t.id === selectedTaskId);
+    const newRemaining = taskNow
+      ? Math.max(0.1, Math.round((Math.max(0, taskNow.remainingHours) - minutesToLog / 60) * 100) / 100)
+      : null;
+    const shouldUpdatePlan = !!applyToPlan && !!taskNow && !!newRemaining
+      && taskNow.remainingHours > 0.1 && newRemaining < taskNow.remainingHours - 0.001;
     logFocus.mutate(
       { taskId: selectedTaskId, minutes: minutesToLog, startedAt: started },
       {
-        onSuccess: () => setNotice(message),
+        onSuccess: async () => {
+          if (shouldUpdatePlan && newRemaining !== null) {
+            try {
+              const res = await api.updateTask(selectedTaskId, { remainingHours: newRemaining });
+              qc.setQueryData(['student-bootstrap'], (old: any) => old ? { ...old, analysis: res.analysis } : old);
+              setNotice(`${message} Remaining work updated to ${fmtHours(newRemaining)} and your plan was refreshed.`);
+            } catch (e: any) {
+              setNotice(`${message} Could not update remaining work: ${e?.message || 'unknown error'}`);
+            }
+          } else {
+            setNotice(message);
+          }
+        },
         onError: (e: any) => setNotice(e?.message || 'Could not log the focus session.'),
         onSettled: () => { completingRef.current = false; },
       },
@@ -315,6 +334,13 @@ export function FocusTimer({ tasks }: { tasks: FocusTask[] }) {
               </button>
             )}
           </div>
+
+          <label className="focus-apply">
+            <input type="checkbox" checked={applyToPlan} onChange={(e) => setApplyToPlan(e.target.checked)} />
+            <span>When a block finishes, subtract its time from this task's remaining work and refresh my plan.
+              <InfoHint tip="The focus minutes are always logged. With this ticked, the task's remaining hours go down by the same amount (never below 6 minutes) so the study plan reflects the effort. Progress percentage is left for you to update." />
+            </span>
+          </label>
 
           {selectedTask && (
             <div className="focus-target">

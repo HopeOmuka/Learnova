@@ -178,7 +178,7 @@ export function StudentOverview() {
         </div>
       </section>
 
-      <FocusTimer tasks={tasks.map(t => ({ id: t.task.id, title: t.task.title, courseName: t.task.courseName }))} />
+      <FocusTimer tasks={tasks.map(t => ({ id: t.task.id, title: t.task.title, courseName: t.task.courseName, remainingHours: t.task.remainingHours }))} />
 
       <section className="stats-grid stagger">
         <div className="stat-card">
