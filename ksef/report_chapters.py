@@ -436,6 +436,18 @@ def chapter_three(doc):
               "real submission, progress and plan context. These AI helpers are optional and local-first: no cloud "
               "API key is required.")
 
+    body(doc, "The workspace also closes the loop between planning and doing. A local focus timer lets a student "
+              "choose an active task, run 15, 25 or 45-minute blocks and optionally subtract finished focus time from "
+              "the task's remaining hours, which immediately refreshes the plan while keeping the timer accurate across "
+              "tab switches and reloads. Finished blocks are stored in the local database and summarised for the "
+              "student (today, this week, all sessions) and for teachers as supportive workload signals. The calendar "
+              "can export the plan as an .ics file for Outlook, Google Calendar or Apple Calendar without any network "
+              "call, and the overview keeps a plain-language timeline of recent plan changes. School administrators "
+              "can inspect the local mail outbox inside the web app, including delivery status and the full message "
+              "preview, so the offline email audit trail is visible without opening files by hand. Responsive "
+              "layouts, mobile bottom navigation, careful text wrapping, print-friendly styles and reduced-motion "
+              "support keep the same workflow usable on phones, projectors and low-light screens.")
+
     heading(doc, "3.7 Evaluation Design", 2)
     body(doc, "Both conditions used the same tasks, availability and scheduler. Learnova used all four "
               "factors; EDF used urgency only and ranked by each task's own deadline. The dependent variables "

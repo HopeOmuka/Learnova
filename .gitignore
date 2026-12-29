@@ -13,3 +13,5 @@ logs/
 backups/
 __pycache__/
 *.pyc
+
+data/outbox/
