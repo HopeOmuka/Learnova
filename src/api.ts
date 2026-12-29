@@ -1,5 +1,23 @@
 import type { AnalysisResult, AvailabilitySlot } from '@shared/engine';
 
+export interface FocusDay {
+  date: string;
+  label: string;
+  minutes: number;
+  isToday: boolean;
+  isFuture: boolean;
+}
+
+export interface FocusSummary {
+  todayMinutes: number;
+  weekMinutes: number;
+  totalMinutes: number;
+  sessions: number;
+  byTask: Record<string, number>;
+  daily?: FocusDay[];
+  recent: Array<{ id: number; taskId: number | null; title: string; className: string; minutes: number; completedAt: string }>;
+}
+
 export interface User {
   id: number;
   name: string;
@@ -61,8 +79,8 @@ export const api = {
     request<{ ok: boolean; analysis: AnalysisResult }>(`/api/student/tasks/${taskId}/submit`, { method: 'POST', body: JSON.stringify(body) }),
   unsubmitTask: (taskId: number) =>
     request<{ ok: boolean; analysis: AnalysisResult }>(`/api/student/tasks/${taskId}/unsubmit`, { method: 'POST' }),
-  studentFocus: () => request<{ todayMinutes: number; weekMinutes: number; totalMinutes: number; sessions: number; byTask: Record<string, number>; recent: Array<{ id: number; taskId: number | null; title: string; className: string; minutes: number; completedAt: string }> }>('/api/student/focus'),
-  logFocus: (body: { taskId: number; minutes: number; startedAt?: string }) => request<{ ok: boolean; focus: { todayMinutes: number; weekMinutes: number; totalMinutes: number; sessions: number; byTask: Record<string, number>; recent: Array<{ id: number; taskId: number | null; title: string; className: string; minutes: number; completedAt: string }> } }>('/api/student/focus-sessions', { method: 'POST', body: JSON.stringify(body) }),
+  studentFocus: () => request<FocusSummary>('/api/student/focus'),
+  logFocus: (body: { taskId: number; minutes: number; startedAt?: string }) => request<{ ok: boolean; focus: FocusSummary }>('/api/student/focus-sessions', { method: 'POST', body: JSON.stringify(body) }),
   saveAvailability: (slots: AvailabilitySlot[]) =>
     request<{ availability: AvailabilitySlot[]; analysis: AnalysisResult; changes: any }>('/api/student/availability', { method: 'PUT', body: JSON.stringify({ slots }) }),
   teacherBootstrap: () => request<{ classes: any[]; assignments: any[]; students: any[]; enrollments: any[]; studentRisks: any[]; submissions: any[]; report: any }>('/api/teacher/bootstrap'),

@@ -398,6 +398,8 @@ WEEK_15 = {
         "Added a keyboard quick-search palette (Ctrl/Cmd+K) that searches pages, active assignments and tasks for students, and pages, classes, assignments and students for teachers; choosing a task or student jumps to the filtered Assignments or Submissions page."
         "Added a personal weekly focus goal to the focus timer with an inline editable target, accessible progress bar and a plain-language 'time to go' caption; the target is stored on the device and survives reloads."
         "Made Learnova installable as a standalone app with a web app manifest, custom 192/512/maskable/apple-touch icons and a pass-through service worker that never caches plan data; also fixed production builds so the shipped frontend uses the optimized React bundle instead of the development bundle."
+        "Added a day-by-day focus strip to the weekly goal (Monday to Sunday, today highlighted, future days dimmed) and made the focus summary API return the per-day breakdown in local time."
+        "Added automated tests for the offline calendar export (line endings, UTC timestamps, escaping, 72-octet folding) and seeded focus history so a fresh database shows a realistic week."
     ],
     "observation": "The two-mode split made the product easier to explain: personal mode is a simple private planner, while school mode keeps the managed class workflow. The local AI coach is useful even without a model because the fallback is grounded in the real plan data rather than generic advice.",
     "challenge": "Email approval had to respect the local-first constraint. We kept approval inside the web app and recorded every message in a local outbox; real SMTP is supported only when configured, so the system still works fully offline.",
@@ -454,6 +456,7 @@ def _dev_stages(doc, base: Path):
         ("stage39b_command_palette_teacher.png", "Stage 39b - The same palette for teachers, jumping straight to a student or class in Submissions."),
         ("stage40_weekly_focus_goal.png", "Stage 40 - Weekly focus goal with progress bar, plain-language remaining time and an editable target saved on the device."),
         ("stage41_install_as_app.png", "Stage 41 - Installable app metadata (web app manifest, icons and pass-through service worker) with install guidance in Settings."),
+        ("stage42_focus_week_strip.png", "Stage 42 - Day-by-day focus strip under the weekly goal: Monday to Sunday, today highlighted, future days dimmed, with exact minutes on hover."),
     ]
     for i, (name, cap) in enumerate(stages, start=1):
         img = base / "assets" / "dev_stages" / name

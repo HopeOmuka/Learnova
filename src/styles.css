@@ -2235,3 +2235,19 @@ html[data-theme="dark"] .focus-goal-bar { background: rgba(255,255,255,.1); }
 @media (max-width: 520px) {
   .install-row { flex-direction: column; }
 }
+
+.focus-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .4rem; margin-top: .8rem; padding-top: .7rem; border-top: 1px dashed rgba(10, 77, 104, .16); }
+.focus-week-day { display: flex; flex-direction: column; align-items: center; gap: .3rem; }
+.focus-week-track { width: 100%; max-width: 34px; height: 46px; display: flex; align-items: flex-end; border-radius: 8px; background: rgba(10, 77, 104, .07); overflow: hidden; }
+.focus-week-fill { width: 100%; border-radius: 8px 8px 0 0; background: linear-gradient(180deg, #05BFDB, #0A4D68); transition: height .45s ease; }
+.focus-week-day.today .focus-week-track { background: rgba(255, 107, 74, .12); box-shadow: inset 0 0 0 1px rgba(255, 107, 74, .35); }
+.focus-week-day.today .focus-week-fill { background: linear-gradient(180deg, #FF8F73, #FF6B4A); }
+.focus-week-day.future .focus-week-track { opacity: .45; }
+.focus-week-label { font-size: .7rem; font-weight: 700; color: var(--muted); line-height: 1; }
+.focus-week-day.today .focus-week-label { color: #FF6B4A; }
+html[data-theme="dark"] .focus-week { border-top-color: rgba(255, 255, 255, .12); }
+html[data-theme="dark"] .focus-week-track { background: rgba(255, 255, 255, .07); }
+html[data-theme="dark"] .focus-week-day.today .focus-week-track { background: rgba(255, 107, 74, .16); }
+@media (prefers-reduced-motion: reduce) {
+  .focus-week-fill { transition: none; }
+}

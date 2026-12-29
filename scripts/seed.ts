@@ -331,6 +331,33 @@ curate(studentIds[0], 2, 2); // Hope: some finished, some moving
 curate(studentIds[2], 2, 2); // Amina: ahead of the class
 // Emmanuel stays mostly untouched: the heavy case.
 
+// A few finished focus blocks so the focus timer, weekly goal and teacher
+// workload signals have believable data on a fresh seed.
+const seedFocusStmt = db.prepare(`
+  INSERT INTO focus_sessions (student_id, task_id, assignment_id, minutes, started_at, completed_at)
+  VALUES (?, ?, ?, ?, datetime('now', ?), datetime('now', ?))
+`);
+function seedFocus(studentId: number, entries: Array<{ minutes: number; hoursAgo: number }>) {
+  const rows = db.prepare('SELECT st.id, st.assignment_id FROM student_tasks st WHERE st.student_id = ? ORDER BY st.id LIMIT ?')
+    .all(studentId, entries.length) as Array<{ id: number; assignment_id: number }>;
+  entries.forEach((entry, index) => {
+    const row = rows[index];
+    if (!row) return;
+    seedFocusStmt.run(studentId, row.id, row.assignment_id, entry.minutes, `-${entry.hoursAgo + 0.5} hours`, `-${entry.hoursAgo} hours`);
+  });
+}
+seedFocus(studentIds[0], [
+  { minutes: 25, hoursAgo: 2 },
+  { minutes: 45, hoursAgo: 20 },
+  { minutes: 25, hoursAgo: 44 },
+  { minutes: 15, hoursAgo: 70 },
+]);
+seedFocus(studentIds[2], [
+  { minutes: 25, hoursAgo: 4 },
+  { minutes: 25, hoursAgo: 30 },
+]);
+seedFocus(studentIds[1], [{ minutes: 15, hoursAgo: 26 }]);
+
 // A few class-stream messages so the chat has something to show.
 const classByName = (name: string) => classes.find((c) => c.name === name)!;
 const memberOf = (classId: number) =>

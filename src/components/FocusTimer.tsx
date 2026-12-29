@@ -430,6 +430,29 @@ export function FocusTimer({ tasks }: { tasks: FocusTask[] }) {
               <span><strong>{fmtHours(weekMin / 60)}</strong> focused of {fmtHours(weekGoal / 60)} this week ({pct}%)</span>
               <span className="muted small">{left === 0 ? 'Goal reached - anything more is a bonus.' : `${fmtHours(left / 60)} to go`}</span>
             </div>
+            {stats.daily && stats.daily.length > 0 && (() => {
+              const peak = Math.max(15, ...stats.daily.map((d) => d.minutes));
+              return (
+                <div className="focus-week" role="group" aria-label="Focus this week, day by day">
+                  {stats.daily.map((d) => {
+                    const height = d.minutes > 0 ? Math.max(10, Math.round((d.minutes / peak) * 100)) : 0;
+                    return (
+                      <div
+                        key={d.date}
+                        className={`focus-week-day ${d.isToday ? 'today' : ''} ${d.isFuture ? 'future' : ''}`}
+                        title={`${d.label}: ${d.minutes > 0 ? fmtHours(d.minutes / 60) : 'no focus yet'}`}
+                        aria-label={`${d.label}: ${d.minutes > 0 ? fmtHours(d.minutes / 60) : 'no focus yet'}`}
+                      >
+                        <div className="focus-week-track">
+                          <div className="focus-week-fill" style={{ height: `${height}%` }} />
+                        </div>
+                        <span className="focus-week-label">{d.label.charAt(0)}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              );
+            })()}
           </div>
         );
       })()}

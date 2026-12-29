@@ -700,6 +700,16 @@ function focusSummary(studentId: number) {
   const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
   const mondayOffset = (now.getDay() + 6) % 7;
   const startOfWeek = new Date(now.getFullYear(), now.getMonth(), now.getDate() - mondayOffset).getTime();
+  // Monday-to-Sunday strip for the current week, in the server's local time.
+  const dayLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const dateKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const todayKey = dateKey(now);
+  const daily = dayLabels.map((label, index) => {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - mondayOffset + index);
+    const key = dateKey(d);
+    return { date: key, label, minutes: 0, isToday: key === todayKey, isFuture: key > todayKey };
+  });
+  const dayIndex = new Map(daily.map((day, index) => [day.date, index]));
   let todayMinutes = 0;
   let weekMinutes = 0;
   let totalMinutes = 0;
@@ -712,6 +722,9 @@ function focusSummary(studentId: number) {
     totalMinutes += mins;
     if (when >= startOfDay) todayMinutes += mins;
     if (when >= startOfWeek) weekMinutes += mins;
+    const localDay = dateKey(new Date(when));
+    const dayAt = dayIndex.get(localDay);
+    if (dayAt !== undefined) daily[dayAt].minutes += mins;
     if (r.task_id != null) {
       const key = String(r.task_id);
       byTask[key] = (byTask[key] || 0) + mins;
@@ -725,7 +738,7 @@ function focusSummary(studentId: number) {
     minutes: r.minutes,
     completedAt: r.completed_at,
   }));
-  return { todayMinutes, weekMinutes, totalMinutes, sessions: rows.length, byTask, recent };
+  return { todayMinutes, weekMinutes, totalMinutes, sessions: rows.length, byTask, daily, recent };
 }
 
 api.get('/student/focus', requireRole('student'), (req, res) => {
