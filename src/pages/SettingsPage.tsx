@@ -97,6 +97,17 @@ export function SettingsPage() {
           </div>
         </div>
 
+        <div className="panel-card install-card">
+          <div className="panel-head"><h2><i className="bi bi-phone" /> Install as an app</h2><span className="muted">Optional</span></div>
+          <div className="install-row">
+            <img src="/icons/icon-192.png" alt="Learnova app icon" width={64} height={64} className="install-icon" />
+            <div>
+              <strong>Use Learnova in its own window</strong>
+              <div className="muted small">In Edge or Chrome, open the address bar's Install icon (or menu - Apps - Install this site as an app). On Android Chrome choose menu - Add to Home screen. On iPhone Safari use Share - Add to Home Screen. It still runs on this computer's Learnova server and never needs the internet.</div>
+            </div>
+          </div>
+        </div>
+
         <div className="panel-card">
           <div className="panel-head"><h2><i className="bi bi-info-circle" /> About this build</h2></div>
           <div className="setting-list">

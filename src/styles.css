@@ -2227,3 +2227,11 @@ html[data-theme="dark"] .focus-goal-bar { background: rgba(255,255,255,.1); }
 @media (max-width: 520px) {
   .focus-goal-caption { flex-direction: column; gap: .15rem; }
 }
+
+/* Install as an app */
+.install-row { display: flex; gap: .9rem; align-items: flex-start; }
+.install-icon { border-radius: 16px; flex: 0 0 64px; box-shadow: 0 6px 16px rgba(10,77,104,.18); }
+.install-row strong { display: block; margin-bottom: .15rem; }
+@media (max-width: 520px) {
+  .install-row { flex-direction: column; }
+}
