@@ -2162,3 +2162,8 @@ html[data-theme="dark"] .role-chip.role-student { color: #7BE3A8; }
   .member-row { flex-wrap: wrap; align-items: flex-start; }
   .member-row > .ghost-btn, .member-you { margin-left: 3.4rem; }
 }
+
+/* Account data export */
+.data-export-card { background: linear-gradient(135deg, rgba(46,204,113,.06), rgba(5,191,219,.04)); }
+.spin { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }

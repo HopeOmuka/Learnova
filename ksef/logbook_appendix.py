@@ -394,6 +394,7 @@ WEEK_15 = {
         "Added a 'Recent plan changes' timeline on the student overview showing why and when the plan was recalculated, plus the resulting plan status; the focus timer can now also finish and log a session while still running."
         "Added in-place editing for personal tasks (title, description, due date and estimated hours) with automatic remaining-work recalculation and plan refresh."
         "Added a school members directory for admins with search, role badges, class counts and a safe password reset that generates a one-time temporary password, signs out old sessions and writes a local outbox record."
+        "Added a one-click data export on the Account page so students and teachers can download everything Learnova stores for them as a JSON file (data portability and backup)."
     ],
     "observation": "The two-mode split made the product easier to explain: personal mode is a simple private planner, while school mode keeps the managed class workflow. The local AI coach is useful even without a model because the fallback is grounded in the real plan data rather than generic advice.",
     "challenge": "Email approval had to respect the local-first constraint. We kept approval inside the web app and recorded every message in a local outbox; real SMTP is supported only when configured, so the system still works fully offline.",
@@ -445,6 +446,7 @@ def _dev_stages(doc, base: Path):
         ("stage35_recent_plan_changes.png", "Stage 35 - Recent plan changes timeline explaining every replan in plain language."),
         ("stage36_personal_task_edit.png", "Stage 36 - Personal tasks can be edited in place (title, due date, estimated hours, description) and the plan recalculates."),
         ("stage37_school_members_reset.png", "Stage 37 - School members directory with admin-initiated password reset, one-time temporary password and audit email."),
+        ("stage38_account_data_export.png", "Stage 38 - Account page data export: one JSON file with the student's profile, tasks, focus sessions, plan and history."),
     ]
     for i, (name, cap) in enumerate(stages, start=1):
         img = base / "assets" / "dev_stages" / name

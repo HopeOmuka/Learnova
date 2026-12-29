@@ -39,6 +39,7 @@ export const api = {
   schoolOutbox: () => request<{ messages: any[]; smtpConfigured: boolean }>('/api/school/outbox'),
   schoolJoinRequests: () => request<{ requests: any[]; school?: any }>('/api/school/join-requests'),
   schoolInfo: () => request<{ school: any; members?: any[] }>('/api/school/info'),
+  exportMyData: () => request<any>('/api/account/export'),
   resetSchoolMemberPassword: (memberId: number) => request<{ ok: boolean; memberId: number; name: string; email: string; temporaryPassword: string }>(`/api/school/members/${memberId}/reset-password`, { method: 'POST', body: JSON.stringify({}) }),
   resolveJoinRequest: (id: number, body: { action: 'approve' | 'reject'; note?: string }) => request(`/api/school/join-requests/${id}/resolve`, { method: 'POST', body: JSON.stringify(body) }),
   login: (body: { email: string; password: string }) => request<{ user: User }>('/api/auth/login', { method: 'POST', body: JSON.stringify(body) }),

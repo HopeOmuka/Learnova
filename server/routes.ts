@@ -337,6 +337,82 @@ api.post('/auth/password', requireAuth, (req, res) => {
   res.json({ ok: true });
 });
 
+api.get('/account/export', requireAuth, (req, res) => {
+  const user = req.user!;
+  const profile = {
+    id: user.id, name: user.name, email: user.email, role: user.role,
+    accountMode: user.accountMode, approved: user.approved, createdAt: user.createdAt,
+    schoolName: user.accountMode === 'school' ? user.schoolName ?? null : null,
+  };
+  const messages = db.prepare(`
+    SELECT m.id, c.name as class_name, m.body, m.created_at, m.edited_at, m.pinned
+    FROM class_messages m JOIN classes c ON c.id = m.class_id
+    WHERE m.user_id = ? ORDER BY m.id DESC LIMIT 500
+  `).all(user.id);
+  let data: any;
+  if (user.role === 'student') {
+    const classes = (db.prepare(`
+      SELECT c.id, c.name, c.description, u.name as teacher_name
+      FROM enrollments e
+      JOIN classes c ON c.id = e.class_id
+      JOIN users u ON u.id = c.teacher_id
+      WHERE e.student_id = ? ORDER BY c.name
+    `).all(user.id) as any[]).map(c => ({ ...c, name: c.name === '__personal__' ? 'Personal tasks' : c.name }));
+    const tasks = db.prepare(`
+      SELECT st.id as task_id, st.assignment_id, st.status, st.progress, st.remaining_hours,
+             st.submitted_at, st.submission_text, st.submission_link, st.teacher_feedback, st.grade,
+             st.submission_status, a.title, a.description, a.due_at, a.estimated_hours,
+             CASE WHEN c.name = '__personal__' THEN 'Personal tasks' ELSE c.name END as class_name
+      FROM student_tasks st
+      JOIN assignments a ON a.id = st.assignment_id
+      JOIN classes c ON c.id = a.class_id
+      WHERE st.student_id = ? ORDER BY a.due_at ASC
+    `).all(user.id);
+    const focusSessions = db.prepare(`
+      SELECT id, task_id, assignment_id, minutes, started_at, completed_at
+      FROM focus_sessions WHERE student_id = ? ORDER BY completed_at DESC
+    `).all(user.id);
+    const planHistory = db.prepare(`
+      SELECT id, trigger, generated_at, summary, feasibility
+      FROM schedule_runs WHERE student_id = ? ORDER BY id DESC LIMIT 25
+    `).all(user.id);
+    const availability = getAvailability(user.id);
+    const latest = getLatestRun(user.id);
+    data = { classes, tasks, availability, focusSessions, plan: latest?.result ?? null, planHistory, messages };
+  } else {
+    const classes = db.prepare(`
+      SELECT c.id, c.name, c.description, c.created_at,
+        (SELECT COUNT(*) FROM enrollments e WHERE e.class_id = c.id) as student_count,
+        (SELECT COUNT(*) FROM assignments a WHERE a.class_id = c.id) as assignment_count
+      FROM classes c WHERE c.teacher_id = ? ORDER BY c.name
+    `).all(user.id);
+    const assignments = db.prepare(`
+      SELECT a.id, a.title, a.description, a.due_at, a.estimated_hours, c.name as class_name
+      FROM assignments a JOIN classes c ON c.id = a.class_id
+      WHERE c.teacher_id = ? ORDER BY a.due_at ASC
+    `).all(user.id);
+    const submissions = db.prepare(`
+      SELECT st.id as task_id, st.assignment_id, u.name as student_name, u.email as student_email,
+             a.title as assignment_title, c.name as class_name, a.due_at, st.status, st.progress,
+             st.remaining_hours, st.submitted_at, st.submission_text, st.submission_link,
+             st.teacher_feedback, st.grade, st.submission_status
+      FROM student_tasks st
+      JOIN users u ON u.id = st.student_id
+      JOIN assignments a ON a.id = st.assignment_id
+      JOIN classes c ON c.id = a.class_id
+      WHERE c.teacher_id = ? ORDER BY a.due_at ASC
+    `).all(user.id);
+    const students = db.prepare(`
+      SELECT DISTINCT u.id, u.name, u.email
+      FROM users u JOIN enrollments e ON e.student_id = u.id JOIN classes c ON c.id = e.class_id
+      WHERE c.teacher_id = ? ORDER BY u.name
+    `).all(user.id);
+    data = { classes, assignments, submissions, students, messages };
+  }
+  res.setHeader('Content-Disposition', `attachment; filename="learnova-data-${user.role}-${user.id}.json"`);
+  res.json({ app: 'Learnova', exportVersion: 1, exportedAt: new Date().toISOString(), profile, ...data });
+});
+
 api.get('/student/bootstrap', requireRole('student'), (req, res) => {
   const user = req.user!;
   ensureDefaultAvailability(user.id);

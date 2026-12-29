@@ -21,6 +21,7 @@ export function AccountPage() {
   const [msg, setMsg] = useState<{ text: string; tone: 'ok' | 'error' } | null>(null);
   const [editingProfile, setEditingProfile] = useState(false);
   const [changingPassword, setChangingPassword] = useState(false);
+  const [exporting, setExporting] = useState(false);
 
   const profile = useMutation({
     mutationFn: () => api.updateProfile({ name: name.trim(), email: email.trim() }),
@@ -43,6 +44,27 @@ export function AccountPage() {
     },
     onError: (e: any) => setMsg({ text: e.message, tone: 'error' }),
   });
+
+  const exportData = async () => {
+    setExporting(true);
+    try {
+      const payload = await api.exportMyData();
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `learnova-data-${user?.role ?? 'user'}-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+      setMsg({ text: 'Your data was exported as a JSON file. Keep it private - it contains your work.', tone: 'ok' });
+    } catch (e: any) {
+      setMsg({ text: e?.message || 'Could not export your data.', tone: 'error' });
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const studentQ = useQuery({ queryKey: ['student-bootstrap'], queryFn: api.studentBootstrap, enabled: user?.role === 'student' });
   const teacherQ = useQuery({ queryKey: ['teacher-bootstrap'], queryFn: api.teacherBootstrap, enabled: user?.role === 'teacher' });
@@ -189,6 +211,18 @@ export function AccountPage() {
             ) : (
               <div className="muted small"><i className="bi bi-info-circle" /> Use at least 6 characters. Changing it signs out your other sessions.</div>
             )}
+          </div>
+
+          <div className="panel-card data-export-card">
+            <div className="panel-head">
+              <h2><i className="bi bi-download" /> Your data</h2>
+              <button className="ghost-btn small" onClick={exportData} disabled={exporting}>
+                <i className={`bi ${exporting ? 'bi-arrow-repeat spin' : 'bi-filetype-json'}`} /> {exporting ? 'Preparing...' : 'Download my data'}
+              </button>
+            </div>
+            <p className="muted small" style={{ marginTop: 0 }}>
+              <i className="bi bi-shield-check" /> Export everything Learnova stores for your account as one JSON file: profile, {user.role === 'student' ? 'classes, tasks, availability, focus sessions, plan and history' : 'classes, assignments, student submissions and messages'}. Nothing leaves this computer.
+            </p>
           </div>
 
           <div className="panel-card">
