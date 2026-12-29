@@ -2097,3 +2097,32 @@ html[data-theme="dark"] .mail-status.status-failed { color: #FCA5A5; }
 .focus-apply { display: flex; flex-direction: row; gap: .55rem; align-items: flex-start; font-size: .84rem; font-weight: 500; color: var(--text); cursor: pointer; line-height: 1.45; }
 .focus-apply input { margin-top: .18rem; accent-color: var(--accent); width: 16px; height: 16px; flex: 0 0 auto; }
 .focus-apply .info-hint { margin-left: .25rem; }
+
+.plan-pill { display: inline-flex; align-items: center; padding: .15rem .55rem; border-radius: 999px; font-size: .7rem; font-weight: 700; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+.plan-pill.good { background: rgba(46,204,113,.14); color: #1B7F4B; }
+.plan-pill.warn { background: rgba(232,89,12,.12); color: #B45309; }
+.plan-pill.bad { background: rgba(214,69,69,.12); color: #B42318; }
+html[data-theme="dark"] .plan-pill.good { color: #6EE7A8; }
+html[data-theme="dark"] .plan-pill.warn { color: #FBBF77; }
+html[data-theme="dark"] .plan-pill.bad { color: #FCA5A5; }
+
+/* Plan change history */
+.plan-history summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 1rem; cursor: pointer; font-weight: 700; flex-wrap: wrap; }
+.plan-history summary::-webkit-details-marker { display: none; }
+.plan-history summary .muted { font-weight: 500; display: inline-flex; align-items: center; gap: .35rem; }
+.plan-history[open] summary { margin-bottom: .75rem; }
+.plan-history[open] summary .bi-chevron-down { transform: rotate(180deg); }
+.plan-history summary .bi-chevron-down { transition: transform .2s; }
+.history-list { display: flex; flex-direction: column; }
+.history-row { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; gap: .75rem; align-items: start; padding: .65rem 0; border-bottom: 1px solid var(--line); }
+.history-row:last-child { border-bottom: 0; }
+.history-dot { width: 10px; height: 10px; border-radius: 50%; margin-top: .35rem; background: var(--accent-2); }
+.history-dot.tone-good { background: var(--ok); }
+.history-dot.tone-warn { background: var(--warn); }
+.history-dot.tone-bad { background: var(--danger); }
+.history-main strong { display: block; font-size: .9rem; }
+.history-side { display: flex; flex-direction: column; align-items: flex-end; gap: .2rem; text-align: right; }
+@media (max-width: 640px) {
+  .history-row { grid-template-columns: 12px minmax(0, 1fr); }
+  .history-side { grid-column: 2; align-items: flex-start; text-align: left; flex-direction: row; flex-wrap: wrap; gap: .35rem .6rem; }
+}

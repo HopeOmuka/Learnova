@@ -13,6 +13,32 @@ import { LearnovaMascot } from '../../components/LearnovaMascot';
 import { FocusTimer } from '../../components/FocusTimer';
 import type { AnalysisResult, ExplanationFactor, Strength } from '@shared/engine';
 
+function fmtSqlDate(value: string) {
+  if (!value) return '';
+  const iso = value.includes('T') || value.endsWith('Z') ? value : value.replace(' ', 'T') + 'Z';
+  return fmtDate(iso);
+}
+
+const TRIGGER_LABELS: Record<string, string> = {
+  'manual-refresh': 'You refreshed the plan',
+  'task-updated': 'Task progress or remaining time updated',
+  'task-submitted': 'Work turned in',
+  'task-unsubmitted': 'Submission reopened',
+  'availability-updated': 'Study availability changed',
+  'personal-task-created': 'Personal task added',
+  'personal-task-deleted': 'Personal task deleted',
+  'enrolled-in-class': 'Joined a class',
+  'new-assignment': 'New class assignment added',
+  'teacher-view': 'Teacher opened your plan',
+  'bootstrap': 'Plan first built',
+  'coach': 'Coach checked your plan',
+  'seed': 'Initial plan built',
+};
+
+function triggerLabel(trigger: string) {
+  return TRIGGER_LABELS[trigger] || trigger.replace(/[-_]/g, ' ');
+}
+
 function fallbackStrength(level: number): { strength: Strength; label: string } {
   if (level >= 0.65) return { strength: 'strong', label: 'Strong reason' };
   if (level >= 0.35) return { strength: 'moderate', label: 'Moderate reason' };
@@ -75,6 +101,7 @@ export function StudentOverview() {
   if (q.isLoading) return <div className="loading-screen"><div className="spinner" /> Loading overview…</div>;
   if (q.error || !analysis) return <div className="panel-card">Could not load your overview. <button className="ghost-btn" onClick={() => q.refetch()}>Retry</button></div>;
 
+  const planHistory = q.data?.history ?? [];
   const priorityCounts = {
     high: tasks.filter(t => t.priority.score >= 60).length,
     medium: tasks.filter(t => t.priority.score >= 35 && t.priority.score < 60).length,
@@ -567,6 +594,33 @@ export function StudentOverview() {
           {coach.isError && <div className="error-box">Could not get a coach answer.</div>}
         </div>
       </section>
+      {planHistory.length > 0 && (
+        <details className="panel-card plan-history">
+          <summary>
+            <span><i className="bi bi-clock-history" /> Recent plan changes</span>
+            <span className="muted small">{planHistory.length} recent update{planHistory.length === 1 ? '' : 's'} - open for details <i className="bi bi-chevron-down" /></span>
+          </summary>
+          <div className="history-list">
+            {planHistory.map((h: any) => {
+              const meta = feasibilityMeta(h.feasibility);
+              return (
+                <div className="history-row" key={h.id}>
+                  <span className={`history-dot tone-${meta.tone}`} />
+                  <div className="history-main">
+                    <strong>{triggerLabel(h.trigger)}</strong>
+                    <div className="muted small">{h.summary || 'Plan recalculated.'}</div>
+                  </div>
+                  <div className="history-side">
+                    <span className="muted small">{fmtSqlDate(h.generated_at)}</span>
+                    <span className={`plan-pill ${meta.tone}`}>{meta.label}</span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </details>
+      )}
+
       <details className="glossary">
         <summary><i className="bi bi-question-circle" /> What the numbers mean <i className="bi bi-chevron-down glossary-chevron" /></summary>
         <dl className="glossary-grid">

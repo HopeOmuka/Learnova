@@ -203,7 +203,7 @@ export function FocusTimer({ tasks }: { tasks: FocusTask[] }) {
         : 'Ready';
   const stats = statsQ.data;
   const taskFocusMinutes = selectedTaskId !== null && stats ? (stats.byTask[String(selectedTaskId)] || 0) : 0;
-  const canLogEarly = !!startedAt && !running && remaining > 0 && remaining < totalSeconds && elapsedSeconds >= 30;
+  const canLogEarly = !!startedAt && remaining > 0 && remaining < totalSeconds && elapsedSeconds >= 30;
 
   const start = () => {
     if (selectedTaskId === null) {
