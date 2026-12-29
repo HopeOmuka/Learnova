@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../AuthContext';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../api';
@@ -73,7 +74,9 @@ export function StudentAssignments() {
   const [progressDrafts, setProgressDrafts] = useState<Record<number, Draft>>({});
   const [editingId, setEditingId] = useState<number | null>(null);
   const [msg, setMsg] = useState('');
-  const [search, setSearch] = useState('');
+  const [searchParams] = useSearchParams();
+  const [search, setSearch] = useState(searchParams.get('q') ?? '');
+  useEffect(() => { const qp = searchParams.get('q'); if (qp !== null) setSearch(qp); }, [searchParams]);
   const [filter, setFilter] = useState<Filter>('all');
   const [sort, setSort] = useState<Sort>('due');
   const [openId, setOpenId] = useState<number | null>(null);

@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../api';
 import { InfoHint } from '../../components/InfoHint';
@@ -14,7 +15,9 @@ export function TeacherSubmissions() {
   const [drafts, setDrafts] = useState<Record<number, { feedback: string; grade: string }>>({});
   const [msg, setMsg] = useState('');
   const [reviewId, setReviewId] = useState<number | null>(null);
-  const [search, setSearch] = useState('');
+  const [searchParams] = useSearchParams();
+  const [search, setSearch] = useState(searchParams.get('q') ?? '');
+  useEffect(() => { const qp = searchParams.get('q'); if (qp !== null) { setSearch(qp); setLimit(20); } }, [searchParams]);
   const [filter, setFilter] = useState<'all' | 'review' | 'missing' | 'graded'>('all');
   const [limit, setLimit] = useState(20);
   const review = useMutation({

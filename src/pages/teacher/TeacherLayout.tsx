@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../../AuthContext';
 import { OnboardingTour, TEACHER_TOUR } from '../../components/OnboardingTour';
+import { CommandPalette } from '../../components/CommandPalette';
 import { useChatUnread } from '../../chat';
 import { api } from '../../api';
 import mark from '../../assets/brand/learnova-mark.png';
@@ -29,6 +30,7 @@ export function TeacherLayout() {
             <NavLink to="/teacher/chat" className={({ isActive }) => isActive ? 'topnav-link active' : 'topnav-link'}><i className="bi bi-chat-dots" /> Class chat{unread > 0 && <span className="nav-badge" aria-label={`${unread} unread`}>{unread > 99 ? '99+' : unread}</span>}</NavLink>
             <NavLink to="/teacher/evaluation" data-tour="teacher-evaluation" className={({ isActive }) => isActive ? 'topnav-link active' : 'topnav-link'}><i className="bi bi-clipboard-data" /> Evaluation</NavLink>
           </nav>
+          <button type="button" className="icon-btn palette-trigger" onClick={() => window.dispatchEvent(new CustomEvent('learnova:open-palette'))} title="Search (Ctrl+K)" aria-label="Search (Ctrl+K)"><i className="bi bi-search" /></button>
           <Link to={`/${user?.role}/settings`} className="icon-btn" title="Settings" aria-label="Settings"><i className="bi bi-gear" /></Link>
           <button className="ghost-btn tour-btn" onClick={() => setTourSignal((value) => value + 1)} title="Replay the guided tour">
             <i className="bi bi-question-circle" /> Tour
@@ -48,6 +50,7 @@ export function TeacherLayout() {
         <NavLink to="/teacher/evaluation" className={({ isActive }) => isActive ? 'active' : ''}><i className="bi bi-clipboard-data" /><span>Eval</span></NavLink>
       </nav>
       <OnboardingTour steps={TEACHER_TOUR} storageKey="learnova.tour.teacher.v1" startSignal={tourSignal} />
+      <CommandPalette role="teacher" accountMode={user?.accountMode} />
     </div>
   );
 }

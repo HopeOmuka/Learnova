@@ -2167,3 +2167,45 @@ html[data-theme="dark"] .role-chip.role-student { color: #7BE3A8; }
 .data-export-card { background: linear-gradient(135deg, rgba(46,204,113,.06), rgba(5,191,219,.04)); }
 .spin { animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* Command palette (Ctrl/Cmd + K) */
+.palette-backdrop { position: fixed; inset: 0; z-index: 200; background: rgba(10, 25, 40, .42); backdrop-filter: blur(6px); display: flex; align-items: flex-start; justify-content: center; padding: 9vh 1rem 1rem; animation: paletteFade .15s ease; }
+@keyframes paletteFade { from { opacity: 0; } to { opacity: 1; } }
+.palette-dialog { width: min(660px, 100%); max-height: 78vh; display: flex; flex-direction: column; background: #fff; border-radius: 20px; border: 1px solid rgba(10, 77, 104, .12); box-shadow: 0 28px 70px rgba(10, 40, 60, .32); overflow: hidden; animation: palettePop .18s ease; }
+@keyframes palettePop { from { opacity: 0; transform: translateY(-8px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.palette-search { display: flex; align-items: center; gap: .7rem; padding: .9rem 1.05rem; border-bottom: 1px solid var(--line); }
+.palette-search > .bi { color: var(--accent); font-size: 1.1rem; }
+.palette-search input { border: 0; padding: 0; box-shadow: none; font-size: 1.02rem; font-weight: 600; background: transparent; flex: 1; min-width: 0; }
+.palette-search input:focus { outline: none; box-shadow: none; border: 0; }
+.palette-search kbd, .palette-footer kbd { font-family: inherit; font-size: .68rem; font-weight: 700; padding: .15rem .4rem; border-radius: 6px; background: #EEF4F8; border: 1px solid #D6E2EA; color: #4A5568; }
+.palette-results { overflow-y: auto; padding: .45rem .5rem .6rem; flex: 1; overscroll-behavior: contain; }
+.palette-group-label { font-size: .67rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: #6B7C8F; padding: .6rem .6rem .3rem; }
+.palette-item { width: 100%; display: flex; align-items: center; gap: .75rem; padding: .58rem .65rem; border: 0; border-radius: 12px; background: transparent; text-align: left; cursor: pointer; color: var(--text); }
+.palette-item:hover, .palette-item.active { background: linear-gradient(100deg, rgba(5,191,219,.13), rgba(10,77,104,.05)); }
+.palette-item-icon { width: 34px; height: 34px; flex: 0 0 34px; border-radius: 10px; display: grid; place-items: center; background: #fff; border: 1px solid var(--line); color: var(--accent); font-size: .98rem; }
+.palette-item.active .palette-item-icon { background: var(--accent); color: #fff; border-color: transparent; }
+.palette-item-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.palette-item-text strong { font-size: .9rem; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.palette-item-text .small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.palette-enter { color: var(--muted); font-size: .8rem; opacity: 0; transition: opacity .12s; }
+.palette-item.active .palette-enter { opacity: 1; }
+.palette-empty { display: flex; align-items: center; gap: .85rem; padding: 1.4rem 1rem; color: var(--muted); }
+.palette-empty > .bi { font-size: 1.4rem; opacity: .55; }
+.palette-empty div { display: flex; flex-direction: column; gap: .15rem; }
+.palette-empty strong { color: var(--text); font-size: .93rem; }
+.palette-footer { display: flex; align-items: center; gap: .9rem; flex-wrap: wrap; padding: .6rem 1rem; border-top: 1px solid var(--line); background: #F7FAFC; font-size: .74rem; color: var(--muted); }
+.palette-footer span { display: inline-flex; align-items: center; gap: .3rem; }
+.palette-footer-right { margin-left: auto; }
+html[data-theme="dark"] .palette-dialog { background: #13202B; border-color: rgba(255,255,255,.1); }
+html[data-theme="dark"] .palette-search kbd, html[data-theme="dark"] .palette-footer kbd { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.14); color: #C9D6DF; }
+html[data-theme="dark"] .palette-footer { background: rgba(255,255,255,.03); }
+html[data-theme="dark"] .palette-item-icon { background: rgba(255,255,255,.05); border-color: rgba(255,255,255,.1); }
+html[data-theme="dark"] .palette-group-label { color: #93A7B8; }
+@media (max-width: 640px) {
+  .palette-backdrop { padding: 1rem .6rem; align-items: flex-start; }
+  .palette-dialog { max-height: 86vh; border-radius: 16px; }
+  .palette-footer-right { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .palette-backdrop, .palette-dialog { animation: none; }
+}

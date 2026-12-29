@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../../AuthContext';
 import { OnboardingTour, STUDENT_TOUR } from '../../components/OnboardingTour';
+import { CommandPalette } from '../../components/CommandPalette';
 import { useChatUnread } from '../../chat';
 import mark from '../../assets/brand/learnova-mark.png';
 
@@ -25,6 +26,7 @@ export function StudentLayout() {
             {user?.accountMode !== 'personal' && <NavLink to="/student/chat" className={({ isActive }) => isActive ? 'topnav-link active' : 'topnav-link'}><i className="bi bi-chat-dots" /> Chat{unread > 0 && <span className="nav-badge" aria-label={`${unread} unread`}>{unread > 99 ? '99+' : unread}</span>}</NavLink>}
             <NavLink to="/student/availability" className={({ isActive }) => isActive ? 'topnav-link active' : 'topnav-link'}><i className="bi bi-clock" /> Availability</NavLink>
           </nav>
+          <button type="button" className="icon-btn palette-trigger" onClick={() => window.dispatchEvent(new CustomEvent('learnova:open-palette'))} title="Search (Ctrl+K)" aria-label="Search (Ctrl+K)"><i className="bi bi-search" /></button>
           <Link to={`/${user?.role}/settings`} className="icon-btn" title="Settings" aria-label="Settings"><i className="bi bi-gear" /></Link>
           <button className="ghost-btn tour-btn" onClick={() => setTourSignal((value) => value + 1)} title="Replay the guided tour">
             <i className="bi bi-question-circle" /> Tour
@@ -44,6 +46,7 @@ export function StudentLayout() {
         <NavLink to="/student/availability" className={({ isActive }) => isActive ? 'active' : ''}><i className="bi bi-clock" /><span>Time</span></NavLink>
       </nav>
       <OnboardingTour steps={STUDENT_TOUR} storageKey="learnova.tour.student.v1" startSignal={tourSignal} />
+      <CommandPalette role="student" accountMode={user?.accountMode} />
     </div>
   );
 }
