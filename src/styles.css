@@ -2133,3 +2133,32 @@ html[data-theme="dark"] .plan-pill.bad { color: #FCA5A5; }
 @media (max-width: 720px) {
   .personal-edit-grid { grid-template-columns: 1fr; }
 }
+
+/* School members */
+.member-list { display: flex; flex-direction: column; }
+.member-row { display: flex; align-items: center; gap: .8rem; padding: .7rem 0; border-bottom: 1px solid var(--line); min-width: 0; }
+.member-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.member-avatar { width: 38px; height: 38px; flex: 0 0 38px; border-radius: 50%; display: grid; place-items: center; font-size: .78rem; font-weight: 800; letter-spacing: .02em; background: rgba(5,191,219,.14); color: #0A4D68; }
+.member-avatar.role-teacher { background: rgba(255,107,74,.16); color: #B8411F; }
+.member-main { flex: 1 1 auto; min-width: 0; }
+.member-name-line { display: flex; align-items: center; gap: .45rem; flex-wrap: wrap; }
+.member-name-line strong { font-size: .92rem; }
+.member-meta { display: flex; flex-wrap: wrap; gap: .15rem .75rem; margin-top: .12rem; }
+.member-meta span { display: inline-flex; align-items: center; gap: .3rem; overflow-wrap: anywhere; }
+.role-chip { display: inline-flex; align-items: center; padding: .08rem .5rem; border-radius: 999px; font-size: .66rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; background: rgba(5,191,219,.12); color: #0A4D68; white-space: nowrap; }
+.role-chip.role-teacher { background: rgba(255,107,74,.14); color: #B8411F; }
+.role-chip.role-student { background: rgba(46,204,113,.14); color: #1B7F4B; }
+.member-you { white-space: nowrap; display: inline-flex; gap: .3rem; align-items: center; }
+.temp-password-box { border: 1px dashed rgba(10,77,104,.4); background: linear-gradient(135deg, rgba(5,191,219,.09), rgba(10,77,104,.03)); border-radius: 14px; padding: .8rem .9rem; margin-bottom: .85rem; display: flex; flex-direction: column; gap: .6rem; }
+.temp-password-head { display: flex; justify-content: space-between; gap: .75rem; align-items: flex-start; flex-wrap: wrap; }
+.temp-password-row { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.temp-password-row code { font-size: 1.15rem; font-weight: 800; letter-spacing: .12em; padding: .35rem .75rem; border-radius: 10px; background: #fff; border: 1px solid var(--line-strong); color: #0A4D68; }
+html[data-theme="dark"] .temp-password-row code { background: rgba(255,255,255,.06); color: #7FE3F5; }
+html[data-theme="dark"] .member-avatar { color: #7FE3F5; }
+html[data-theme="dark"] .role-chip { color: #7FE3F5; }
+html[data-theme="dark"] .role-chip.role-teacher { color: #FFB199; }
+html[data-theme="dark"] .role-chip.role-student { color: #7BE3A8; }
+@media (max-width: 640px) {
+  .member-row { flex-wrap: wrap; align-items: flex-start; }
+  .member-row > .ghost-btn, .member-you { margin-left: 3.4rem; }
+}

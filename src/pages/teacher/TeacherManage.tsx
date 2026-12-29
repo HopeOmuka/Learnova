@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../api';
+import { useAuth } from '../../AuthContext';
 import { InfoHint } from '../../components/InfoHint';
 
 function fmtDate(iso: string) {
@@ -15,6 +16,7 @@ function fmtSqlDate(value: string) {
 
 export function TeacherManage() {
   const qc = useQueryClient();
+  const { user } = useAuth();
   const [msg, setMsg] = useState('');
   const [className, setClassName] = useState('');
   const [classDesc, setClassDesc] = useState('');
@@ -23,6 +25,8 @@ export function TeacherManage() {
   const [showClassForm, setShowClassForm] = useState(false);
   const [showAssignmentForm, setShowAssignmentForm] = useState(false);
   const [enrollFor, setEnrollFor] = useState<number | null>(null);
+  const [memberSearch, setMemberSearch] = useState('');
+  const [resetResult, setResetResult] = useState<{ name: string; email: string; temporaryPassword: string } | null>(null);
   const q = useQuery({ queryKey: ['teacher-bootstrap'], queryFn: api.teacherBootstrap });
   const jr = useQuery({ queryKey: ['school-join-requests'], queryFn: api.schoolJoinRequests });
   const school = useQuery({ queryKey: ['school-info'], queryFn: api.schoolInfo });
@@ -52,6 +56,12 @@ export function TeacherManage() {
     onError: (e: any) => setMsg(e.message),
   });
 
+  const resetPassword = useMutation({
+    mutationFn: (memberId: number) => api.resetSchoolMemberPassword(memberId),
+    onSuccess: (d) => { setResetResult({ name: d.name, email: d.email, temporaryPassword: d.temporaryPassword }); setMsg(`Temporary password created for ${d.name}. Share it privately.`); refresh(); },
+    onError: (e: any) => setMsg(e.message),
+  });
+
   const resolveJoin = useMutation({
     mutationFn: ({ id, action }: { id: number; action: 'approve' | 'reject' }) => api.resolveJoinRequest(id, { action }),
     onSuccess: (_d, v) => { setMsg(v.action === 'approve' ? 'Join request approved. The person can now sign in.' : 'Join request rejected.'); refresh(); },
@@ -61,6 +71,9 @@ export function TeacherManage() {
   if (q.isLoading) return <div className="loading-screen"><div className="spinner" /> Loading…</div>;
   if (q.error || !q.data) return <div className="panel-card">Could not load data.</div>;
   const d = q.data;
+  const members: any[] = school.data?.members || [];
+  const memberNeedle = memberSearch.trim().toLowerCase();
+  const visibleMembers = members.filter((m: any) => !memberNeedle || `${m.name} ${m.email} ${m.role}`.toLowerCase().includes(memberNeedle));
 
   return (
     <>
@@ -104,6 +117,71 @@ export function TeacherManage() {
           </div>
         )}
         <div className="muted small" style={{marginTop:'.75rem'}}><i className="bi bi-envelope" /> Join requests also create a local email record in Learnova's outbox for the school admin.</div>
+      </section>
+
+      <section className="panel-card">
+        <div className="panel-head">
+          <h2><i className="bi bi-people-fill" /> School members</h2>
+          <span className="muted">{members.length} member{members.length === 1 ? '' : 's'} - help someone who forgot their password</span>
+        </div>
+        <div className="toolbar" style={{ marginBottom: '.75rem' }}>
+          <div className="search-field">
+            <i className="bi bi-search" />
+            <input value={memberSearch} onChange={e => setMemberSearch(e.target.value)} placeholder="Search members by name, email or role..." aria-label="Search school members" />
+          </div>
+        </div>
+        {resetResult && (
+          <div className="temp-password-box reveal">
+            <div className="temp-password-head">
+              <div>
+                <strong><i className="bi bi-key" /> Temporary password for {resetResult.name}</strong>
+                <div className="muted small">{resetResult.email} - share it privately. Their old sessions were signed out; they can change it on the Account page.</div>
+              </div>
+              <button className="ghost-btn small" onClick={() => setResetResult(null)}><i className="bi bi-x-lg" /> Hide</button>
+            </div>
+            <div className="temp-password-row">
+              <code>{resetResult.temporaryPassword}</code>
+              <button className="ghost-btn small" onClick={() => { navigator.clipboard?.writeText(resetResult.temporaryPassword); setMsg('Temporary password copied.'); }}><i className="bi bi-copy" /> Copy</button>
+            </div>
+          </div>
+        )}
+        {members.length === 0 && <div className="empty"><i className="bi bi-people" /> No members yet. Approve a join request to add people.</div>}
+        {members.length > 0 && visibleMembers.length === 0 && <div className="empty"><i className="bi bi-search" /> No members match that search.</div>}
+        <div className="member-list">
+          {visibleMembers.map((m: any) => {
+            const initials = String(m.name || '?').split(/\s+/).map((x: string) => x[0]).slice(0, 2).join('').toUpperCase();
+            const isSelf = Number(m.id) === Number(user?.id);
+            const roleLabel = m.isAdmin || (isSelf && m.role === 'teacher') ? 'Admin' : m.role === 'teacher' ? 'Teacher' : 'Student';
+            return (
+              <div className="member-row" key={m.id}>
+                <span className={`member-avatar role-${m.role}`}>{initials}</span>
+                <div className="member-main">
+                  <div className="member-name-line">
+                    <strong>{m.name}</strong>
+                    <span className={`role-chip role-${m.role}`}>{roleLabel}</span>
+                  </div>
+                  <div className="muted small member-meta">
+                    <span><i className="bi bi-envelope" /> {m.email}</span>
+                    {m.role === 'student' && <span><i className="bi bi-journal-bookmark" /> {m.classCount || 0} class{m.classCount === 1 ? '' : 'es'}</span>}
+                    {m.createdAt && <span><i className="bi bi-calendar3" /> joined {fmtSqlDate(m.createdAt)}</span>}
+                  </div>
+                </div>
+                {isSelf || m.isAdmin ? (
+                  <span className="muted small member-you"><i className="bi bi-shield-check" /> {isSelf ? 'You' : 'Admin'}</span>
+                ) : (
+                  <button
+                    className="ghost-btn small"
+                    disabled={resetPassword.isPending}
+                    onClick={() => { if (confirm(`Reset ${m.name}'s password? Their old sessions will be signed out.`)) resetPassword.mutate(m.id); }}
+                  >
+                    <i className="bi bi-key" /> Reset password
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        </div>
+        <div className="muted small" style={{ marginTop: '.75rem' }}><i className="bi bi-shield-lock" /> Resetting a password ends that person's active sessions and writes a local email record for your outbox.</div>
       </section>
 
       <section className="panel-card">

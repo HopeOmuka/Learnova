@@ -153,9 +153,42 @@ api.post('/school/join-request', registerLimiter, (req, res) => {
 api.get('/school/info', requireRole('teacher'), (req, res) => {
   const school = getSchool();
   if (!school || !req.user || Number(req.user.schoolId) !== Number(school.id)) return res.json({ school: null });
-  const members = (db.prepare('SELECT id, name, email, role FROM users WHERE school_id = ? ORDER BY role, name').all(school.id) as any[])
-    .map(u => ({ id: u.id, name: u.name, email: u.email, role: u.role }));
-  res.json({ school: { id: school.id, name: school.name, code: school.code, contactEmail: school.contact_email }, members });
+  const members = (db.prepare(`
+    SELECT u.id, u.name, u.email, u.role, u.created_at,
+      (SELECT COUNT(*) FROM enrollments e WHERE e.student_id = u.id) as class_count
+    FROM users u WHERE u.school_id = ?
+    ORDER BY (u.id = ?) DESC, u.role, u.name
+  `).all(school.id, school.admin_user_id ?? 0) as any[])
+    .map((u: any) => ({
+      id: u.id, name: u.name, email: u.email, role: u.role, createdAt: u.created_at,
+      classCount: u.class_count, isAdmin: Number(u.id) === Number(school.admin_user_id),
+    }));
+  res.json({ school: { id: school.id, name: school.name, code: school.code, contactEmail: school.contact_email, adminUserId: school.admin_user_id }, members });
+});
+
+api.post('/school/members/:id/reset-password', requireRole('teacher'), (req, res) => {
+  const id = asInt(req.params.id);
+  if (!Number.isInteger(id)) return res.status(400).json({ error: 'Invalid member id' });
+  const school = getSchool();
+  if (!school || !req.user || Number(req.user.schoolId) !== Number(school.id)) return res.status(403).json({ error: 'School admin access required' });
+  const member = db.prepare('SELECT id, name, email, role, school_id FROM users WHERE id = ? AND school_id = ?').get(id, school.id) as any;
+  if (!member) return res.status(404).json({ error: 'Member not found in this school' });
+  if (Number(member.id) === Number(req.user.id)) return res.status(400).json({ error: 'Use your Account page to change your own password.' });
+  const schema = z.object({ password: z.string().min(6).max(128).optional() });
+  const parsed = schema.safeParse(req.body ?? {});
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() });
+  // Readable temporary password: no ambiguous characters (0/O, 1/l/I).
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const generated = parsed.data.password ?? Array.from({ length: 8 }, () => alphabet[crypto.randomInt(alphabet.length)]).join('');
+  db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hashPassword(generated), member.id);
+  // End every active session for this member so old sign-ins stop working.
+  db.prepare('DELETE FROM sessions WHERE user_id = ?').run(member.id);
+  queueEmail({
+    to: member.email,
+    subject: `Learnova: your ${school.name} password was reset`,
+    body: `Hello ${member.name},\n\nYour ${school.name} admin reset your Learnova password. Your temporary password is: ${generated}\n\nSign in and change it from the Account page.\n\nThis message was also saved to Learnova's local outbox.`,
+  });
+  res.json({ ok: true, memberId: member.id, name: member.name, email: member.email, temporaryPassword: generated });
 });
 
 api.get('/school/outbox', requireRole('teacher'), (req, res) => {
