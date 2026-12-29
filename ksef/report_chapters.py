@@ -401,7 +401,7 @@ def chapter_three(doc):
 
     heading(doc, "3.6 Implementation and Interface", 2)
     body(doc, "The frontend uses React 19 with React Router, TanStack Query and Recharts; the backend uses "
-              "Node.js 22, Express 5 and Zod; SQLite is accessed through node:sqlite; the engine is written in "
+              "Node.js 22 or newer, Express 5 and Zod; SQLite is accessed through node:sqlite; the engine is written in "
               "TypeScript and tested with Vitest. The interface follows three principles: separate the roles, "
               "show the reason and keep the language supportive. Students have an overview, an assignments "
               "page, a study calendar, a class chat, an availability editor, an account page and settings "
@@ -448,6 +448,18 @@ def chapter_three(doc):
               "layouts, mobile bottom navigation, careful text wrapping, print-friendly styles and reduced-motion "
               "support keep the same workflow usable on phones, projectors and low-light screens.")
 
+    body(doc, "Several smaller features round out day-to-day use. A personal weekly focus goal, stored on the device, "
+              "sits above a Monday-to-Sunday strip of daily focus minutes with today highlighted and future days "
+              "dimmed. Students can edit or delete their own personal tasks in place, and both roles can download "
+              "everything Learnova stores about them as a JSON file from the Account page. A keyboard quick-search "
+              "palette (Ctrl or Cmd + K) searches pages and the saved workspace data - active tasks for students, "
+              "classes, assignments and students for teachers - and jumps straight to the matching assignment or "
+              "submission list, without any network call. School administrators can search the member directory, see "
+              "each member's role, classes and join date, and issue a one-time temporary password that is queued in "
+              "the local outbox when a member forgets theirs. Finally, a web app manifest, custom icons and a "
+              "pass-through service worker let Learnova be installed as a standalone app on a laptop or phone while "
+              "never caching plan data, so the local server always remains the single source of truth.")
+
     heading(doc, "3.7 Evaluation Design", 2)
     body(doc, "Both conditions used the same tasks, availability and scheduler. Learnova used all four "
               "factors; EDF used urgency only and ranked by each task's own deadline. The dependent variables "
@@ -484,17 +496,19 @@ def chapter_three(doc):
               "sampler against itself.")
 
     heading(doc, "3.8 Testing and Ethics", 2)
-    body(doc, "Automated tests cover deadline inheritance, ranking, scheduling, the plain-language "
-              "explanation layer (headlines, factor sentences, time checks, rank reasons, friendly risk "
-              "labels, confidence statements, plan steps and counterfactual wording) and the evaluation "
-              "suite. The TypeScript compiler checks the codebase and the production build is run before "
-              "packaging. The API was tested with scripted requests using seeded student and teacher "
-              "accounts: sign in, create a class, enroll a student, create an assignment with a prerequisite, "
-              "submit work, give feedback, post and pin stream messages, comment, mark a class read, and "
-              "confirm that outsider accounts receive 403 or 404 responses and that the student's plan "
-              "updates. The interface was then walked through in a headless browser in light, dark and phone "
-              "layouts with zero console or page errors. The demo database is recreated by a seed script so "
-              "the test can be repeated.")
+    body(doc, "Automated tests (23 in total, all passing) cover deadline inheritance, ranking, scheduling, the "
+              "plain-language explanation layer (headlines, factor sentences, time checks, rank reasons, friendly "
+              "risk labels, confidence statements, plan steps and counterfactual wording), the evaluation suite, "
+              "and the offline calendar export (UTC timestamps, text escaping, 72-octet line folding and CRLF "
+              "endings). The TypeScript compiler checks the codebase and the production build is run before "
+              "packaging. The API was tested with scripted requests using seeded student and teacher accounts: "
+              "sign in, create a class, enroll a student, create an assignment with a prerequisite, submit work, "
+              "give feedback, post and pin stream messages, comment, mark a class read, approve join requests, "
+              "edit personal tasks, reset a member password, export account data, and confirm that outsider "
+              "accounts receive 403 or 404 responses and that the student's plan updates. The interface was then "
+              "walked through in a headless browser in light, dark and phone layouts with zero console or page "
+              "errors. The demo database is recreated by a seed script, which now also seeds a believable spread "
+              "of focus sessions, so the test can be repeated.")
     body(doc, "The system stores names, email addresses, progress and submission text. It does not collect "
               "grades from other systems, location or biometric data. The demo accounts are fictional. A real "
               "deployment would require the school to inform students and parents, restrict access to the "

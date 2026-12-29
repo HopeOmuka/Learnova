@@ -316,7 +316,7 @@ def build():
         "Two modes: Personal (private) and School (admin setup + join approval).",
         "Pure TypeScript engine shared by the app and the evaluation script.",
         "Embedded SQLite database + optional local AI coach (Ollama) with rule-based fallback.",
-        "Focus timer, offline .ics calendar export and a local mail outbox with delivery status.",
+        "Focus timer with weekly goal, offline .ics export, local mail outbox, data export and Ctrl+K search.",
     ], size=14.5, gap=10)
     rect(slide, 0.75, 5.55, 4.9, 1.15, TEAL_LIGHT, radius=0.06)
     textbox(slide, 0.95, 5.7, 4.5, 0.3, "LOCAL-FIRST BY DESIGN", size=10, color=TEAL, bold=True)
@@ -329,7 +329,9 @@ def build():
     notes(slide, "The architecture is deliberately simple. React on the front, Express in the middle, a pure "
                  "TypeScript engine that does the thinking, and SQLite as a single file. The engine has no "
                  "database code, so the exact same functions run in the app and in the evaluation script. That "
-                 "is what makes the benchmark reproducible.")
+                 "is what makes the benchmark reproducible. Around the engine we added practical tools: a focus "
+                 "timer with a weekly goal, calendar export, school member management with join approval, a "
+                 "local mail outbox, personal data export, an installable app shell and a Ctrl+K search palette.")
 
     # 6 ------------------------------------------------------------------ score
     slide = new_slide(prs)
