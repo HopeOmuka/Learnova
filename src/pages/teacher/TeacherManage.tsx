@@ -7,6 +7,12 @@ function fmtDate(iso: string) {
   return new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 }
 
+function fmtSqlDate(value: string) {
+  if (!value) return '';
+  const iso = value.includes('T') || value.endsWith('Z') ? value : value.replace(' ', 'T') + 'Z';
+  return fmtDate(iso);
+}
+
 export function TeacherManage() {
   const qc = useQueryClient();
   const [msg, setMsg] = useState('');
@@ -20,7 +26,8 @@ export function TeacherManage() {
   const q = useQuery({ queryKey: ['teacher-bootstrap'], queryFn: api.teacherBootstrap });
   const jr = useQuery({ queryKey: ['school-join-requests'], queryFn: api.schoolJoinRequests });
   const school = useQuery({ queryKey: ['school-info'], queryFn: api.schoolInfo });
-  const refresh = () => { qc.invalidateQueries({ queryKey: ['teacher-bootstrap'] }); qc.invalidateQueries({ queryKey: ['school-join-requests'] }); };
+  const outbox = useQuery({ queryKey: ['school-outbox'], queryFn: api.schoolOutbox });
+  const refresh = () => { qc.invalidateQueries({ queryKey: ['teacher-bootstrap'] }); qc.invalidateQueries({ queryKey: ['school-join-requests'] }); qc.invalidateQueries({ queryKey: ['school-outbox'] }); };
 
   const createClass = useMutation({
     mutationFn: () => api.createClass({ name: className, description: classDesc }),
@@ -70,8 +77,8 @@ export function TeacherManage() {
           <div className="panel-head"><h2><i className="bi bi-building" /> {school.data.school.name}</h2><span className="muted">School workspace</span></div>
           <div className="stats-grid" style={{marginTop:'.5rem'}}>
             <div className="stat-card"><span className="muted small">School code (share for join requests)</span><div style={{display:'flex',gap:'.5rem',alignItems:'center',flexWrap:'wrap'}}><strong>{school.data.school.code}</strong><button className="ghost-btn small" onClick={() => { navigator.clipboard?.writeText(school.data.school.code); setMsg('School code copied.'); }}><i className="bi bi-copy" /> Copy</button></div></div>
-            <div className="stat-card"><span className="muted small">Admin contact</span><strong style={{fontSize:'1rem'}}>{school.data.school.contactEmail}</strong></div>
-            <div className="stat-card"><span className="muted small">Members</span><strong>{(school.data.members || []).length}</strong></div>
+            <div className="stat-card"><div className="muted small">Admin contact</div><strong style={{fontSize:'1rem'}}>{school.data.school.contactEmail}</strong></div>
+            <div className="stat-card"><div className="muted small">Members</div><strong>{(school.data.members || []).length}</strong></div>
           </div>
           <div className="btn-row" style={{marginTop:'.75rem'}}>
             <button className="ghost-btn small" onClick={() => { const text = `Join ${school.data.school.name} on Learnova: open the app, choose "Join school", enter your details and school code ${school.data.school.code}. The admin will approve your request.`; navigator.clipboard?.writeText(text); setMsg('Join instructions copied.'); }}><i className="bi bi-clipboard" /> Copy join instructions</button>
@@ -97,6 +104,37 @@ export function TeacherManage() {
           </div>
         )}
         <div className="muted small" style={{marginTop:'.75rem'}}><i className="bi bi-envelope" /> Join requests also create a local email record in Learnova's outbox for the school admin.</div>
+      </section>
+
+      <section className="panel-card">
+        <div className="panel-head">
+          <h2><i className="bi bi-envelope-paper" /> Local mail outbox</h2>
+          <span className="muted">{outbox.data?.smtpConfigured ? 'SMTP delivery enabled - a copy is still saved locally' : 'Saved on this computer - no internet needed'}</span>
+        </div>
+        <p className="muted small" style={{marginTop:0}}>
+          <i className="bi bi-folder2-open" /> Every join request and approval message is also written as an <code>.eml</code> file in <code>data/outbox</code>.
+          {outbox.data?.smtpConfigured ? ' Real email delivery is on, and the local copy stays as the audit trail.' : ' Set SMTP_HOST (and optional SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM) to also deliver real email.'}
+        </p>
+        {outbox.isLoading && <div className="muted small">Loading outbox.</div>}
+        {(outbox.data?.messages || []).length === 0 && !outbox.isLoading && <div className="empty"><i className="bi bi-inbox" /> No emails recorded yet.</div>}
+        <div className="mail-list">
+          {(outbox.data?.messages || []).slice(0, 8).map((m: any) => (
+            <details key={m.id} className="mail-item">
+              <summary>
+                <span className={`mail-status status-${m.status}`}>{m.status}</span>
+                <span className="mail-main">
+                  <strong>{m.subject}</strong>
+                  <span className="muted small">To {m.to_email} - {fmtSqlDate(m.sent_at || m.created_at)}</span>
+                </span>
+                <i className="bi bi-chevron-down mail-chevron" />
+              </summary>
+              <div className="mail-body">
+                {m.error && <div className="error-box"><i className="bi bi-exclamation-triangle" /> {m.error}</div>}
+                <pre>{m.body}</pre>
+              </div>
+            </details>
+          ))}
+        </div>
       </section>
 
       <section className="panel-grid">

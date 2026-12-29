@@ -36,6 +36,7 @@ export const api = {
   setupPersonal: (body: { name: string; email: string; password: string }) => request<{ user: User }>('/api/setup/personal', { method: 'POST', body: JSON.stringify(body) }),
   setupSchool: (body: { schoolName: string; adminName: string; adminEmail: string; password: string }) => request<{ user: User; schoolCode: string }>('/api/setup/school', { method: 'POST', body: JSON.stringify(body) }),
   joinSchool: (body: { name: string; email: string; password: string; role: 'student' | 'teacher'; schoolCode?: string }) => request<{ ok: boolean; pending: boolean; message: string }>('/api/school/join-request', { method: 'POST', body: JSON.stringify(body) }),
+  schoolOutbox: () => request<{ messages: any[]; smtpConfigured: boolean }>('/api/school/outbox'),
   schoolJoinRequests: () => request<{ requests: any[]; school?: any }>('/api/school/join-requests'),
   schoolInfo: () => request<{ school: any; members?: any[] }>('/api/school/info'),
   resolveJoinRequest: (id: number, body: { action: 'approve' | 'reject'; note?: string }) => request(`/api/school/join-requests/${id}/resolve`, { method: 'POST', body: JSON.stringify(body) }),

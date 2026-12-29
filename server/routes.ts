@@ -158,6 +158,16 @@ api.get('/school/info', requireRole('teacher'), (req, res) => {
   res.json({ school: { id: school.id, name: school.name, code: school.code, contactEmail: school.contact_email }, members });
 });
 
+api.get('/school/outbox', requireRole('teacher'), (req, res) => {
+  const school = getSchool();
+  if (!school || !req.user || Number(req.user.schoolId) !== Number(school.id)) return res.json({ messages: [], smtpConfigured: false });
+  const messages = db.prepare(`
+    SELECT id, to_email, subject, body, status, error, created_at, sent_at
+    FROM email_outbox ORDER BY id DESC LIMIT 30
+  `).all();
+  res.json({ messages, smtpConfigured: !!process.env.SMTP_HOST });
+});
+
 api.get('/school/join-requests', requireRole('teacher'), (req, res) => {
   const school = getSchool();
   if (!school || !req.user || Number(req.user.schoolId) !== Number(school.id)) return res.json({ requests: [] });

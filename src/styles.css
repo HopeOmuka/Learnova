@@ -2071,3 +2071,25 @@ html[data-theme="dark"] .agenda-item { border-bottom-color:#243244; }
 }
 @media print { .focus-panel { display: none !important; } }
 @media (prefers-reduced-motion: reduce) { .focus-dial.running { animation: none; } }
+
+/* Local mail outbox */
+.mail-list { display: flex; flex-direction: column; gap: .5rem; }
+.mail-item { border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); overflow: hidden; }
+.mail-item summary { list-style: none; display: flex; align-items: center; gap: .75rem; padding: .7rem .85rem; cursor: pointer; }
+.mail-item summary::-webkit-details-marker { display: none; }
+.mail-item summary:hover { background: var(--surface-soft); }
+.mail-item[open] summary { border-bottom: 1px solid var(--line); }
+.mail-status { flex: 0 0 auto; font-size: .68rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; padding: .22rem .55rem; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+.mail-status.status-logged, .mail-status.status-sent { background: rgba(46,204,113,.14); color: #1B7F4B; }
+.mail-status.status-sending, .mail-status.status-queued { background: rgba(232,89,12,.12); color: #B45309; }
+.mail-status.status-failed { background: rgba(214,69,69,.12); color: #B42318; }
+.mail-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .1rem; }
+.mail-main strong { font-size: .9rem; overflow-wrap: anywhere; }
+.mail-main .muted { overflow-wrap: anywhere; }
+.mail-chevron { color: var(--muted); transition: transform .2s; flex: 0 0 auto; }
+.mail-item[open] .mail-chevron { transform: rotate(180deg); }
+.mail-body { padding: .75rem .85rem; background: var(--surface-soft); }
+.mail-body pre { margin: .5rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font-family: inherit; font-size: .84rem; line-height: 1.55; color: var(--text); }
+html[data-theme="dark"] .mail-status.status-logged, html[data-theme="dark"] .mail-status.status-sent { color: #6EE7A8; }
+html[data-theme="dark"] .mail-status.status-sending, html[data-theme="dark"] .mail-status.status-queued { color: #FBBF77; }
+html[data-theme="dark"] .mail-status.status-failed { color: #FCA5A5; }

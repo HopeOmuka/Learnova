@@ -387,6 +387,7 @@ WEEK_15 = {
         "Added export-plan JSON, copy-join-instructions for schools, and small management UX improvements.",
         "Added CSV export for teacher submissions including plan notes/risk for reporting.",
         "Added a local focus timer on the student overview: pick a task, run 15/25/45-minute blocks, resume after refresh, and log finished focus minutes (today/week/all-time stats and recent sessions)."
+        "Added a local mail outbox viewer for school admins showing queued/logged/sent/failed join emails with expandable message previews."
     ],
     "observation": "The two-mode split made the product easier to explain: personal mode is a simple private planner, while school mode keeps the managed class workflow. The local AI coach is useful even without a model because the fallback is grounded in the real plan data rather than generic advice.",
     "challenge": "Email approval had to respect the local-first constraint. We kept approval inside the web app and recorded every message in a local outbox; real SMTP is supported only when configured, so the system still works fully offline.",
@@ -431,6 +432,7 @@ def _dev_stages(doc, base: Path):
         ("stage29_submissions_export.png", "Stage 29 - Teacher submissions export (CSV) with plan notes."),
         ("stage30_focus_timer.png", "Stage 30 - Student focus timer with task picker, ring countdown and logged focus stats."),
         ("stage30b_mobile_focus_timer.png", "Stage 30b - Focus timer adapted for phone screens."),
+        ("stage31_school_outbox.png", "Stage 31 - School admin local mail outbox viewer with delivery status and message preview."),
     ]
     for i, (name, cap) in enumerate(stages, start=1):
         img = base / "assets" / "dev_stages" / name
