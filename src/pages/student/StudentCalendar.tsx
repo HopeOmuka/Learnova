@@ -1,16 +1,20 @@
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../api';
 import { StudyCalendar } from '../../components/StudyCalendar';
 import { fmtDate, fmtHours, fmtTime } from '../../lib/format';
+import { downloadCalendarIcs } from '../../lib/ics';
 
 export function StudentCalendar() {
   const q = useQuery({ queryKey: ['student-bootstrap'], queryFn: api.studentBootstrap });
+  const [msg, setMsg] = useState('');
 
   if (q.isLoading) return <div className="loading-screen"><div className="spinner" /> Loading calendar…</div>;
   if (q.error || !q.data) return <div className="panel-card">Could not load calendar. <button className="ghost-btn" onClick={() => q.refetch()}>Retry</button></div>;
 
   const analysis = q.data.analysis;
   const tasks = analysis.tasks.filter((t: any) => t.task.status !== 'completed');
+  const deadlines = tasks.map((t: any) => ({ id: t.task.id, title: t.task.title, courseName: t.task.courseName, dueAt: t.task.dueAt, riskLevel: t.risk.level, riskLabel: t.risk.label }));
 
   return (
     <>
@@ -19,13 +23,17 @@ export function StudentCalendar() {
           <h1><i className="bi bi-calendar3" /> Calendar</h1>
           <p className="muted">Your month at a glance: when work is due and when Learnova suggests you study for it.</p>
         </div>
+        <div className="btn-row">
+          <button className="ghost-btn" onClick={() => { downloadCalendarIcs(analysis.schedule.sessions, deadlines); setMsg('Calendar exported as learnova-study-plan.ics. Open it in your calendar app.'); }}><i className="bi bi-calendar-plus" /> Export .ics</button>
+        </div>
       </section>
+      {msg && <div className="notice-box"><span><i className="bi bi-check2-circle" /> {msg}</span> <button className="ghost-btn small" onClick={() => setMsg('')}><i className="bi bi-x-lg" /> Dismiss</button></div>}
 
       <section className="panel-card">
         <div className="panel-head"><h2><i className="bi bi-calendar-week" /> Study calendar</h2><span className="muted">Sessions follow your task order and the times you marked as free.</span></div>
         <StudyCalendar
           sessions={analysis.schedule.sessions}
-          deadlines={tasks.map((t: any) => ({ id: t.task.id, title: t.task.title, courseName: t.task.courseName, dueAt: t.task.dueAt, riskLevel: t.risk.level, riskLabel: t.risk.label }))}
+          deadlines={deadlines}
         />
       </section>
 
