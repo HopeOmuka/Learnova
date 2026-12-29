@@ -402,6 +402,7 @@ WEEK_15 = {
         "Added automated tests for the offline calendar export (line endings, UTC timestamps, escaping, 72-octet folding) and seeded focus history so a fresh database shows a realistic week."
         "Upgraded the local mail outbox: search by recipient, subject or body, status filter chips when several statuses exist, a plain-language status legend, page-by-page loading ('Show 8 more') and a Download .eml button that serves the original saved message (rebuilt from the database if the file was cleaned); the outbox API now returns up to 100 messages."
         "Contained the school member directory in a bounded scrollable list with a live match count, so the Classes & Assignments page no longer stretches to more than twenty thousand pixels with hundreds of members."
+        "Added outbox CSV export (respecting the current search/filter) and a Copy message button beside each saved email, making the local audit trail easier to share or archive."
     ],
     "observation": "The two-mode split made the product easier to explain: personal mode is a simple private planner, while school mode keeps the managed class workflow. The local AI coach is useful even without a model because the fallback is grounded in the real plan data rather than generic advice.",
     "challenge": "Email approval had to respect the local-first constraint. We kept approval inside the web app and recorded every message in a local outbox; real SMTP is supported only when configured, so the system still works fully offline.",
@@ -462,6 +463,7 @@ def _dev_stages(doc, base: Path):
         ("stage43_outbox_search.png", "Stage 43 - Local mail outbox with search ('approved' shows 4 of 10 messages), an expanded message and one-click Download .eml."),
         ("stage43b_outbox_list.png", "Stage 43b - Outbox list view: 8 of 10 messages loaded with a Show 8 more button, status chips and the plain-language status legend."),
         ("stage43c_members_scroll.png", "Stage 43c - School member directory now scrolls inside its own panel (357 members) with a live match count, keeping the page short."),
+        ("stage44_outbox_export_copy.png", "Stage 44 - Outbox export and copy: Export list (CSV) respects the current filter, and each message has Copy message plus Download .eml."),
     ]
     for i, (name, cap) in enumerate(stages, start=1):
         img = base / "assets" / "dev_stages" / name

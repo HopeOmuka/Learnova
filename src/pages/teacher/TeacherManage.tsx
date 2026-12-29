@@ -214,6 +214,20 @@ export function TeacherManage() {
           <i className="bi bi-info-circle" /> What the status means: <strong>logged</strong> = saved on this computer only; <strong>sent</strong> = delivered by your SMTP server; <strong>failed</strong> = the SMTP server refused it, but the copy is still saved here.
         </div>
         {outboxMessages.length > 0 && (
+          <div className="btn-row" style={{ marginBottom: '.75rem' }}>
+            <button className="ghost-btn small" onClick={() => {
+              const rows = [['To','Subject','Status','Sent at','Created at','Error','Body']];
+              for (const m of outboxFiltered) rows.push([m.to_email, m.subject, m.status, m.sent_at || '', m.created_at || '', m.error || '', (m.body || '').replace(/\n/g, ' ')]);
+              const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+              const a = document.createElement('a');
+              a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+              a.download = 'learnova-outbox.csv';
+              a.click();
+            }}><i className="bi bi-download" /> Export list (CSV)</button>
+            <span className="muted small">Exports the messages currently shown by your search/filter.</span>
+          </div>
+        )}
+        {outboxMessages.length > 0 && (
           <div className="toolbar">
             <div className="search-field">
               <i className="bi bi-search" />
@@ -254,7 +268,10 @@ export function TeacherManage() {
                 {m.error && <div className="error-box"><i className="bi bi-exclamation-triangle" /> {m.error}</div>}
                 <div className="mail-body-actions">
                   <span className="muted small"><i className="bi bi-envelope" /> Original message saved as an .eml file you can open in any mail app.</span>
-                  <a className="ghost-btn small" href={`/api/school/outbox/${m.id}/eml`} download={`learnova-message-${m.id}.eml`}><i className="bi bi-download" /> Download .eml</a>
+                  <div className="btn-row">
+                    <button className="ghost-btn small" onClick={() => { navigator.clipboard?.writeText(m.body || ''); setMsg('Message copied.'); }}><i className="bi bi-copy" /> Copy message</button>
+                    <a className="ghost-btn small" href={`/api/school/outbox/${m.id}/eml`} download={`learnova-message-${m.id}.eml`}><i className="bi bi-download" /> Download .eml</a>
+                  </div>
                 </div>
                 <pre>{m.body}</pre>
               </div>
