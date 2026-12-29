@@ -392,6 +392,7 @@ WEEK_15 = {
         "Surfaced student focus effort (minutes and blocks over the last 7 days) in the teacher workload signals list."
         "Added offline .ics calendar export for planned study sessions and deadlines (works with Outlook, Google Calendar and Apple Calendar)."
         "Added a 'Recent plan changes' timeline on the student overview showing why and when the plan was recalculated, plus the resulting plan status; the focus timer can now also finish and log a session while still running."
+        "Added in-place editing for personal tasks (title, description, due date and estimated hours) with automatic remaining-work recalculation and plan refresh."
     ],
     "observation": "The two-mode split made the product easier to explain: personal mode is a simple private planner, while school mode keeps the managed class workflow. The local AI coach is useful even without a model because the fallback is grounded in the real plan data rather than generic advice.",
     "challenge": "Email approval had to respect the local-first constraint. We kept approval inside the web app and recorded every message in a local outbox; real SMTP is supported only when configured, so the system still works fully offline.",
@@ -441,6 +442,7 @@ def _dev_stages(doc, base: Path):
         ("stage33_teacher_student_focus.png", "Stage 33 - Teacher workload signals show each student's focus minutes and logged blocks from the last 7 days."),
         ("stage34_calendar_ics_export.png", "Stage 34 - Calendar export to .ics so planned sessions and deadlines can be opened in any calendar app."),
         ("stage35_recent_plan_changes.png", "Stage 35 - Recent plan changes timeline explaining every replan in plain language."),
+        ("stage36_personal_task_edit.png", "Stage 36 - Personal tasks can be edited in place (title, due date, estimated hours, description) and the plan recalculates."),
     ]
     for i, (name, cap) in enumerate(stages, start=1):
         img = base / "assets" / "dev_stages" / name

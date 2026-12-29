@@ -482,6 +482,65 @@ api.post('/student/tasks/:taskId/submit', requireRole('student'), (req, res) => 
   res.json({ ok: true, analysis: result, changes, task: detail });
 });
 
+api.patch('/student/personal-tasks/:taskId', requireRole('student'), (req, res) => {
+  const taskId = asInt(req.params.taskId);
+  if (!Number.isInteger(taskId)) return res.status(400).json({ error: 'Invalid task id' });
+  const schema = z.object({
+    title: z.string().min(2).max(160).optional(),
+    description: z.string().max(4000).optional(),
+    dueAt: z.string().optional(),
+    estimatedHours: z.number().positive().max(500).optional(),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() });
+  const row = db.prepare(`
+    SELECT st.id, st.assignment_id, st.progress, st.remaining_hours, st.status,
+           a.title, a.description, a.due_at, a.estimated_hours, c.name as class_name, c.teacher_id
+    FROM student_tasks st
+    JOIN assignments a ON a.id = st.assignment_id
+    JOIN classes c ON c.id = a.class_id
+    WHERE st.id = ? AND st.student_id = ?
+  `).get(taskId, req.user!.id) as any;
+  if (!row) return res.status(404).json({ error: 'Task not found' });
+  const isPersonal = row.class_name === '__personal__' && Number(row.teacher_id) === req.user!.id;
+  if (!isPersonal) return res.status(403).json({ error: 'Only personal tasks can be edited here.' });
+
+  const title = parsed.data.title !== undefined ? parsed.data.title.trim() : row.title;
+  const description = parsed.data.description !== undefined ? parsed.data.description.trim() : row.description;
+  let dueAt = row.due_at;
+  if (parsed.data.dueAt !== undefined) {
+    const due = new Date(parsed.data.dueAt);
+    if (Number.isNaN(due.getTime())) return res.status(400).json({ error: 'Invalid due date' });
+    dueAt = due.toISOString();
+  }
+  const estimatedHours = parsed.data.estimatedHours !== undefined ? parsed.data.estimatedHours : Number(row.estimated_hours);
+  const hoursChanged = Math.abs(estimatedHours - Number(row.estimated_hours)) > 0.001;
+  const progress = Number(row.progress || 0);
+  let remainingHours = Number(row.remaining_hours || 0);
+  let status = row.status;
+  if (hoursChanged) {
+    if (status === 'completed' || progress >= 100) {
+      remainingHours = 0;
+    } else {
+      remainingHours = Math.max(0.1, Math.round(estimatedHours * Math.max(0.05, 1 - progress / 100) * 100) / 100);
+      if (progress > 0 && status === 'not_started') status = 'in_progress';
+    }
+  }
+
+  db.prepare('UPDATE assignments SET title = ?, description = ?, due_at = ?, estimated_hours = ? WHERE id = ?')
+    .run(title, description, dueAt, estimatedHours, row.assignment_id);
+  db.prepare('UPDATE student_tasks SET remaining_hours = ?, status = ?, updated_at = datetime(\'now\') WHERE id = ? AND student_id = ?')
+    .run(remainingHours, status, taskId, req.user!.id);
+  const { result, changes } = refreshAnalysis(req.user!.id, 'personal-task-updated');
+  const task = db.prepare(`
+    SELECT st.id as task_id, st.assignment_id, st.status, st.progress, st.remaining_hours, st.updated_at,
+           a.title, a.description, a.due_at, a.estimated_hours
+    FROM student_tasks st JOIN assignments a ON a.id = st.assignment_id
+    WHERE st.id = ? AND st.student_id = ?
+  `).get(taskId, req.user!.id);
+  res.json({ ok: true, analysis: result, changes, task });
+});
+
 api.delete('/student/tasks/:taskId', requireRole('student'), (req, res) => {
   const taskId = asInt(req.params.taskId);
   if (!Number.isInteger(taskId)) return res.status(400).json({ error: 'Invalid task id' });

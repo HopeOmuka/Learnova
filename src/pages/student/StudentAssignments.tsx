@@ -19,6 +19,13 @@ function dueLabel(iso: string) {
   return { text: `due in ${span}`, tone: 'ok' as const };
 }
 
+function toLocalInput(iso: string) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
 const RING_RADIUS = 52;
 const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
 
@@ -48,6 +55,20 @@ export function StudentAssignments() {
     onSuccess: () => { setMsg('Personal task deleted.'); qc.invalidateQueries({ queryKey: ['student-bootstrap'] }); },
     onError: (e:any) => setMsg(e.message),
   });
+  const [editPersonalId, setEditPersonalId] = useState<number | null>(null);
+  const [epTitle, setEpTitle] = useState(''); const [epDesc, setEpDesc] = useState(''); const [epDue, setEpDue] = useState(''); const [epHours, setEpHours] = useState(1);
+  const editPersonal = useMutation({
+    mutationFn: (taskId: number) => api.updatePersonalTask(taskId, { title: epTitle, description: epDesc, dueAt: new Date(epDue).toISOString(), estimatedHours: Number(epHours) }),
+    onSuccess: () => { setMsg('Personal task updated and plan refreshed.'); setEditPersonalId(null); qc.invalidateQueries({ queryKey: ['student-bootstrap'] }); },
+    onError: (e:any) => setMsg(e.message),
+  });
+  const openEditPersonal = (t: any) => {
+    setEditPersonalId(t.task_id);
+    setEpTitle(t.title || '');
+    setEpDesc(t.description || '');
+    setEpDue(toLocalInput(t.due_at));
+    setEpHours(Number(t.estimated_hours || 1));
+  };
   const [submitDrafts, setSubmitDrafts] = useState<Record<number, { text: string; link: string }>>({});
   const [progressDrafts, setProgressDrafts] = useState<Record<number, Draft>>({});
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -294,12 +315,35 @@ export function StudentAssignments() {
                         <i className={`bi ${open ? 'bi-chevron-up' : 'bi-send'}`} /> {submitted ? (open ? 'Hide submission' : 'View submission') : (open ? 'Hide turn-in' : 'Turn in work')}
                       </button>
                       {t.class_name === 'Personal tasks' && (
-                        <button className="ghost-btn small" onClick={() => { if (confirm('Delete this personal task?')) deletePersonal.mutate(t.task_id); }} disabled={deletePersonal.isPending}>
-                          <i className="bi bi-trash3" /> Delete
-                        </button>
+                        <>
+                          <button className={`ghost-btn small ${editPersonalId === t.task_id ? 'active' : ''}`} onClick={() => editPersonalId === t.task_id ? setEditPersonalId(null) : openEditPersonal(t)} aria-expanded={editPersonalId === t.task_id}>
+                            <i className="bi bi-pencil" /> {editPersonalId === t.task_id ? 'Close edit' : 'Edit'}
+                          </button>
+                          <button className="ghost-btn small" onClick={() => { if (confirm('Delete this personal task?')) deletePersonal.mutate(t.task_id); }} disabled={deletePersonal.isPending}>
+                            <i className="bi bi-trash3" /> Delete
+                          </button>
+                        </>
                       )}
                       {submitted && <span className="muted small"><i className="bi bi-check2" /> {fmtDate(t.submitted_at)}</span>}
                     </div>
+
+                    {editPersonalId === t.task_id && t.class_name === 'Personal tasks' && (
+                      <div className="assignment-editor personal-edit reveal">
+                        <div className="editor-grid personal-edit-grid">
+                          <label>Title<input value={epTitle} onChange={e => setEpTitle(e.target.value)} placeholder="e.g. Revise Biology chapter 5" /></label>
+                          <label>Estimated hours<input type="number" min={0.25} step={0.25} value={epHours} onChange={e => setEpHours(Number(e.target.value))} /></label>
+                          <label>Due date and time<input type="datetime-local" value={epDue} onChange={e => setEpDue(e.target.value)} /></label>
+                          <label>Description (optional)<input value={epDesc} onChange={e => setEpDesc(e.target.value)} /></label>
+                        </div>
+                        <div className="btn-row">
+                          <button className="primary-btn small" disabled={editPersonal.isPending || !epTitle.trim() || !epDue} onClick={() => editPersonal.mutate(t.task_id)}>
+                            <i className="bi bi-check2" /> {editPersonal.isPending ? 'Saving…' : 'Save changes'}
+                          </button>
+                          <button className="ghost-btn small" onClick={() => setEditPersonalId(null)}>Cancel</button>
+                          <span className="muted small">Changing hours recalculates remaining work from your progress.</span>
+                        </div>
+                      </div>
+                    )}
 
                     {editing && (
                       <div className="assignment-editor">
