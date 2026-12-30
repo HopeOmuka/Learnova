@@ -1,4 +1,5 @@
 import { useSettings, type MotionChoice, type ThemeChoice } from '../SettingsContext';
+import { useInstallPrompt } from '../hooks/useInstallPrompt';
 
 const THEMES: Array<{ key: ThemeChoice; icon: string; label: string; description: string }> = [
   { key: 'light', icon: 'bi-sun', label: 'Light', description: 'Bright pages for daylight and projectors.' },
@@ -13,6 +14,7 @@ const MOTIONS: Array<{ key: MotionChoice; label: string; icon: string }> = [
 
 export function SettingsPage() {
   const { theme, setTheme, motion, setMotion, background, setBackground, technical, setTechnical, reset, resolvedTheme } = useSettings();
+  const { canInstall, installed, install } = useInstallPrompt();
 
   return (
     <>
@@ -98,12 +100,24 @@ export function SettingsPage() {
         </div>
 
         <div className="panel-card install-card">
-          <div className="panel-head"><h2><i className="bi bi-phone" /> Install as an app</h2><span className="muted">Optional</span></div>
+          <div className="panel-head"><h2><i className="bi bi-phone" /> Install as an app</h2><span className="muted">{installed ? 'Installed' : 'Optional'}</span></div>
           <div className="install-row">
             <img src="/icons/icon-192.png" alt="Learnova app icon" width={64} height={64} className="install-icon" />
             <div>
-              <strong>Use Learnova in its own window</strong>
-              <div className="muted small">In Edge or Chrome, open the address bar's Install icon (or menu - Apps - Install this site as an app). On Android Chrome choose menu - Add to Home screen. On iPhone Safari use Share - Add to Home Screen. It still runs on this computer's Learnova server and never needs the internet.</div>
+              <strong>{installed ? 'Learnova is installed' : 'Use Learnova in its own window'}</strong>
+              <div className="muted small">{installed
+                ? 'You can open Learnova from your apps list. It still uses this computer\'s Learnova server and never needs the internet.'
+                : 'Install it for a full-screen app window and a taskbar/dock icon. It still runs on this computer\'s Learnova server and never needs the internet.'}</div>
+              <div className="btn-row" style={{marginTop:'.65rem'}}>
+                {canInstall && <button className="primary-btn small" onClick={() => { void install(); }}><i className="bi bi-download" /> Install Learnova</button>}
+                {installed && <span className="chip" style={{background:'rgba(46,204,113,.12)',color:'#1B7F4B'}}><i className="bi bi-check-circle" /> Installed on this device</span>}
+              </div>
+              {!installed && !canInstall && (
+                <div className="muted small" style={{marginTop:'.55rem'}}>
+                  <strong style={{fontSize:'.82rem'}}>Manual install:</strong> In Edge or Chrome, open the address bar's Install icon (or menu - Apps - Install this site as an app). On Android Chrome choose menu - Add to Home screen. On iPhone Safari use Share - Add to Home Screen.
+                </div>
+              )}
+              {canInstall && <div className="muted small" style={{marginTop:'.45rem'}}>You can also use your browser's Install icon in the address bar.</div>}
             </div>
           </div>
         </div>

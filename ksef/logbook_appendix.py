@@ -404,6 +404,7 @@ WEEK_15 = {
         "Contained the school member directory in a bounded scrollable list with a live match count, so the Classes & Assignments page no longer stretches to more than twenty thousand pixels with hundreds of members."
         "Added outbox CSV export (respecting the current search/filter) and a Copy message button beside each saved email, making the local audit trail easier to share or archive."
         "Added a 'Due in 7 days' stat card on the student overview (with the next due task named) and quick prompt chips for the Nova study coach, plus Enter-to-ask."
+        "Made the Settings install card smarter: it shows a real Install button when the browser offers the PWA install prompt, shows an Installed state when running standalone, and keeps manual install instructions as fallback."
     ],
     "observation": "The two-mode split made the product easier to explain: personal mode is a simple private planner, while school mode keeps the managed class workflow. The local AI coach is useful even without a model because the fallback is grounded in the real plan data rather than generic advice.",
     "challenge": "Email approval had to respect the local-first constraint. We kept approval inside the web app and recorded every message in a local outbox; real SMTP is supported only when configured, so the system still works fully offline.",
@@ -467,6 +468,7 @@ def _dev_stages(doc, base: Path):
         ("stage44_outbox_export_copy.png", "Stage 44 - Outbox export and copy: Export list (CSV) respects the current filter, and each message has Copy message plus Download .eml."),
         ("stage45_due_soon_stat.png", "Stage 45 - Student overview stat cards now include 'Due in 7 days' with the next deadline named."),
         ("stage45b_coach_prompts.png", "Stage 45b - Nova study coach quick prompt chips and Enter-to-ask for common questions."),
+        ("stage46_install_prompt_card.png", "Stage 46 - Settings install card with manual-install fallback and support for a real browser install prompt / installed state."),
     ]
     for i, (name, cap) in enumerate(stages, start=1):
         img = base / "assets" / "dev_stages" / name
