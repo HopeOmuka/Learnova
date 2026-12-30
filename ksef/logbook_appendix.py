@@ -407,6 +407,7 @@ WEEK_15 = {
         "Made the Settings install card smarter: it shows a real Install button when the browser offers the PWA install prompt, shows an Installed state when running standalone, and keeps manual install instructions as fallback."
         "Added an Export .ics shortcut on the student overview (same calendar export as the Calendar page) and improved the admin outbox with status-count summary chips plus a Copy visible emails action."
         "Added a 'Due in the next 7 days' panel on the student Calendar page so upcoming deadlines are visible without scanning the month grid."
+        "Added a 'Today' card on the student overview showing deadlines due today (or overdue attention) and the next planned study session with time and course."
     ],
     "observation": "The two-mode split made the product easier to explain: personal mode is a simple private planner, while school mode keeps the managed class workflow. The local AI coach is useful even without a model because the fallback is grounded in the real plan data rather than generic advice.",
     "challenge": "Email approval had to respect the local-first constraint. We kept approval inside the web app and recorded every message in a local outbox; real SMTP is supported only when configured, so the system still works fully offline.",
@@ -474,6 +475,7 @@ def _dev_stages(doc, base: Path):
         ("stage47_overview_ics_export.png", "Stage 47 - Student overview now has an Export .ics button beside Export plan / Print plan."),
         ("stage47b_outbox_status_counts.png", "Stage 47b - Outbox shows status-count summary chips and a Copy visible emails action for the current filter."),
         ("stage48_calendar_due_soon.png", "Stage 48 - Calendar page shows a 'Due in the next 7 days' panel with the deadline, course, risk label and time left."),
+        ("stage49_today_panel.png", "Stage 49 - Student overview 'Today' card: overdue/due-today attention and the next planned study session."),
     ]
     for i, (name, cap) in enumerate(stages, start=1):
         img = base / "assets" / "dev_stages" / name

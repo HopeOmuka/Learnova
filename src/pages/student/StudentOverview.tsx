@@ -126,6 +126,13 @@ export function StudentOverview() {
     return Number.isFinite(due) && due >= nowMs && due <= nowMs + 7 * 24 * 60 * 60 * 1000;
   });
   const nextDue = [...dueSoon].sort((a, b) => new Date(a.task.dueAt).getTime() - new Date(b.task.dueAt).getTime())[0];
+  const startOfToday = new Date(); startOfToday.setHours(0,0,0,0);
+  const endOfToday = new Date(); endOfToday.setHours(23,59,59,999);
+  const dueToday = tasks.filter(t => {
+    const due = new Date(t.task.dueAt).getTime();
+    return Number.isFinite(due) && due >= startOfToday.getTime() && due <= endOfToday.getTime();
+  }).sort((a,b)=>new Date(a.task.dueAt).getTime()-new Date(b.task.dueAt).getTime());
+  const nextSession = (analysis.schedule.sessions || []).find((s: any) => new Date(s.endAt).getTime() >= Date.now());
 
   const counterfactuals = analysis.counterfactuals;
   const counterfactualTop = counterfactuals ? tasks.find(t => t.task.id === counterfactuals.topTaskId) : undefined;
@@ -209,6 +216,20 @@ export function StudentOverview() {
           <div className="report-item">
             <strong><i className="bi bi-clipboard-check" /> Plan status: {planMeta.label}.</strong>
             <span className="muted">{analysis.schedule.summary}{planConfidence?.headline ? ` ${planConfidence.headline}` : ''}</span>
+          </div>
+        </div>
+      </section>
+
+      <section className="panel-card">
+        <div className="panel-head"><h2><i className="bi bi-sun" /> Today</h2><span className="muted">What matters most right now</span></div>
+        <div className="report-list">
+          <div className="report-item">
+            <strong><i className="bi bi-calendar-day" /> {dueToday.length > 0 ? `${dueToday.length} task${dueToday.length === 1 ? '' : 's'} due today` : overdueTasks.length > 0 ? `${overdueTasks.length} overdue task${overdueTasks.length === 1 ? '' : 's'} need attention` : 'No deadlines due today'}</strong>
+            <span className="muted">{dueToday.length > 0 ? dueToday.slice(0,2).map((t:any)=>`"${t.task.title}" (${fmtTime(t.task.dueAt)})`).join(', ') + (dueToday.length > 2 ? ` and ${dueToday.length-2} more.` : '.') : overdueTasks.length > 0 ? 'Open Assignments to turn them in or update progress.' : 'Use today to get ahead on the next task in your plan.'}</span>
+          </div>
+          <div className="report-item">
+            <strong><i className="bi bi-clock" /> {nextSession ? `Next study session: ${nextSession.title}` : 'No upcoming study session scheduled'}</strong>
+            <span className="muted">{nextSession ? `${fmtDate(nextSession.startAt)} (${fmtTime(nextSession.startAt)}-${fmtTime(nextSession.endAt)}, ${fmtHours(nextSession.minutes/60)}) · ${nextSession.courseName}` : 'Add availability or active tasks so Learnova can plan sessions for you.'}</span>
           </div>
         </div>
       </section>
