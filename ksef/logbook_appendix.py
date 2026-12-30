@@ -405,6 +405,7 @@ WEEK_15 = {
         "Added outbox CSV export (respecting the current search/filter) and a Copy message button beside each saved email, making the local audit trail easier to share or archive."
         "Added a 'Due in 7 days' stat card on the student overview (with the next due task named) and quick prompt chips for the Nova study coach, plus Enter-to-ask."
         "Made the Settings install card smarter: it shows a real Install button when the browser offers the PWA install prompt, shows an Installed state when running standalone, and keeps manual install instructions as fallback."
+        "Added an Export .ics shortcut on the student overview (same calendar export as the Calendar page) and improved the admin outbox with status-count summary chips plus a Copy visible emails action."
     ],
     "observation": "The two-mode split made the product easier to explain: personal mode is a simple private planner, while school mode keeps the managed class workflow. The local AI coach is useful even without a model because the fallback is grounded in the real plan data rather than generic advice.",
     "challenge": "Email approval had to respect the local-first constraint. We kept approval inside the web app and recorded every message in a local outbox; real SMTP is supported only when configured, so the system still works fully offline.",
@@ -469,6 +470,8 @@ def _dev_stages(doc, base: Path):
         ("stage45_due_soon_stat.png", "Stage 45 - Student overview stat cards now include 'Due in 7 days' with the next deadline named."),
         ("stage45b_coach_prompts.png", "Stage 45b - Nova study coach quick prompt chips and Enter-to-ask for common questions."),
         ("stage46_install_prompt_card.png", "Stage 46 - Settings install card with manual-install fallback and support for a real browser install prompt / installed state."),
+        ("stage47_overview_ics_export.png", "Stage 47 - Student overview now has an Export .ics button beside Export plan / Print plan."),
+        ("stage47b_outbox_status_counts.png", "Stage 47b - Outbox shows status-count summary chips and a Copy visible emails action for the current filter."),
     ]
     for i, (name, cap) in enumerate(stages, start=1):
         img = base / "assets" / "dev_stages" / name

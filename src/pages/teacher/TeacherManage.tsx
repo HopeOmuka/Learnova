@@ -214,7 +214,7 @@ export function TeacherManage() {
           <i className="bi bi-info-circle" /> What the status means: <strong>logged</strong> = saved on this computer only; <strong>sent</strong> = delivered by your SMTP server; <strong>failed</strong> = the SMTP server refused it, but the copy is still saved here.
         </div>
         {outboxMessages.length > 0 && (
-          <div className="btn-row" style={{ marginBottom: '.75rem' }}>
+          <div className="btn-row" style={{ marginBottom: '.75rem', alignItems: 'center' }}>
             <button className="ghost-btn small" onClick={() => {
               const rows = [['To','Subject','Status','Sent at','Created at','Error','Body']];
               for (const m of outboxFiltered) rows.push([m.to_email, m.subject, m.status, m.sent_at || '', m.created_at || '', m.error || '', (m.body || '').replace(/\n/g, ' ')]);
@@ -224,7 +224,22 @@ export function TeacherManage() {
               a.download = 'learnova-outbox.csv';
               a.click();
             }}><i className="bi bi-download" /> Export list (CSV)</button>
-            <span className="muted small">Exports the messages currently shown by your search/filter.</span>
+            <button className="ghost-btn small" onClick={() => {
+              const emails = [...new Set(outboxFiltered.map((m: any) => m.to_email).filter(Boolean))];
+              navigator.clipboard?.writeText(emails.join(', '));
+              setMsg(`Copied ${emails.length} recipient email${emails.length === 1 ? '' : 's'}.`);
+            }}><i className="bi bi-copy" /> Copy visible emails</button>
+            <span className="muted small">Exports/copies the messages currently shown by your search/filter.</span>
+          </div>
+        )}
+        {outboxMessages.length > 0 && (
+          <div className="btn-row" style={{ marginBottom: '.75rem', flexWrap: 'wrap' }}>
+            {(['logged', 'sent', 'sending', 'failed'] as const).map((s) => {
+              const count = outboxMessages.filter((m: any) => m.status === s).length;
+              if (count === 0) return null;
+              return <span key={s} className={`mail-status status-${s}`}>{s} {count}</span>;
+            })}
+            <span className="muted small">{outboxMessages.length} saved total</span>
           </div>
         )}
         {outboxMessages.length > 0 && (

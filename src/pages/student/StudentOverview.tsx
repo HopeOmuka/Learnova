@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { downloadCalendarIcs } from '../../lib/ics';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../api';
 import { ScoreRing } from '../../components/ScoreRing';
@@ -174,6 +175,7 @@ export function StudentOverview() {
         </div>
         <div className="btn-row">
           <Link to="/student/assignments" className="primary-btn" style={{ textDecoration: 'none' }}><i className="bi bi-journal-check" /> Open assignments</Link>
+          <button className="ghost-btn" onClick={() => { const deadlines = (analysis.tasks || []).map((t: any) => ({ id: t.task.id, title: t.task.title, courseName: t.task.courseName, dueAt: t.task.dueAt, riskLevel: t.risk.level, riskLabel: t.risk.label })); downloadCalendarIcs(analysis.schedule.sessions, deadlines); }}><i className="bi bi-calendar-plus" /> Export .ics</button>
           <button className="ghost-btn" onClick={() => { const blob = new Blob([JSON.stringify(analysis, null, 2)], {type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='learnova-plan.json'; a.click(); URL.revokeObjectURL(a.href); }}><i className="bi bi-download" /> Export plan</button>
           <button className="ghost-btn" onClick={() => window.print()}><i className="bi bi-printer" /> Print plan</button>
           <button className="ghost-btn" onClick={() => refresh.mutate()} disabled={refresh.isPending}><i className="bi bi-arrow-repeat" /> {refresh.isPending ? 'Refreshing…' : 'Refresh plan'}</button>
