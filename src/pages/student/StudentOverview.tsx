@@ -119,6 +119,12 @@ export function StudentOverview() {
   const topWhy = topTask ? (topTask.explanation?.headline ?? `It has the highest priority right now (${topTask.priority.score.toFixed(0)} out of 100).`) : '';
   const needsAttention = tasks.filter(t => t.risk.level === 'overdue' || t.risk.level === 'critical' || t.risk.level === 'high');
   const overdueTasks = tasks.filter(t => t.risk.level === 'overdue' && t.priority.overdue);
+  const nowMs = Date.now();
+  const dueSoon = tasks.filter(t => {
+    const due = new Date(t.task.dueAt).getTime();
+    return Number.isFinite(due) && due >= nowMs && due <= nowMs + 7 * 24 * 60 * 60 * 1000;
+  });
+  const nextDue = [...dueSoon].sort((a, b) => new Date(a.task.dueAt).getTime() - new Date(b.task.dueAt).getTime())[0];
 
   const counterfactuals = analysis.counterfactuals;
   const counterfactualTop = counterfactuals ? tasks.find(t => t.task.id === counterfactuals.topTaskId) : undefined;
@@ -227,6 +233,12 @@ export function StudentOverview() {
           <div className="stat-sub">
             {w.overdueTasks > 0 ? 'Past their deadline' : 'All deadlines still ahead'} · {analysis.bottlenecks.length === 0 ? 'no crowded stretches' : `${analysis.bottlenecks.length} crowded stretch${analysis.bottlenecks.length === 1 ? '' : 'es'}`}
           </div>
+        </div>
+        <div className="stat-card">
+          <span className="stat-icon" style={{background:'rgba(255,107,74,.12)',color:'#D85A3A'}}><i className="bi bi-calendar2-week" /></span>
+          <div className="stat-label">Due in 7 days<InfoHint tip="Active tasks with a deadline in the next 7 days. Finishing these early reduces last-minute pressure." /></div>
+          <div className="stat-value">{dueSoon.length}</div>
+          <div className="stat-sub">{nextDue ? `Next: ${nextDue.task.title}` : 'No deadlines in the next 7 days'}</div>
         </div>
         <div className="stat-card">
           <span className="stat-icon violet"><i className="bi bi-clipboard-check" /></span>
@@ -587,8 +599,15 @@ export function StudentOverview() {
           </div>
         </div>
         <div className="form-stack">
-          <label>Ask a question<input value={coachQ} onChange={e=>setCoachQ(e.target.value)} placeholder="What should I do now? / Am I on track?" /></label>
-          <div className="btn-row"><button className="primary-btn small" disabled={coach.isPending} onClick={()=>coach.mutate()}><i className="bi bi-send" /> {coach.isPending ? 'Thinking…' : 'Ask coach'}</button>{coachA && <span className="muted small">Source: {coachA.source} ({coachA.model})</span>}</div>
+          <label>Ask a question<input value={coachQ} onChange={e=>setCoachQ(e.target.value)} placeholder="What should I do now? / Am I on track?" onKeyDown={(e)=>{ if(e.key==='Enter' && coachQ.trim() && !coach.isPending) { e.preventDefault(); coach.mutate(); } }} /></label>
+          <div className="btn-row" style={{flexWrap:'wrap'}}>
+            {['What should I do now?', 'Am I on track this week?', 'Which task is most at risk?', 'How can I free up time?'].map((prompt) => (
+              <button key={prompt} type="button" className="ghost-btn small" onClick={() => setCoachQ(prompt)}>
+                <i className="bi bi-lightning-charge" /> {prompt}
+              </button>
+            ))}
+          </div>
+          <div className="btn-row"><button className="primary-btn small" disabled={coach.isPending || !coachQ.trim()} onClick={()=>coach.mutate()}><i className="bi bi-send" /> {coach.isPending ? 'Thinking…' : 'Ask coach'}</button>{coachA && <span className="muted small">Source: {coachA.source} ({coachA.model})</span>}</div>
           {coachA && <div className="notice-box" style={{whiteSpace:'pre-wrap'}}>{coachA.answer}</div>}
           {coachA?.contextUsed && <div className="muted small"><i className="bi bi-database-check" /> Used your real plan data: {coachA.contextUsed.tasks} task(s){coachA.contextUsed.bottlenecks ? `, ${coachA.contextUsed.bottlenecks} busy period(s)` : ''}.</div>}
           {coach.isError && <div className="error-box">Could not get a coach answer.</div>}
