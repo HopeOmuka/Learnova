@@ -15,6 +15,10 @@ export function StudentCalendar() {
   const analysis = q.data.analysis;
   const tasks = analysis.tasks.filter((t: any) => t.task.status !== 'completed');
   const deadlines = tasks.map((t: any) => ({ id: t.task.id, title: t.task.title, courseName: t.task.courseName, dueAt: t.task.dueAt, riskLevel: t.risk.level, riskLabel: t.risk.label }));
+  const nowMs = Date.now();
+  const dueSoon = tasks
+    .filter((t: any) => { const d = new Date(t.task.dueAt).getTime(); return Number.isFinite(d) && d >= nowMs && d <= nowMs + 7 * 24 * 60 * 60 * 1000; })
+    .sort((a: any, b: any) => new Date(a.task.dueAt).getTime() - new Date(b.task.dueAt).getTime());
 
   return (
     <>
@@ -35,6 +39,28 @@ export function StudentCalendar() {
           sessions={analysis.schedule.sessions}
           deadlines={deadlines}
         />
+      </section>
+
+      <section className="panel-card">
+        <div className="panel-head"><h2><i className="bi bi-alarm" /> Due in the next 7 days</h2><span className="muted">{dueSoon.length === 0 ? 'Nothing due soon' : `${dueSoon.length} task${dueSoon.length === 1 ? '' : 's'}`}</span></div>
+        {dueSoon.length === 0 ? (
+          <div className="empty"><i className="bi bi-check-circle" /> No active deadlines in the next 7 days.</div>
+        ) : (
+          <div className="schedule-list stagger">
+            {dueSoon.map((t: any) => (
+              <div key={t.task.id} className="schedule-row">
+                <div className="schedule-time">
+                  <strong>{fmtDate(t.task.dueAt)}</strong>
+                  <span className="muted small">{t.task.courseName}</span>
+                </div>
+                <div>
+                  <strong>{t.task.title}</strong>
+                  <div className="muted small">{t.risk.label} · {fmtHours(t.task.remainingHours)} left</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </section>
 
       <section className="panel-grid">
