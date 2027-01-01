@@ -399,7 +399,7 @@ def appendices(doc):
           widths=[5.6, 10.0], align_right_from=99, font_size=8.5)
     caption(doc, "Table G.2", "Main HTTP API surface (authorisation and school scoping enforced server-side)")
 
-    body(doc, "Quality checks before submission: 23 automated Vitest tests pass; the TypeScript compiler and the "
+    body(doc, "Quality checks before submission: 33 automated Vitest tests pass (23 engine/explanation/ICS tests plus 10 end-to-end API flow tests against a temporary database); the TypeScript compiler and the "
               "production Vite build complete without errors; the API was exercised with scripted requests including "
               "authorisation failures (401/403/404); and the interface was walked through in a headless browser on "
               "desktop and at a 390-pixel phone viewport with zero console errors and no horizontal overflow.")

@@ -353,7 +353,7 @@ def build():
               ["Start the server on Windows", "Double-click start.cmd"],
               ["Start the server on Linux or macOS", "npm start"],
               ["Reset the demonstration data", "npm run seed:reset"],
-              ["Run the engine tests", "npm run test"],
+              ["Run all automated tests (engine, export and API flows)", "npm run test"],
               ["Check the code without running it", "npm run typecheck"],
               ["Rebuild the interface", "npm run build"],
               ["Regenerate the evaluation files", "npm run evaluate"],

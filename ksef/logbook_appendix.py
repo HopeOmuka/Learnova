@@ -413,6 +413,9 @@ WEEK_15 = {
         "Ran a formal mobile QA sweep at 390px: compacted the phone top bar to a single icon row, turned the overview action buttons into a two-column grid, and fixed a real horizontal-overflow bug caused by hidden InfoHint tooltips still occupying layout width; all five key mobile pages now measure exactly 390px with no console errors."
         "Hardened accessibility and security: added a skip-to-content link, visible keyboard focus rings, and tightened the Content Security Policy with object-src 'none', base-uri 'self' and form-action 'self'; captured the mobile login screen and the focused skip link as evidence."
         "Compacted the phone sign-in screen after mobile QA: the oversized logo artwork, mascot and decorative plan preview were shortened/hidden below 640px so the demo-account chips and sign-in form appear on the first screen (hero height roughly 1500px to 504px), with no horizontal overflow."
+        "Added a 10-test end-to-end API integration suite that starts the real Express router on an ephemeral port with a temporary SQLite database: first-run setup, login/logout and sessions, personal-task create/edit/progress, focus logging and the daily strip, account JSON export, role-based 403 protection, wrong-password 401, school join request/duplicate 409/approval, outbox listing, .eml download and member password reset. Total automated tests now 33/33 passing."
+        "Code-split the React application by route with React.lazy and Suspense: the main bundle dropped from about 511 KB to 326 KB and each page ships as its own small hashed chunk loaded on demand; smoke-tested all 14 student and teacher routes with zero console or chunk-load errors."
+        "Added a floating Back-to-top button on both workspaces that appears after scrolling on long pages, with reduced-motion handling and a safe position above the mobile bottom navigation."
     ],
     "observation": "The two-mode split made the product easier to explain: personal mode is a simple private planner, while school mode keeps the managed class workflow. The local AI coach is useful even without a model because the fallback is grounded in the real plan data rather than generic advice.",
     "challenge": "Email approval had to respect the local-first constraint. We kept approval inside the web app and recorded every message in a local outbox; real SMTP is supported only when configured, so the system still works fully offline.",
@@ -492,6 +495,7 @@ def _dev_stages(doc, base: Path):
         ("stage52f_mobile_login.png", "Stage 52f - Compact mobile sign-in landing at 390px: brand, demo chips and the form mode switch fit the first screen with no overflow."),
         ("stage53_skip_link_focus.png", "Stage 53 - Accessibility: the Skip to main content link appears on keyboard focus, alongside visible focus rings."),
         ("stage54_mobile_login_form.png", "Stage 54 - The mobile sign-in form (mode switch, email, password, Sign in) reached without a long scroll after the hero compaction."),
+        ("stage55_back_to_top.png", "Stage 55 - Floating back-to-top control on the long student overview (bottom-right), shown after scrolling."),
     ]
     for i, (name, cap) in enumerate(stages, start=1):
         img = base / "assets" / "dev_stages" / name

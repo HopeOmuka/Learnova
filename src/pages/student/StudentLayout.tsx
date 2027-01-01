@@ -4,6 +4,7 @@ import { useAuth } from '../../AuthContext';
 import { OnboardingTour, STUDENT_TOUR } from '../../components/OnboardingTour';
 import { CommandPalette } from '../../components/CommandPalette';
 import { ShortcutsHelp } from '../../components/ShortcutsHelp';
+import { BackToTop } from '../../components/BackToTop';
 import { useChatUnread } from '../../chat';
 import mark from '../../assets/brand/learnova-mark.png';
 
@@ -50,6 +51,7 @@ export function StudentLayout() {
       <OnboardingTour steps={STUDENT_TOUR} storageKey="learnova.tour.student.v1" startSignal={tourSignal} />
       <CommandPalette role="student" accountMode={user?.accountMode} />
       <ShortcutsHelp />
+      <BackToTop />
     </div>
   );
 }
