@@ -115,7 +115,7 @@ The student Overview includes a **Study coach** panel.
 Learnova now has two modes (chosen at sign-in/setup):
 
 - **Personal mode** — private homework space on this device. No school, no teacher, no approval. You add your own tasks.
-- **School mode** — a school workspace. The school admin sets up the school first. Students/teachers request to join; the school admin approves them in the app. Join requests are recorded and an email/outbox message is created for the school admin.
+- **School mode** — a school workspace. The school admin sets up the school first. Students/teachers request to join; the school admin approves them in the app. Join requests are recorded and an email/outbox message is created for the school admin. The sign-in screen separates returning sign-in from three clear first-time paths (create a personal space, join a school with its code, or set up a school), each with a guided form and a dedicated pending-approval confirmation screen.
 
 ## What to test
 

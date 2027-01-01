@@ -428,6 +428,8 @@ def chapter_three(doc):
               "(SMTP_HOST/PORT/USER/PASS/FROM) the system can also send real email, while the default remains "
               "fully offline.")
 
+    body(doc, "The entry experience was redesigned to remove ambiguity between signing in and creating an account. Returning users see a focused email-and-password form with a show/hide password control. First-time users choose one of three plainly described paths - a private personal space, joining a school with its code, or registering a new school - and each path opens its own guided form with a back control, inline help and context-aware blocked states (for example, setup is hidden once a school exists, and join explains what to do when no school exists yet). A successful join request ends on a confirmation screen that lists the next steps - request submitted, administrator approval, then sign in - instead of silently returning the visitor to the login form.")
+
     body(doc, "A local study coach (Nova) uses the student's real plan data - top tasks, risk reasons, next step, "
               "on-time chance, bottlenecks and what-would-change suggestions - to answer practical questions such as "
               "what to do now. It uses a local Ollama model when available (default small model "
