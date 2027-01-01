@@ -511,8 +511,11 @@ def chapter_three(doc):
               "edit personal tasks, reset a member password, export account data, and confirm that outsider "
               "accounts receive 403 or 404 responses and that the student's plan updates. The interface was then "
               "walked through in a headless browser in light, dark and phone layouts with zero console or page "
-              "errors. The demo database is recreated by a seed script, which now also seeds a believable spread "
-              "of focus sessions, so the test can be repeated.")
+              "errors. A dedicated mobile QA sweep at a 390-pixel viewport measured horizontal overflow on every "
+              "key page; the sweep found and fixed a real overflow caused by hidden tooltip boxes, after which all five core mobile pages "
+              "measured exactly the device width. The interface also includes a global error boundary with safe recovery actions, a "
+              "role-aware 404 page, scroll-to-top on navigation and a keyboard-shortcuts overlay. The demo database is recreated by a seed "
+              "script, which now also seeds a believable spread of focus sessions, so the test can be repeated.")
     body(doc, "The system stores names, email addresses, progress and submission text. It does not collect "
               "grades from other systems, location or biometric data. The demo accounts are fictional. A real "
               "deployment would require the school to inform students and parents, restrict access to the "

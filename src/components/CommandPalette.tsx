@@ -216,6 +216,13 @@ export function CommandPalette({ role, accountMode }: PaletteProps) {
           <span><kbd>↑</kbd><kbd>↓</kbd> move</span>
           <span><kbd>Enter</kbd> open</span>
           <span><kbd>Esc</kbd> close</span>
+          <button
+            type="button"
+            className="palette-footer-btn"
+            onClick={() => { setOpen(false); window.dispatchEvent(new CustomEvent('learnova:open-shortcuts')); }}
+          >
+            <kbd>?</kbd> Shortcuts
+          </button>
           <span className="palette-footer-right"><i className="bi bi-lightning-charge" /> Works offline with your saved data</span>
         </div>
       </div>

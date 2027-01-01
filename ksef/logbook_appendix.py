@@ -409,6 +409,8 @@ WEEK_15 = {
         "Added a 'Due in the next 7 days' panel on the student Calendar page so upcoming deadlines are visible without scanning the month grid."
         "Added a 'Today' card on the student overview showing deadlines due today (or overdue attention) and the next planned study session with time and course."
         "Finalized the KSEF package for presentation: rebuilt report/abstract/logbook/user guide/slides/board, reset the demo database to a clean seed, and added a project explanation/presentation script (DOCX + MD) with a physical-diary copy section."
+        "Added a keyboard shortcuts overlay (? key, also linked from the quick-search footer), a global error boundary with safe recovery actions, a friendly 404 page, and scroll-to-top on navigation so route changes never open halfway down a page."
+        "Ran a formal mobile QA sweep at 390px: compacted the phone top bar to a single icon row, turned the overview action buttons into a two-column grid, and fixed a real horizontal-overflow bug caused by hidden InfoHint tooltips still occupying layout width; all five key mobile pages now measure exactly 390px with no console errors."
     ],
     "observation": "The two-mode split made the product easier to explain: personal mode is a simple private planner, while school mode keeps the managed class workflow. The local AI coach is useful even without a model because the fallback is grounded in the real plan data rather than generic advice.",
     "challenge": "Email approval had to respect the local-first constraint. We kept approval inside the web app and recorded every message in a local outbox; real SMTP is supported only when configured, so the system still works fully offline.",
@@ -478,6 +480,13 @@ def _dev_stages(doc, base: Path):
         ("stage48_calendar_due_soon.png", "Stage 48 - Calendar page shows a 'Due in the next 7 days' panel with the deadline, course, risk label and time left."),
         ("stage49_today_panel.png", "Stage 49 - Student overview 'Today' card: overdue/due-today attention and the next planned study session."),
         ("stage50_docs_finalized.png", "Stage 50 - Final presentation-ready package: rebuilt KSEF documents, clean seeded demo, and explanation/presentation script."),
+        ("stage51_keyboard_shortcuts.png", "Stage 51 - Keyboard shortcuts overlay opened with ? (also reachable from the quick-search footer)."),
+        ("stage51b_not_found.png", "Stage 51b - Friendly 404 page for unknown addresses, with role-aware recovery links."),
+        ("stage52_mobile_student_overview.png", "Stage 52 - Mobile QA (390px): compact single-row top bar, two-column action grid, no horizontal overflow."),
+        ("stage52b_mobile_assignments.png", "Stage 52b - Mobile Assignments: progress ring, stat cards and bottom navigation fit the phone width."),
+        ("stage52c_mobile_calendar.png", "Stage 52c - Mobile Calendar page checked for overflow and touch-friendly spacing."),
+        ("stage52d_mobile_teacher_manage.png", "Stage 52d - Mobile Classes & Assignments: school code, admin contact, members and join requests stack cleanly."),
+        ("stage52e_mobile_submissions.png", "Stage 52e - Mobile Submissions review page checked at phone width."),
     ]
     for i, (name, cap) in enumerate(stages, start=1):
         img = base / "assets" / "dev_stages" / name

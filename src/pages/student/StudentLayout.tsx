@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../../AuthContext';
 import { OnboardingTour, STUDENT_TOUR } from '../../components/OnboardingTour';
 import { CommandPalette } from '../../components/CommandPalette';
+import { ShortcutsHelp } from '../../components/ShortcutsHelp';
 import { useChatUnread } from '../../chat';
 import mark from '../../assets/brand/learnova-mark.png';
 
@@ -29,10 +30,10 @@ export function StudentLayout() {
           <button type="button" className="icon-btn palette-trigger" onClick={() => window.dispatchEvent(new CustomEvent('learnova:open-palette'))} title="Search (Ctrl+K)" aria-label="Search (Ctrl+K)"><i className="bi bi-search" /></button>
           <Link to={`/${user?.role}/settings`} className="icon-btn" title="Settings" aria-label="Settings"><i className="bi bi-gear" /></Link>
           <button className="ghost-btn tour-btn" onClick={() => setTourSignal((value) => value + 1)} title="Replay the guided tour">
-            <i className="bi bi-question-circle" /> Tour
+            <i className="bi bi-question-circle" /><span className="tour-label"> Tour</span>
           </button>
           <span className="user-chip"><Link to={`/${user?.role}/account`} className="user-chip-link"><i className="bi bi-person-circle" /> {user?.name}</Link></span>
-          <button className="ghost-btn" onClick={logout}><i className="bi bi-box-arrow-right" /> Sign out</button>
+          <button className="ghost-btn signout-btn" onClick={logout} aria-label="Sign out" title="Sign out"><i className="bi bi-box-arrow-right" /><span className="signout-label"> Sign out</span></button>
         </div>
       </header>
       <main key={location.pathname} className="dashboard page-enter">
@@ -47,6 +48,7 @@ export function StudentLayout() {
       </nav>
       <OnboardingTour steps={STUDENT_TOUR} storageKey="learnova.tour.student.v1" startSignal={tourSignal} />
       <CommandPalette role="student" accountMode={user?.accountMode} />
+      <ShortcutsHelp />
     </div>
   );
 }

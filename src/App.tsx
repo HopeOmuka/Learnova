@@ -14,6 +14,9 @@ import { TeacherOverview } from './pages/teacher/TeacherOverview';
 import { TeacherManage } from './pages/teacher/TeacherManage';
 import { TeacherSubmissions } from './pages/teacher/TeacherSubmissions';
 import { TeacherEvaluation } from './pages/teacher/TeacherEvaluation';
+import { NotFound } from './pages/NotFound';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { ScrollToTop } from './components/ScrollToTop';
 
 function Protected({ role, children }: { role: 'student' | 'teacher'; children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -55,15 +58,18 @@ function AppRoutes() {
         <Route path="account" element={<AccountPage />} />
         <Route path="settings" element={<SettingsPage />} />
       </Route>
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="*" element={<NotFound />} />
     </Routes>
   );
 }
 
 export function App() {
   return (
-    <AuthProvider>
-      <AppRoutes />
-    </AuthProvider>
+    <ErrorBoundary>
+      <AuthProvider>
+        <ScrollToTop />
+        <AppRoutes />
+      </AuthProvider>
+    </ErrorBoundary>
   );
 }

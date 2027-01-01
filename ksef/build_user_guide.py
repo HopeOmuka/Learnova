@@ -205,6 +205,7 @@ def build():
         "Quick search: press Ctrl+K (or Cmd+K on Mac) to jump to pages, assignments, classes or students.",
         "Data export: on the Account page, download your Learnova data as a JSON file.",
         "Install as app: on Settings, install Learnova as a standalone app when the browser offers it (or follow the manual steps shown).",
+        "Keyboard shortcuts: press Ctrl+K (Cmd+K on Mac) to search pages, tasks, students and classes; press ? to see the full shortcut list; Esc closes dialogs.",
     ])
     page_break(doc)
 
@@ -360,6 +361,9 @@ def build():
               ["Manage the server, tests and backups", ".\\manage.ps1 (or manage.cmd for the GUI)"],
               ["Read the project report", "ksef/01_project_report.pdf"],
               ["Read the evidence summary", "ksef/07_evaluation_data/evaluation_summary.md"],
+              ["Quick search", "Ctrl+K (Cmd+K on Mac)"],
+              ["Keyboard shortcuts help", "Press ? while not typing in a field"],
+              ["Project explanation / presentation script", "ksef/08_project_explanation_and_presentation_script.docx"],
           ],
           widths=[7.0, 8.6], align_right_from=99, font_size=9)
     caption(doc, "Table 3", "Quick reference")
