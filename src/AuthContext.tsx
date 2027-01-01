@@ -27,6 +27,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => { refresh(); }, []);
 
+  // React to expired/invalid sessions reported by the API client.
+  useEffect(() => {
+    const onUnauthorized = () => {
+      try {
+        sessionStorage.setItem(
+          'learnova.authNotice',
+          'Your session has expired or the local server was restarted. Please sign in again.',
+        );
+      } catch { /* storage may be unavailable */ }
+      setUser(null);
+      setLoading(false);
+    };
+    window.addEventListener('learnova:unauthorized', onUnauthorized);
+    return () => window.removeEventListener('learnova:unauthorized', onUnauthorized);
+  }, []);
+
   const login = async (email: string, password: string) => {
     const res = await api.login({ email, password });
     setUser(res.user);

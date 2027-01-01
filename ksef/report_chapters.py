@@ -464,7 +464,7 @@ def chapter_three(doc):
               "as a standalone app on a laptop or phone while never caching plan data, so the local server always "
               "remains the single source of truth.")
 
-    body(doc, "The production interface is code-split by route. The main bundle fell from about 511 KB to 326 KB, and every page - including the chart-heavy evaluation and the school manager - is a small hashed chunk fetched on demand, with a Suspense loading state between routes. A floating back-to-top control appears on long pages after scrolling. All fourteen student and teacher routes were smoke-tested in a headless browser with zero console, chunk-load or page errors.")
+    body(doc, "The production interface is code-split by route. The main bundle fell from about 511 KB to 326 KB, and every page - including the chart-heavy evaluation and the school manager - is a small hashed chunk fetched on demand, with a Suspense loading state between routes. A floating back-to-top control appears on long pages after scrolling. All fourteen student and teacher routes were smoke-tested in a headless browser with zero console, chunk-load or page errors. The API client also centralises session expiry: any protected call rejected with 401 clears the session and returns the user to the login screen with an explanatory notice instead of leaving broken panels.")
 
     heading(doc, "3.7 Evaluation Design", 2)
     body(doc, "Both conditions used the same tasks, availability and scheduler. Learnova used all four "
@@ -502,11 +502,11 @@ def chapter_three(doc):
               "sampler against itself.")
 
     heading(doc, "3.8 Testing and Ethics", 2)
-    body(doc, "Automated tests (33 in total, all passing) cover deadline inheritance, ranking, scheduling, the "
+    body(doc, "Automated tests (34 in total, all passing) cover deadline inheritance, ranking, scheduling, the "
               "plain-language explanation layer (headlines, factor sentences, time checks, rank reasons, friendly "
               "risk labels, confidence statements, plan steps and counterfactual wording), the evaluation suite, "
               "and the offline calendar export (UTC timestamps, text escaping, 72-octet line folding and CRLF "
-              "endings). Ten additional API integration tests boot the real Express router against a temporary SQLite database and exercise first-run setup, session login/logout, personal-task creation and editing, focus logging, account data export, school join requests and approval, the mail outbox with .eml download, and password reset, including the 400/401/403/409 error paths. The TypeScript compiler checks the codebase and the production build is run before "
+              "endings). Eleven additional API integration tests boot the real Express router against a temporary SQLite database and exercise first-run setup, session login/logout, personal-task creation and editing, focus logging, account data export, school join requests and approval, the mail outbox with .eml download, and password reset, including the 400/401/403/409 error paths. The TypeScript compiler checks the codebase and the production build is run before "
               "packaging. The API was tested with scripted requests using seeded student and teacher accounts: "
               "sign in, create a class, enroll a student, create an assignment with a prerequisite, submit work, "
               "give feedback, post and pin stream messages, comment, mark a class read, approve join requests, "

@@ -42,6 +42,15 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const text = await res.text();
   const data = text ? JSON.parse(text) : null;
   if (!res.ok) {
+    // A protected call returning 401 means the session expired or the server
+    // database was reset. Let AuthContext return the user to sign-in with an
+    // explanation, instead of leaving them on a broken page. Auth endpoints
+    // (e.g. a wrong password) handle their own 401s inline.
+    if (res.status === 401 && typeof window !== 'undefined' && !path.includes('/auth/')) {
+      try {
+        window.dispatchEvent(new CustomEvent('learnova:unauthorized', { detail: { path } }));
+      } catch { /* custom events are optional */ }
+    }
     const message = data?.error?.message || data?.error || data?.detail || `Request failed (${res.status})`;
     throw new Error(typeof message === 'string' ? message : JSON.stringify(message));
   }

@@ -416,6 +416,7 @@ WEEK_15 = {
         "Added a 10-test end-to-end API integration suite that starts the real Express router on an ephemeral port with a temporary SQLite database: first-run setup, login/logout and sessions, personal-task create/edit/progress, focus logging and the daily strip, account JSON export, role-based 403 protection, wrong-password 401, school join request/duplicate 409/approval, outbox listing, .eml download and member password reset. Total automated tests now 33/33 passing."
         "Code-split the React application by route with React.lazy and Suspense: the main bundle dropped from about 511 KB to 326 KB and each page ships as its own small hashed chunk loaded on demand; smoke-tested all 14 student and teacher routes with zero console or chunk-load errors."
         "Added a floating Back-to-top button on both workspaces that appears after scrolling on long pages, with reduced-motion handling and a safe position above the mobile bottom navigation."
+        "Centralised expired-session handling: a protected API call returning 401 now clears the session, redirects to sign-in and shows a plain-language notice (verified by clearing the cookie mid-session in a browser); added an anonymous-401 API test, bringing the suite to 34/34."
     ],
     "observation": "The two-mode split made the product easier to explain: personal mode is a simple private planner, while school mode keeps the managed class workflow. The local AI coach is useful even without a model because the fallback is grounded in the real plan data rather than generic advice.",
     "challenge": "Email approval had to respect the local-first constraint. We kept approval inside the web app and recorded every message in a local outbox; real SMTP is supported only when configured, so the system still works fully offline.",
@@ -496,6 +497,7 @@ def _dev_stages(doc, base: Path):
         ("stage53_skip_link_focus.png", "Stage 53 - Accessibility: the Skip to main content link appears on keyboard focus, alongside visible focus rings."),
         ("stage54_mobile_login_form.png", "Stage 54 - The mobile sign-in form (mode switch, email, password, Sign in) reached without a long scroll after the hero compaction."),
         ("stage55_back_to_top.png", "Stage 55 - Floating back-to-top control on the long student overview (bottom-right), shown after scrolling."),
+        ("stage56_session_expired.png", "Stage 56 - Expired or reset session safely returns the user to sign-in with an explanatory notice instead of broken panels."),
     ]
     for i, (name, cap) in enumerate(stages, start=1):
         img = base / "assets" / "dev_stages" / name

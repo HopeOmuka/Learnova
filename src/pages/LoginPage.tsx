@@ -19,7 +19,16 @@ export function LoginPage() {
   const [mode, setMode] = useState<Mode>('signin');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
+  const [notice, setNotice] = useState<string>(() => {
+    try {
+      const stored = sessionStorage.getItem('learnova.authNotice');
+      if (stored) {
+        sessionStorage.removeItem('learnova.authNotice');
+        return stored;
+      }
+    } catch { /* storage may be unavailable */ }
+    return '';
+  });
   const [hasSchool, setHasSchool] = useState<boolean | null>(null);
   const [schoolName, setSchoolName] = useState<string | null>(null);
   const [schoolCodeInfo, setSchoolCodeInfo] = useState<string | null>(null);

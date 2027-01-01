@@ -91,6 +91,13 @@ describe('system endpoints', () => {
     expect(setup.status).toBe(200);
     expect(setup.data.hasUsers).toBe(false);
   });
+
+  it('protected endpoints reject anonymous requests with 401', async () => {
+    const anon = new TestClient();
+    const res = await anon.get('/api/student/bootstrap');
+    expect(res.status).toBe(401);
+    expect(res.data.error).toBeTruthy();
+  });
 });
 
 describe('personal student flow', () => {
