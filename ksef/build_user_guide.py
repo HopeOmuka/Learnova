@@ -240,6 +240,9 @@ def build():
         "Set the due time, not only the date; the engine uses hours, not days.",
         "Add a prerequisite only when the work genuinely cannot start earlier.",
     ])
+    body(doc, "In School mode, this page also handles school administration: review join requests, search the member "
+              "directory, reset a forgotten password (a temporary password is shown once and recorded in the local outbox), "
+              "and inspect the local mail outbox (search, status counts, CSV export, copy emails, download .eml).")
 
     heading(doc, "4.3 Submissions: feedback and grades", 2)
     body(doc, "The Submissions page lists work that students have submitted, newest first. Open a submission "

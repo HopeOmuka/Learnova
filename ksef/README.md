@@ -77,6 +77,7 @@ python3 make_slide_figures.py # slide charts
 python3 build_slides.py       # 05_presentation.pptx
 python3 build_board.py        # 06_display_board.pdf
 python3 build_board_pages.py  # 06_display_board_pages.pptx
+python3 build_explanation.py  # 08_project_explanation_and_presentation_script.docx
 ```
 
 Evaluation data is regenerated from the repository root with
@@ -86,19 +87,21 @@ clock, so the numbers reproduce). The deep part of the run also writes
 
 ## Before submitting: replace the placeholders
 
-Most school details are filled in (Starehe Boys Centre, Starehe, Nairobi). Three
+Most school details are filled in (Starehe Boys Centre, Starehe, Nairobi). Two
 fields still need the school's own information before printing:
 
-| Placeholder | Appears in |
-| --- | --- |
-| `[Venue]` | report cover |
-| `[Patron Name]` | report cover, logbook |
-| `Fred Okono` | report cover |
+| Placeholder / value to confirm | Appears in | Status |
+| --- | --- | --- |
+| `[Venue]` | report cover | **TODO** |
+| `[Patron Name]` | report cover, logbook | **TODO** |
+| `Fred Okono` (Principal) | report cover | Confirmed (replace if needed) |
 
 Checklist:
 
 - [x] School, district and region replaced everywhere (report, abstract, logbook, board, slides)
-- [ ] Venue, patron and principal names on the report cover (and patron in the logbook)
+- [ ] Venue filled in on the report cover
+- [ ] Patron name filled in on the report cover and logbook
+- [x] Principal name set (Fred Okono) — confirm
 - [x] Cover year confirmed (2026)
 - [ ] Board printed at 100% and mounted on 40 + 80 + 40 x 100 cm panels
 - [ ] `06_display_board_pages.pptx` printed (ten pages) if the topics are mounted separately

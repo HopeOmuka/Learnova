@@ -11,6 +11,12 @@ Use this to explain the project to a judge, teacher, parent, or visitor. The “
 ## 1. One-minute explanation (say this first)
 Learnova is a local-first web app that helps students decide what schoolwork to do next. Many students have a list of assignments, but a list does not show which task is most urgent, which one unlocks other work, or whether there is enough free time before the deadlines. Learnova takes a student's assignments, due dates, estimated hours, dependencies and available study time, then produces a clear priority order, a realistic study plan, and a plain-language explanation of why each task is ranked that way. It runs on one computer or school network, keeps data local, and works without internet.
 
+## 1b. Quick demo setup (if asked to show it)
+- **Start:** open PowerShell in `D:\Projects\Learnova` and run: `. .\manage.ps1 -NoMenu; Start-Server` (or `npm start`). Then open `http://localhost:4000`.
+- **Demo teacher:** `teacher@learnova.local` / `password123`
+- **Demo students:** `hope@learnova.local` / `emmanuel@learnova.local` / `amina@learnova.local` (password: `password123`)
+- **If data looks messy:** run `npm run seed:reset` (resets to clean demo data).
+
 ## 2. The problem
 Senior school students often manage several subjects at once. The real problem is not only "having homework" — it is deciding what to do first when deadlines, workload, and free time compete. A normal to-do list or calendar can show when work is due, but it does not answer:
 

@@ -129,20 +129,23 @@ Learnova now has two modes (chosen at sign-in/setup):
 7. Edit study availability and save; the plan replans and any deadline warning appears on Calendar.
 8. Check the month calendar (sessions and deadlines with friendly risk labels), the warnings panel, and planned sessions.
 9. Open **Chat**: pick a class, read the pinned announcement, comment on a post, edit or delete your own post, and watch the unread badge in the top bar clear once you read the class.
-10. Open the gear icon for **Settings** (light/dark/system theme, reduced motion, background on/off) and your name for **Account**.
+10. Use the **Focus timer** (15/25/45 min), see the weekly goal / Mon-Sun strip, and optionally apply finished focus time to the task.
+11. Press **Ctrl+K** (Cmd+K on Mac) for quick search; use **Export .ics** on Overview/Calendar; download your data from **Account**.
+12. Open the gear icon for **Settings** (light/dark/system theme, reduced motion, background on/off, install-as-app) and your name for **Account**.
 
 ### Teacher
 1. Sign in as teacher.
 2. **Classes & Assignments**: create a class, enroll a student by email, and post assignments (due date, estimated hours, optional prerequisites).
-3. **Reports**: see plain-language attention items and the colour-coded completion matrix; the selected student plan also shows the plain-language headline for each task.
-4. Click a student to inspect their current plan.
-5. **Submissions**: see turned-in/missing work, open links, leave feedback, and grade.
-6. **Class chat**: choose a class, post a pinned announcement (use the Pin toggle), pin or delete any post, answer in the comments, and see unread counts on the class cards.
-7. Run the synthetic evaluation (Learnova vs EDF) from Reports.
+3. Review join requests, search members, reset a password (temporary password shown once + local outbox record), and inspect the local mail outbox (search, status counts, CSV export, copy emails, download .eml).
+4. **Reports**: see plain-language attention items and the colour-coded completion matrix; the selected student plan also shows the plain-language headline for each task.
+5. Click a student to inspect their current plan.
+6. **Submissions**: see turned-in/missing work, open links, leave feedback, and grade.
+7. **Class chat**: choose a class, post a pinned announcement (use the Pin toggle), pin or delete any post, answer in the comments, and see unread counts on the class cards.
+8. Run the synthetic evaluation (Learnova vs EDF) from Reports.
 
 ### Appearance and account
-- The gear icon opens **Settings**: light, dark or system theme; full or reduced motion; page background on or off; and **Show technical details** (off by default) if you want score numbers and engine-rule details. Everything is stored in the browser and survives a reload.
-- Click your name for **Account**: profile details, password change, workspace statistics and shortcuts.
+- The gear icon opens **Settings**: light, dark or system theme; full or reduced motion; page background on or off; **Show technical details** (off by default); and **Install as app** when supported.
+- Click your name for **Account**: profile details, password change, workspace statistics, data export, and shortcuts.
 
 ## Tests
 
@@ -151,10 +154,11 @@ $env:Path = "$env:LOCALAPPDATA\Programs\nodejs;$env:Path"
 npm test
 ```
 
-The suite has 18 Vitest tests: ranking and scheduling invariants, prerequisite-before-start over random
+The suite has **23 Vitest tests** (all passing): ranking and scheduling invariants, prerequisite-before-start over random
 scenarios, uncertainty bounds and reproducibility, counterfactual determinism, term-simulation
-reproducibility, and the plain-language explanation layer (headlines, time checks, friendly factor names
-and risk labels, rank reasons, confidence statements, plan steps and counterfactual wording).
+reproducibility, the plain-language explanation layer (headlines, time checks, friendly factor names
+and risk labels, rank reasons, confidence statements, plan steps and counterfactual wording), and the offline
+calendar export (.ics timestamps, escaping, CRLF folding).
 
 ## Architecture
 
@@ -211,6 +215,13 @@ Weights are design hypotheses and are configurable in `DEFAULT_CONFIG` (`shared/
 ## Evaluation
 
 The evaluation endpoint/UI runs synthetic scenarios and compares Learnova against an EDF baseline using the same dependency-aware scheduler. Metrics include on-time rate, missed rate, unscheduled hours, dependency violations, workload balance, utilization, and latency. This is a simulation harness, not a claim of real-world academic improvement. A term-long plan for testing the system with real classes is in `PILOT_PLAN.md`; it has not been run.
+
+## KSEF 2026 submission package
+
+The `ksef/` folder contains the full submission package (report, abstract, logbook, user guide, slides, display board, evaluation data, and a presentation/explanation script).
+
+- Start here: `ksef/README.md`
+- Presentation/explanation + physical-diary copy: `ksef/08_project_explanation_and_presentation_script.docx` (also `.md`)
 
 ## Notes / limitations
 
