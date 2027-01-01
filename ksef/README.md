@@ -32,6 +32,7 @@ in the repository root (`server/`, `shared/`, `src/`).
 | `07_evaluation_data/scalability.csv` | Analysis time for 10 to 160 active tasks. |
 | `assets/fig*.png` | Report figures (architecture, pipeline, fixed scenarios, main metrics, scalability, sensitivity). |
 | `assets/screenshots/*.jpeg` | App screenshots used on the board and in the presentation. |
+| `assets/dev_stages/stage*.png` | Development diary screenshots (stages 1-49) referenced by Appendix D in the logbook. |
 
 ## Headline results (all from actual runs)
 

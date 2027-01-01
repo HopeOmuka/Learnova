@@ -197,6 +197,15 @@ def build():
               "details are off by default so the plan stays in plain language; turn them on if you want to "
               "see score numbers and rule details. The choices are stored in the browser and apply "
               "immediately to both workspaces.")
+
+    heading(doc, "3.7 Helpful tools", 2)
+    bullets(doc, [
+        "Focus timer: pick a task, run a 15/25/45-minute block, and optionally subtract the finished time from the task's remaining work. The weekly goal and Mon-Sun strip show progress.",
+        "Calendar export: use Export .ics on the Overview or Calendar page to open the plan in Outlook, Google Calendar or Apple Calendar (offline file).",
+        "Quick search: press Ctrl+K (or Cmd+K on Mac) to jump to pages, assignments, classes or students.",
+        "Data export: on the Account page, download your Learnova data as a JSON file.",
+        "Install as app: on Settings, install Learnova as a standalone app when the browser offers it (or follow the manual steps shown).",
+    ])
     page_break(doc)
 
     heading(doc, "4. The Teacher Workspace", 1)

@@ -456,9 +456,13 @@ def chapter_three(doc):
               "classes, assignments and students for teachers - and jumps straight to the matching assignment or "
               "submission list, without any network call. School administrators can search the member directory, see "
               "each member's role, classes and join date, and issue a one-time temporary password that is queued in "
-              "the local outbox when a member forgets theirs. Finally, a web app manifest, custom icons and a "
-              "pass-through service worker let Learnova be installed as a standalone app on a laptop or phone while "
-              "never caching plan data, so the local server always remains the single source of truth.")
+              "the local outbox when a member forgets theirs. The local outbox also supports search, status-count "
+              "filters, CSV export, copying visible recipient emails, and downloading each saved message as an .eml "
+              "file. On the student side, the overview surfaces a 'Today' card, a 'Due in 7 days' card, quick "
+              "Nova coach prompts, and an Export .ics shortcut; the calendar page adds a due-in-next-7-days list. "
+              "Finally, a web app manifest, custom icons and a pass-through service worker let Learnova be installed "
+              "as a standalone app on a laptop or phone while never caching plan data, so the local server always "
+              "remains the single source of truth.")
 
     heading(doc, "3.7 Evaluation Design", 2)
     body(doc, "Both conditions used the same tasks, availability and scheduler. Learnova used all four "
