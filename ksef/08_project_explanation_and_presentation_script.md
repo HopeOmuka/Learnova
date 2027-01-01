@@ -50,7 +50,7 @@ Learnova solves this by combining four things:
 - **Nova study coach:** local helper that uses real plan data (local Ollama model when available; rule-based fallback when not).
 - **Teacher workspace:** classes, assignments, submissions, feedback/grades, reports, workload signals, class chat.
 - **School admin tools:** join requests, member directory, password reset (temporary password queued in local outbox), local outbox viewer/search/export/download .eml.
-- **Practical tools:** Ctrl+K quick search, JSON data export, install-as-app (PWA), dark/light/system theme, reduced motion, offline operation.
+- **Practical tools:** Ctrl+K quick search, `?` keyboard-shortcuts help, skip-to-content and visible focus rings, JSON data export, install-as-app (PWA), dark/light/system theme, reduced motion, offline operation, plus an error boundary and friendly 404 page.
 
 ## 6. 10-minute demo script (for judges/visitors)
 - **0:00–1:00 — Problem:** Explain that students do not just need a list; they need to know what to do first and whether time is enough.

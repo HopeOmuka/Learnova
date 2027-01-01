@@ -514,7 +514,8 @@ def chapter_three(doc):
               "errors. A dedicated mobile QA sweep at a 390-pixel viewport measured horizontal overflow on every "
               "key page; the sweep found and fixed a real overflow caused by hidden tooltip boxes, after which all five core mobile pages "
               "measured exactly the device width. The interface also includes a global error boundary with safe recovery actions, a "
-              "role-aware 404 page, scroll-to-top on navigation and a keyboard-shortcuts overlay. The demo database is recreated by a seed "
+              "role-aware 404 page, scroll-to-top on navigation, a keyboard-shortcuts overlay, a skip-to-content link and visible keyboard "
+              "focus rings. The Content Security Policy was tightened with object-src 'none', base-uri 'self' and form-action 'self'. The demo database is recreated by a seed "
               "script, which now also seeds a believable spread of focus sessions, so the test can be repeated.")
     body(doc, "The system stores names, email addresses, progress and submission text. It does not collect "
               "grades from other systems, location or biometric data. The demo accounts are fictional. A real "

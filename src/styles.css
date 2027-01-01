@@ -2309,3 +2309,10 @@ html[data-theme="dark"] .shortcut-keys kbd { background: rgba(255,255,255,.08); 
   .page-intro .btn-row .primary-btn { grid-column: 1 / -1; }
   .page-intro .btn-row > * { width: 100%; margin: 0; }
 }
+
+/* Accessibility: skip link and keyboard focus */
+.skip-link { position: fixed; top: -120px; left: 1rem; z-index: 400; background: #0A4D68; color: #fff; padding: .75rem 1.15rem; border-radius: 0 0 14px 14px; font-weight: 800; font-size: .92rem; text-decoration: none; box-shadow: 0 12px 30px rgba(2,20,32,.35); transition: top .16s ease; }
+.skip-link:focus, .skip-link:focus-visible { top: 0; outline: 3px solid #05BFDB; outline-offset: 2px; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible { outline: 3px solid rgba(5,191,219,.7); outline-offset: 2px; }
+#main-content:focus { outline: none; }
+@media (prefers-reduced-motion: reduce) { .skip-link { transition: none; } }

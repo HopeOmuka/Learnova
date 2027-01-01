@@ -18,6 +18,7 @@ export function TeacherLayout() {
   const pendingJoins = (jr.data?.requests || []).filter((r: any) => r.status === 'pending').length;
   return (
     <div className="app-shell">
+      <a className="skip-link" href="#main-content">Skip to main content</a>
       <header className="topbar">
         <div>
           <div className="brand-inline"><img className="brand-logo" src={mark} alt="" /><span>Learnova</span></div>
@@ -40,7 +41,7 @@ export function TeacherLayout() {
           <button className="ghost-btn signout-btn" onClick={logout} aria-label="Sign out" title="Sign out"><i className="bi bi-box-arrow-right" /><span className="signout-label"> Sign out</span></button>
         </div>
       </header>
-      <main key={location.pathname} className="dashboard page-enter">
+      <main key={location.pathname} id="main-content" tabIndex={-1} className="dashboard page-enter">
         <Outlet />
       </main>
       <nav className="mobile-bottom-nav" aria-label="Teacher navigation">

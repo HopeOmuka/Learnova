@@ -23,6 +23,9 @@ export function securityHeaders(_req: Request, res: Response, next: NextFunction
       "font-src 'self'",
       "img-src 'self' data:",
       "connect-src 'self'",
+      "object-src 'none'",
+      "base-uri 'self'",
+      "form-action 'self'",
       "frame-ancestors 'none'",
     ].join('; '),
   );

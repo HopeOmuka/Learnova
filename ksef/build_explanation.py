@@ -142,7 +142,7 @@ for t in [
     'Nova study coach: local helper that uses real plan data (local Ollama model when available; rule-based fallback when not).',
     'Teacher workspace: classes, assignments, submissions, feedback/grades, reports, workload signals, class chat.',
     'School admin tools: join requests, member directory, password reset (temporary password queued in local outbox), local outbox viewer/search/export/download .eml.',
-    'Practical tools: Ctrl+K quick search, JSON data export, install-as-app (PWA), dark/light/system theme, reduced motion, offline operation.',
+    'Practical tools: Ctrl+K quick search, ? keyboard-shortcuts help, skip-to-content and visible focus rings, JSON data export, install-as-app (PWA), dark/light/system theme, reduced motion, offline operation, plus an error boundary and friendly 404 page.',
 ]:
     bullet(t)
 
