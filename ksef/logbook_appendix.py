@@ -412,6 +412,7 @@ WEEK_15 = {
         "Added a keyboard shortcuts overlay (? key, also linked from the quick-search footer), a global error boundary with safe recovery actions, a friendly 404 page, and scroll-to-top on navigation so route changes never open halfway down a page."
         "Ran a formal mobile QA sweep at 390px: compacted the phone top bar to a single icon row, turned the overview action buttons into a two-column grid, and fixed a real horizontal-overflow bug caused by hidden InfoHint tooltips still occupying layout width; all five key mobile pages now measure exactly 390px with no console errors."
         "Hardened accessibility and security: added a skip-to-content link, visible keyboard focus rings, and tightened the Content Security Policy with object-src 'none', base-uri 'self' and form-action 'self'; captured the mobile login screen and the focused skip link as evidence."
+        "Compacted the phone sign-in screen after mobile QA: the oversized logo artwork, mascot and decorative plan preview were shortened/hidden below 640px so the demo-account chips and sign-in form appear on the first screen (hero height roughly 1500px to 504px), with no horizontal overflow."
     ],
     "observation": "The two-mode split made the product easier to explain: personal mode is a simple private planner, while school mode keeps the managed class workflow. The local AI coach is useful even without a model because the fallback is grounded in the real plan data rather than generic advice.",
     "challenge": "Email approval had to respect the local-first constraint. We kept approval inside the web app and recorded every message in a local outbox; real SMTP is supported only when configured, so the system still works fully offline.",
@@ -488,8 +489,9 @@ def _dev_stages(doc, base: Path):
         ("stage52c_mobile_calendar.png", "Stage 52c - Mobile Calendar page checked for overflow and touch-friendly spacing."),
         ("stage52d_mobile_teacher_manage.png", "Stage 52d - Mobile Classes & Assignments: school code, admin contact, members and join requests stack cleanly."),
         ("stage52e_mobile_submissions.png", "Stage 52e - Mobile Submissions review page checked at phone width."),
-        ("stage52f_mobile_login.png", "Stage 52f - Mobile sign-in landing at 390px with the branded hero and no horizontal overflow."),
+        ("stage52f_mobile_login.png", "Stage 52f - Compact mobile sign-in landing at 390px: brand, demo chips and the form mode switch fit the first screen with no overflow."),
         ("stage53_skip_link_focus.png", "Stage 53 - Accessibility: the Skip to main content link appears on keyboard focus, alongside visible focus rings."),
+        ("stage54_mobile_login_form.png", "Stage 54 - The mobile sign-in form (mode switch, email, password, Sign in) reached without a long scroll after the hero compaction."),
     ]
     for i, (name, cap) in enumerate(stages, start=1):
         img = base / "assets" / "dev_stages" / name
