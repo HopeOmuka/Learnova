@@ -23,6 +23,7 @@ in the repository root (`server/`, `shared/`, `src/`).
 | `02_abstract.docx` | Standalone abstract (291 words) for the abstract book. |
 | `03_research_logbook.docx` | Research logbook, 14 weekly entries starting **Monday 21 September 2026** (Term Three midterm, Grade 10 CBE calendar) through 18 December 2026, with a summary table and final reflection. |
 | `04_user_guide.docx` | How to install and run Learnova, demo accounts, the plain-language student overview and reason panels, student and teacher walkthroughs, a 10-minute demo script, troubleshooting and data care. |
+| `08_project_explanation_and_presentation_script.docx` / `.md` | One-document project explanation + 10-minute presentation script + judge Q&A + physical-diary copy section. |
 | `05_presentation.pptx` | 15-slide 16:9 presentation with speaker notes. Converted previews in `/tmp` are temporary; the PPTX is the deliverable. |
 | `06_display_board.pdf` | Three-panel display board, exact sizes: left 40 x 100 cm, centre 80 x 100 cm, right 40 x 100 cm. Print at 100%. |
 | `06_display_board_pages.pptx` | The same topics as ten printable 16:9 PowerPoint pages for mounting on the foundation. |
