@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../api';
+import { useDialogFocus } from '../hooks/useDialogFocus';
 
 interface PaletteProps {
   role: 'student' | 'teacher';
@@ -36,6 +37,7 @@ export function CommandPalette({ role, accountMode }: PaletteProps) {
   const [q, setQ] = useState('');
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useDialogFocus<HTMLDivElement>(open);
 
   const studentQ = useQuery({ queryKey: ['student-bootstrap'], queryFn: api.studentBootstrap, enabled: role === 'student' && open, staleTime: 60000 });
   const teacherQ = useQuery({ queryKey: ['teacher-bootstrap'], queryFn: api.teacherBootstrap, enabled: role === 'teacher' && open, staleTime: 60000 });
@@ -158,7 +160,7 @@ export function CommandPalette({ role, accountMode }: PaletteProps) {
   let lastGroup = '';
   return (
     <div className="palette-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setOpen(false); }}>
-      <div className="palette-dialog" role="dialog" aria-modal="true" aria-label="Search Learnova">
+      <div className="palette-dialog" role="dialog" aria-modal="true" aria-label="Search Learnova" ref={dialogRef}>
         <div className="palette-search">
           <i className="bi bi-search" />
           <input

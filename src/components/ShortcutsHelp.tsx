@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useDialogFocus } from '../hooks/useDialogFocus';
 
 interface ShortcutGroup {
   title: string;
@@ -47,6 +48,7 @@ function isTypingTarget(target: EventTarget | null) {
 export function ShortcutsHelp() {
   const [open, setOpen] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useDialogFocus<HTMLDivElement>(open);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -76,7 +78,7 @@ export function ShortcutsHelp() {
 
   return (
     <div className="palette-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setOpen(false); }}>
-      <div className="palette-dialog shortcuts-dialog" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts">
+      <div className="palette-dialog shortcuts-dialog" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts" ref={dialogRef}>
         <div className="palette-search">
           <i className="bi bi-keyboard" />
           <strong style={{ fontSize: '1.02rem' }}>Keyboard shortcuts</strong>
