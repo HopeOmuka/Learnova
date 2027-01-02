@@ -1633,8 +1633,8 @@ html[data-theme="dark"] .risk-overdue, html[data-theme="dark"] .risk-critical { 
 html[data-theme="dark"] .confidence-pill.mid { background: rgba(245,158,11,.16); color: #FBBF24; }
 html[data-theme="dark"] .confidence-pill.low { background: rgba(255,107,74,.18); color: #FF9A80; }
 
-/* Keep the full navigation on one row on typical laptop widths. */
-@media (min-width: 1101px) and (max-width: 1420px) {
+/* Keep the full navigation on one row on typical laptop widths (up to small external monitors). */
+@media (min-width: 1101px) and (max-width: 1600px) {
   .topbar { padding: .8rem 1rem; gap: .6rem; }
   .topbar-actions { gap: .4rem; flex-wrap: nowrap; }
   .topnav { gap: .15rem; }

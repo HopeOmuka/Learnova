@@ -421,6 +421,7 @@ WEEK_15 = {
         "Added a one-click Data backup card for school administrators: GET /api/school/backup uses SQLite VACUUM INTO to produce a consistent, compact snapshot while the server is running, streams it as a downloadable learnova-backup-<timestamp>.db file, and keeps a timestamped copy in data/backups; the guide now documents weekly backup and restore, JSON account export, the session-expired notice and keyboard shortcuts.",
         "Refreshed all four fair-facing presentation screenshots (student priority list with explanation, student calendar plan, teacher completion matrix, and evaluation page) from the current interface at the original 2592x1724 resolution, and rebuilt the slides, display board and board pages so the fair materials show the latest design.",
         "Completed class and assignment lifecycle management: teachers can now delete a class or a single assignment from the web app. The new DELETE /api/teacher/classes/:id and /api/teacher/assignments/:id routes verify ownership, explicitly remove focus logs, then rely on foreign-key cascades for tasks, dependencies, enrolments, messages and comments inside a transaction, and refresh every affected student plan afterwards. The UI adds trash actions with explanatory confirmation dialogs; a lifecycle integration test covers create -> delete -> 404 and student denial, bringing the suite to 35/35 passing (12 API flows)."
+        "Ran a full dark-mode audit across all eight key screens (sign-in, student overview/assignments/calendar, teacher reports/manage/submissions/evaluation); all surfaces, charts, matrix heat-cells, tooltips and the new auth/backup/delete components kept correct contrast. The audit caught a real responsive defect: between 1421px and 1600px the roomier base navigation made the teacher top bar wrap Sign out onto a second row, so the compact laptop navigation band was extended to 1600px; geometry checks confirm a single 79px row at 1440/1536px."
     ],
     "observation": "The two-mode split made the product easier to explain: personal mode is a simple private planner, while school mode keeps the managed class workflow. The local AI coach is useful even without a model because the fallback is grounded in the real plan data rather than generic advice.",
     "challenge": "Email approval had to respect the local-first constraint. We kept approval inside the web app and recorded every message in a local outbox; real SMTP is supported only when configured, so the system still works fully offline.",
@@ -510,6 +511,10 @@ def _dev_stages(doc, base: Path):
         ("stage58_database_backup.png", "Stage 58 - Teacher Data backup card: one click downloads a consistent SQLite snapshot with restore guidance."),
         ("stage59_class_delete.png", "Stage 59 - Class management gains a guarded delete action next to Enrol, with a full impact confirmation."),
         ("stage59b_assignment_delete.png", "Stage 59b - Posted assignments table gains an Actions column with per-assignment delete."),
+        ("stage60_dark_login.png", "Stage 60 - Dark mode sign-in and onboarding cards audited for contrast."),
+        ("stage60b_dark_student_overview.png", "Stage 60b - Dark mode student overview with compact single-row top navigation."),
+        ("stage60c_dark_teacher_reports.png", "Stage 60c - Dark mode teacher reports and completion matrix."),
+        ("stage60d_dark_teacher_manage.png", "Stage 60d - Dark mode school management (members, outbox, backup)."),
     ]
     for i, (name, cap) in enumerate(stages, start=1):
         img = base / "assets" / "dev_stages" / name
