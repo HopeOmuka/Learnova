@@ -87,6 +87,8 @@ Then open http://localhost:4000.
 
 It can start and stop the local server, open the app, show its status, run the tests and the build, seed or reset the demo database, back up the database, and open the project, documents and data folders. If Windows blocks the script, use `manage.cmd` or run `powershell -ExecutionPolicy Bypass -File .\manage.ps1`.
 
+School administrators can also download a consistent one-click database backup (a `.db` snapshot) from **Teacher -> Classes & Assignments -> Data backup**; the file is additionally saved to `data/backups/`. Individual users can export their own data as JSON from **Account -> Your data**.
+
 ## Demo accounts
 
 After seeding:
