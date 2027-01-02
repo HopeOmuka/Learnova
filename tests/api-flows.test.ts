@@ -270,4 +270,36 @@ describe('school administration flow', () => {
     const blocked = await student.get('/api/school/outbox');
     expect([401, 403]).toContain(blocked.status);
   });
+
+  it('manages the class and assignment lifecycle with teacher-only deletion', async () => {
+    const createdClass = await teacher.post('/api/teacher/classes', { name: 'E2E Delete Me Class', description: 'temporary' });
+    expect([200, 201]).toContain(createdClass.status);
+    const classId = createdClass.data.class.id as number;
+    expect(classId).toBeGreaterThan(0);
+
+    const due = new Date(Date.now() + 5 * 86_400_000).toISOString();
+    const createdAssignment = await teacher.post('/api/teacher/assignments', {
+      classId, title: 'E2E Delete Me Assignment', description: 'temporary',
+      dueAt: due, estimatedHours: 1, dependencyAssignmentIds: [],
+    });
+    expect([200, 201]).toContain(createdAssignment.status);
+    const assignmentId = createdAssignment.data.assignment.id as number;
+    expect(assignmentId).toBeGreaterThan(0);
+
+    const deleteAssignment = await teacher.request('DELETE', `/api/teacher/assignments/${assignmentId}`);
+    expect(deleteAssignment.status).toBe(200);
+    const deleteAssignmentAgain = await teacher.request('DELETE', `/api/teacher/assignments/${assignmentId}`);
+    expect(deleteAssignmentAgain.status).toBe(404);
+
+    const deleteClass = await teacher.request('DELETE', `/api/teacher/classes/${classId}`);
+    expect(deleteClass.status).toBe(200);
+    const deleteClassAgain = await teacher.request('DELETE', `/api/teacher/classes/${classId}`);
+    expect(deleteClassAgain.status).toBe(404);
+
+    // Students cannot use teacher deletion routes.
+    const student = new TestClient();
+    await student.post('/api/auth/login', { email: STUDENT_EMAIL, password: STUDENT_PW });
+    const forbidden = await student.request('DELETE', `/api/teacher/classes/${classId}`);
+    expect([401, 403, 404]).toContain(forbidden.status);
+  });
 });

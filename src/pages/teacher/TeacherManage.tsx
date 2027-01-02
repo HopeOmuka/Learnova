@@ -71,6 +71,18 @@ export function TeacherManage() {
     onError: (e: any) => setMsg(e.message),
   });
 
+  const deleteAssignment = useMutation({
+    mutationFn: (id: number) => api.deleteAssignment(id),
+    onSuccess: () => { setMsg('Assignment deleted. Affected student plans were refreshed.'); refresh(); },
+    onError: (e: any) => setMsg(e.message),
+  });
+
+  const deleteClass = useMutation({
+    mutationFn: (id: number) => api.deleteClass(id),
+    onSuccess: () => { setMsg('Class and its assignments, tasks and messages were deleted. Student plans were refreshed.'); refresh(); },
+    onError: (e: any) => setMsg(e.message),
+  });
+
   if (q.isLoading) return <div className="loading-screen"><div className="spinner" /> Loading…</div>;
   if (q.error || !q.data) return <div className="panel-card">Could not load data.</div>;
   const d = q.data;
@@ -347,6 +359,18 @@ export function TeacherManage() {
                   ) : (
                     <button className="ghost-btn small" onClick={() => setEnrollFor(c.id)}><i className="bi bi-person-plus" /> Enroll</button>
                   )}
+                  <button
+                    type="button"
+                    className="icon-btn danger"
+                    title={`Delete class ${c.name}`}
+                    aria-label={`Delete class ${c.name}`}
+                    disabled={deleteClass.isPending}
+                    onClick={() => {
+                      if (window.confirm(`Delete the class "${c.name}"?\n\nThis permanently removes its assignments, student tasks, submissions, messages and enrolments for every student. This cannot be undone.`)) {
+                        deleteClass.mutate(c.id);
+                      }
+                    }}
+                  ><i className="bi bi-trash3" /></button>
                 </div>
               </div>
             ))}
@@ -407,7 +431,7 @@ export function TeacherManage() {
         <div className="panel-head"><h2><i className="bi bi-table" /> Posted assignments</h2></div>
         <div className="table-wrap">
           <table>
-            <thead><tr><th>ID</th><th>Assignment</th><th>Class</th><th>Due</th><th>Assigned</th><th>Completed</th><th>Overdue</th><th>Avg progress<InfoHint tip="The mean progress percentage across all students who received this assignment." /></th></tr></thead>
+            <thead><tr><th>ID</th><th>Assignment</th><th>Class</th><th>Due</th><th>Assigned</th><th>Completed</th><th>Overdue</th><th>Avg progress<InfoHint tip="The mean progress percentage across all students who received this assignment." /></th><th>Actions</th></tr></thead>
             <tbody>
               {d.assignments.map((a: any) => (
                 <tr key={a.id}>
@@ -419,9 +443,23 @@ export function TeacherManage() {
                   <td>{a.completed_count}</td>
                   <td>{Number(a.overdue_count) > 0 ? <span className="risk risk-overdue">{a.overdue_count}</span> : '0'}</td>
                   <td>{Math.round(Number(a.avg_progress || 0))}%</td>
+                  <td>
+                    <button
+                      type="button"
+                      className="icon-btn danger"
+                      title={`Delete assignment ${a.title}`}
+                      aria-label={`Delete assignment ${a.title}`}
+                      disabled={deleteAssignment.isPending}
+                      onClick={() => {
+                        if (window.confirm(`Delete the assignment "${a.title}"?\n\nThis removes it from every student's plan, along with their tasks, submissions, grades and focus logs for this assignment. This cannot be undone.`)) {
+                          deleteAssignment.mutate(a.id);
+                        }
+                      }}
+                    ><i className="bi bi-trash3" /></button>
+                  </td>
                 </tr>
               ))}
-              {d.assignments.length === 0 && <tr><td colSpan={8} className="muted">No assignments posted yet.</td></tr>}
+              {d.assignments.length === 0 && <tr><td colSpan={9} className="muted">No assignments posted yet.</td></tr>}
             </tbody>
           </table>
         </div>

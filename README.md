@@ -156,7 +156,7 @@ $env:Path = "$env:LOCALAPPDATA\Programs\nodejs;$env:Path"
 npm test
 ```
 
-The suite has **34 Vitest tests** (all passing): the engine/explanation suite, calendar `.ics` export tests, and an 11-test Express + SQLite API integration suite (setup, auth/sessions, personal tasks, focus logging, data export, school join/approval, outbox/.eml and password reset). Engine coverage includes ranking and scheduling invariants, prerequisite-before-start over random
+The suite has **35 Vitest tests** (all passing): the engine/explanation suite, calendar `.ics` export tests, and a 12-test Express + SQLite API integration suite (setup, auth/sessions, personal tasks, focus logging, data export, school join/approval, outbox/.eml and password reset). Engine coverage includes ranking and scheduling invariants, prerequisite-before-start over random
 scenarios, uncertainty bounds and reproducibility, counterfactual determinism, term-simulation
 reproducibility, the plain-language explanation layer (headlines, time checks, friendly factor names
 and risk labels, rank reasons, confidence statements, plan steps and counterfactual wording), and the offline

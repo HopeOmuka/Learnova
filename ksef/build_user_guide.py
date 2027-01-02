@@ -240,6 +240,10 @@ def build():
         "Use consistent estimates: 1 hour for a short exercise, 3 hours for a report, 6 hours for a project.",
         "Set the due time, not only the date; the engine uses hours, not days.",
         "Add a prerequisite only when the work genuinely cannot start earlier.",
+        "Use the trash icon next to a class (Classes panel) or in the Actions column of the Posted "
+        "assignments table to delete it. A confirmation explains the impact: deleting an assignment removes "
+        "its tasks, submissions, grades and focus logs from every student's plan; deleting a class also "
+        "removes its enrolments, messages and all of its assignments. Affected plans refresh automatically.",
     ])
     body(doc, "In School mode, this page also handles school administration: review join requests, search the member "
               "directory, reset a forgotten password (a temporary password is shown once and recorded in the local outbox), "

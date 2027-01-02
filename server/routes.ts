@@ -993,6 +993,64 @@ api.post('/teacher/assignments', requireRole('teacher'), (req, res) => {
   }
 });
 
+api.delete('/teacher/assignments/:assignmentId', requireRole('teacher'), (req, res) => {
+  const assignmentId = asInt(req.params.assignmentId);
+  if (!Number.isInteger(assignmentId)) return res.status(400).json({ error: 'Invalid assignment id' });
+  const assignment = db.prepare(`
+    SELECT a.id, c.teacher_id
+    FROM assignments a JOIN classes c ON c.id = a.class_id
+    WHERE a.id = ?
+  `).get(assignmentId) as any;
+  if (!assignment || Number(assignment.teacher_id) !== Number(req.user!.id)) {
+    return res.status(404).json({ error: 'Assignment not found' });
+  }
+  const affected = db.prepare('SELECT DISTINCT student_id FROM student_tasks WHERE assignment_id = ?')
+    .all(assignmentId) as Array<{ student_id: number }>;
+  db.exec('BEGIN');
+  try {
+    // Focus rows reference the assignment by plain id, so remove them explicitly.
+    db.prepare('DELETE FROM focus_sessions WHERE assignment_id = ?').run(assignmentId);
+    // student_tasks and dependencies cascade from assignments.
+    db.prepare('DELETE FROM assignments WHERE id = ?').run(assignmentId);
+    db.exec('COMMIT');
+  } catch (e) {
+    db.exec('ROLLBACK');
+    throw e;
+  }
+  for (const row of affected) {
+    try { refreshAnalysis(row.student_id, 'teacher-assignment-deleted'); } catch { /* plan refresh is best-effort */ }
+  }
+  res.json({ ok: true, id: assignmentId });
+});
+
+api.delete('/teacher/classes/:classId', requireRole('teacher'), (req, res) => {
+  const classId = asInt(req.params.classId);
+  if (!Number.isInteger(classId)) return res.status(400).json({ error: 'Invalid class id' });
+  const cls = db.prepare('SELECT id, teacher_id FROM classes WHERE id = ?').get(classId) as any;
+  if (!cls || Number(cls.teacher_id) !== Number(req.user!.id)) {
+    return res.status(404).json({ error: 'Class not found' });
+  }
+  const affected = db.prepare('SELECT DISTINCT student_id FROM enrollments WHERE class_id = ?')
+    .all(classId) as Array<{ student_id: number }>;
+  db.exec('BEGIN');
+  try {
+    db.prepare(`
+      DELETE FROM focus_sessions
+      WHERE assignment_id IN (SELECT id FROM assignments WHERE class_id = ?)
+    `).run(classId);
+    // Cascades: assignments -> student_tasks/dependencies; enrollments, messages -> comments, reads.
+    db.prepare('DELETE FROM classes WHERE id = ?').run(classId);
+    db.exec('COMMIT');
+  } catch (e) {
+    db.exec('ROLLBACK');
+    throw e;
+  }
+  for (const row of affected) {
+    try { refreshAnalysis(row.student_id, 'teacher-class-deleted'); } catch { /* best-effort */ }
+  }
+  res.json({ ok: true, id: classId });
+});
+
 api.get('/teacher/student/:studentId/analysis', requireRole('teacher'), (req, res) => {
   const studentId = asInt(req.params.studentId);
   const teacherId = req.user!.id;

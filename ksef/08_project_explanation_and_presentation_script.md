@@ -70,7 +70,7 @@ We tested Learnova against an Earliest Deadline First (EDF) baseline using the s
 - **Blocked-first recommendation:** Learnova 0% vs EDF 47.73% (p < 0.001) — Learnova avoided recommending tasks that could not be started yet.
 - **Fixed dependency scenario:** Learnova 75% vs EDF 50% on time.
 - **Average analysis time:** about 3.3 ms (Learnova) vs 2.8 ms (EDF), fast enough for normal school use.
-- **Automated tests:** 34/34 passing (engine, explanations, evaluation, calendar export, 11 API flows).
+- **Automated tests:** 35/35 passing (engine, explanations, evaluation, calendar export, 12 API flows).
 
 *Important honesty point: this evaluation measures the planning rule on synthetic workloads. We do not claim it has already improved real student grades. The next step is a real classroom pilot.*
 
@@ -119,7 +119,7 @@ Today I worked on/finalized our KSEF project, Learnova. Learnova is a local-firs
 **Evidence:**
 - Learnova 93.48% vs EDF 92.69% on-time (p = 0.337, not significant).
 - Blocked-first recommendation: 0% vs 47.73% (p < 0.001).
-- 34/34 automated tests passing (including 11 end-to-end API flow tests).
+- 35/35 automated tests passing (including 12 end-to-end API flow tests).
 
 **Conclusion:**
 Learnova gives safer and clearer study advice without making deadlines worse. The next step is to test it with real students in a school pilot.

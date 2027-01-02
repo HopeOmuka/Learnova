@@ -460,7 +460,7 @@ def chapter_three(doc):
               "each member's role, classes and join date, and issue a one-time temporary password that is queued in "
               "the local outbox when a member forgets theirs. The local outbox also supports search, status-count "
               "filters, CSV export, copying visible recipient emails, and downloading each saved message as an .eml "
-              "file. On the student side, the overview surfaces a 'Today' card, a 'Due in 7 days' card, quick "
+              "file. Teachers can also permanently delete a class or a single assignment from the management tables; every deletion is ownership-checked, removes dependent tasks, submissions, grades, focus logs and messages inside one transaction, and refreshes the affected student plans. On the student side, the overview surfaces a 'Today' card, a 'Due in 7 days' card, quick "
               "Nova coach prompts, and an Export .ics shortcut; the calendar page adds a due-in-next-7-days list. "
               "Finally, a web app manifest, custom icons and a pass-through service worker let Learnova be installed "
               "as a standalone app on a laptop or phone while never caching plan data, so the local server always "
@@ -504,11 +504,11 @@ def chapter_three(doc):
               "sampler against itself.")
 
     heading(doc, "3.8 Testing and Ethics", 2)
-    body(doc, "Automated tests (34 in total, all passing) cover deadline inheritance, ranking, scheduling, the "
+    body(doc, "Automated tests (35 in total, all passing) cover deadline inheritance, ranking, scheduling, the "
               "plain-language explanation layer (headlines, factor sentences, time checks, rank reasons, friendly "
               "risk labels, confidence statements, plan steps and counterfactual wording), the evaluation suite, "
               "and the offline calendar export (UTC timestamps, text escaping, 72-octet line folding and CRLF "
-              "endings). Eleven additional API integration tests boot the real Express router against a temporary SQLite database and exercise first-run setup, session login/logout, personal-task creation and editing, focus logging, account data export, school join requests and approval, the mail outbox with .eml download, and password reset, including the 400/401/403/409 error paths. The TypeScript compiler checks the codebase and the production build is run before "
+              "endings). Twelve additional API integration tests boot the real Express router against a temporary SQLite database and exercise first-run setup, session login/logout, personal-task creation and editing, focus logging, account data export, school join requests and approval, the mail outbox with .eml download, and password reset, including the 400/401/403/409 error paths. The TypeScript compiler checks the codebase and the production build is run before "
               "packaging. The API was tested with scripted requests using seeded student and teacher accounts: "
               "sign in, create a class, enroll a student, create an assignment with a prerequisite, submit work, "
               "give feedback, post and pin stream messages, comment, mark a class read, approve join requests, "
