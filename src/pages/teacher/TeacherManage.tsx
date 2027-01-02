@@ -300,6 +300,24 @@ export function TeacherManage() {
         )}
       </section>
 
+      <section className="panel-card backup-card">
+        <div className="backup-row">
+          <span className="backup-icon"><i className="bi bi-database-down" /></span>
+          <div className="backup-text">
+            <h2 style={{ margin: 0 }}>Data backup</h2>
+            <p className="muted small" style={{ margin: '.3rem 0 0' }}>
+              Download one consistent copy of the whole Learnova database - school profile, members, classes,
+              assignments, plans, focus logs, messages and the mail outbox - as a <code>.db</code> file. Save it
+              somewhere safe each week. To restore, stop the server and replace <code>data/learnova.db</code> with
+              the backup file (and remove any <code>-wal</code>/<code>-shm</code> sidecar files).
+            </p>
+          </div>
+          <a className="primary-btn backup-download" href="/api/school/backup" download="learnova-backup.db">
+            <i className="bi bi-download" /> Download backup
+          </a>
+        </div>
+      </section>
+
       <section className="panel-grid">
         <div className="panel-card">
           <div className="panel-head">

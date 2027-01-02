@@ -251,6 +251,10 @@ describe('school administration flow', () => {
     expect(String(eml.headers.get('content-type'))).toContain('message/rfc822');
     expect(String(eml.data)).toContain('Subject:');
 
+    const backup = await teacher.get('/api/school/backup');
+    expect(backup.status).toBe(200);
+    expect(String(backup.headers.get('content-disposition'))).toContain('attachment');
+
     const info = await teacher.get('/api/school/info');
     expect(info.status).toBe(200);
     const member = info.data.members.find((m: any) => m.email === APPLICANT_EMAIL);

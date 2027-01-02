@@ -326,6 +326,12 @@ def build():
               ["The database was deleted.",
                "Run npm run seed:reset to recreate the demo data. Real data cannot be recovered without a "
                "backup."],
+              ["The app returns me to sign in with a session-expired message.",
+               "The local server was restarted or the session expired. Sign in again; saved work and the "
+               "database are unchanged."],
+              ["The browser asks for a password twice or shows two eye icons.",
+               "Use the Learnova eye icon inside the password field; any browser-native reveal control is "
+               "duplicate and can be ignored."],
               ["The Evaluation page is slow.",
                "The suite runs a few hundred scheduler passes. Wait for the progress message; it should "
                "finish in a few seconds."],
@@ -334,10 +340,18 @@ def build():
     caption(doc, "Table 2", "Common problems and fixes")
 
     heading(doc, "7. Looking After the Data", 1)
-    body(doc, "The database is the file data/learnova.db. Copy it to a safe place at the end of every week, "
-              "or use the school's normal backup. To move the application to another computer, copy the "
-              "whole project folder and install Node.js on the new machine. The database does not depend on "
-              "the computer's name.")
+    body(doc, "The database is the file data/learnova.db. The easiest weekly backup is the "
+              "Download backup button on the teacher's Classes & Assignments page (Data backup card). It "
+              "creates one consistent .db snapshot (using SQLite VACUUM INTO, so it is safe while the server is "
+              "running), downloads it, and also keeps a timestamped copy in data/backups. Copy the downloaded "
+              "file to the school's normal backup location. To restore, stop the server, replace "
+              "data/learnova.db with the backup, and remove any learnova.db-wal and learnova.db-shm sidecar "
+              "files before starting again.")
+    body(doc, "An individual user can also download everything the app holds for their own account as JSON "
+              "from Account -> Your data -> Download my data. This is useful for sharing one student's plan or "
+              "for a personal archive; the database backup is the full school copy. To move the whole "
+              "application to another computer, copy the project folder (including data/) and install Node.js "
+              "on the new machine. The database does not depend on the computer's name.")
     body(doc, "Student names, emails, progress and submissions are personal data. Restrict access to the "
               "computer and the project folder, use strong passwords for teacher accounts and follow the "
               "school's data protection policy. The demo accounts should be removed or renamed before real "
@@ -358,6 +372,9 @@ def build():
               ["Rebuild the interface", "npm run build"],
               ["Regenerate the evaluation files", "npm run evaluate"],
               ["Open the application", "http://localhost:4000"],
+              ["Back up the whole school database", "Classes & Assignments -> Data backup -> Download backup"],
+              ["Export my own data as JSON", "Account -> Your data -> Download my data"],
+              ["Quick search / keyboard help", "Ctrl+K to search; press ? for shortcuts"],
               ["Manage the server, tests and backups", ".\\manage.ps1 (or manage.cmd for the GUI)"],
               ["Read the project report", "ksef/01_project_report.pdf"],
               ["Read the evidence summary", "ksef/07_evaluation_data/evaluation_summary.md"],

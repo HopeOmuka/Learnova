@@ -228,6 +228,28 @@ api.get('/school/outbox/:id/eml', requireRole('teacher'), (req, res) => {
   res.send(content);
 });
 
+api.get('/school/backup', requireRole('teacher'), (req, res) => {
+  const school = getSchool();
+  if (!school || !req.user || Number(req.user.schoolId) !== Number(school.id)) {
+    return res.status(403).json({ error: 'School admin access required' });
+  }
+  try {
+    const backupDir = path.join(dataDir, 'backups');
+    fs.mkdirSync(backupDir, { recursive: true });
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+    const fileName = `learnova-backup-${stamp}.db`;
+    const filePath = path.join(backupDir, fileName);
+    // VACUUM INTO writes one consistent, compact snapshot even while the WAL is active.
+    const sqlPath = filePath.split(path.sep).join('/').replace(/'/g, "''");
+    db.exec(`VACUUM INTO '${sqlPath}'`);
+    res.download(filePath, fileName, (err) => {
+      if (err && !res.headersSent) res.status(500).json({ error: 'Could not send the backup file' });
+    });
+  } catch (e: any) {
+    res.status(500).json({ error: 'Backup failed', detail: String(e?.message || e).slice(0, 300) });
+  }
+});
+
 api.get('/school/join-requests', requireRole('teacher'), (req, res) => {
   const school = getSchool();
   if (!school || !req.user || Number(req.user.schoolId) !== Number(school.id)) return res.json({ requests: [] });

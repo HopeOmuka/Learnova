@@ -2432,3 +2432,16 @@ html[data-theme="dark"] .auth-info-card code { background: rgba(255,255,255,.08)
 /* Hide the browser-native password reveal/clear icons so the custom toggle is the only one */
 input[type="password"]::-ms-reveal,
 input[type="password"]::-ms-clear { display: none; width: 0; height: 0; }
+
+/* Database backup card */
+.backup-card { background: linear-gradient(135deg, rgba(10,77,104,.05), rgba(5,191,219,.07)); }
+.backup-row { display: flex; align-items: center; gap: 1.1rem; }
+.backup-icon { flex: 0 0 52px; width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; font-size: 1.5rem; background: linear-gradient(145deg, #0EA8C4, #0A4D68); color: #fff; box-shadow: 0 10px 24px rgba(10,77,104,.28); }
+.backup-text { flex: 1 1 auto; min-width: 0; }
+.backup-text code { background: rgba(10,77,104,.08); padding: .05rem .35rem; border-radius: 6px; font-size: .92em; }
+.backup-download { flex: 0 0 auto; text-decoration: none; white-space: nowrap; }
+@media (max-width: 760px) {
+  .backup-row { flex-direction: column; align-items: stretch; text-align: left; gap: .8rem; }
+  .backup-icon { flex-basis: 46px; width: 46px; height: 46px; font-size: 1.3rem; }
+  .backup-download { justify-content: center; }
+}

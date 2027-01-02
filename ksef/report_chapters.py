@@ -453,7 +453,7 @@ def chapter_three(doc):
     body(doc, "Several smaller features round out day-to-day use. A personal weekly focus goal, stored on the device, "
               "sits above a Monday-to-Sunday strip of daily focus minutes with today highlighted and future days "
               "dimmed. Students can edit or delete their own personal tasks in place, and both roles can download "
-              "everything Learnova stores about them as a JSON file from the Account page. A keyboard quick-search "
+              "everything Learnova stores about them as a JSON file from the Account page, and teachers can download a consistent full-database .db snapshot from a one-click Data backup card. A keyboard quick-search "
               "palette (Ctrl or Cmd + K) searches pages and the saved workspace data - active tasks for students, "
               "classes, assignments and students for teachers - and jumps straight to the matching assignment or "
               "submission list, without any network call. School administrators can search the member directory, see "

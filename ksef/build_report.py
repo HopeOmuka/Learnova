@@ -382,6 +382,7 @@ def appendices(doc):
               ["GET /school/join-requests · POST /school/join-requests/:id/resolve", "List and approve/reject join requests (teacher)."],
               ["GET /school/info · POST /school/members/:id/reset-password", "School profile/members and one-time password reset."],
               ["GET /school/outbox · GET /school/outbox/:id/eml", "Local mail outbox list and original .eml download."],
+              ["GET /school/backup", "One-click consistent SQLite snapshot download (VACUUM INTO) for whole-school data backup."],
               ["GET /student/bootstrap · POST /student/analysis/refresh", "Student dashboard data and plan recalculation."],
               ["GET/PUT /student/availability", "Weekly study availability slots."],
               ["POST/PATCH/DELETE /student/tasks/:id", "Task progress, submit/unsubmit and removal."],
